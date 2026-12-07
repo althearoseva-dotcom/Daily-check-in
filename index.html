@@ -835,7 +835,9 @@ async function getRoute(){
  if(dMode==='metro'){rCtx=null;$('dOpts').hidden=true;await metroRoute(a,b);return}
  const co=`${a.lon},${a.lat};${b.lon},${b.lat}?overview=full&geometries=geojson&steps=true`;
  const urls={car:['https://routing.openstreetmap.de/routed-car/route/v1/driving/','https://router.project-osrm.org/route/v1/driving/'],foot:['https://routing.openstreetmap.de/routed-foot/route/v1/foot/'],bike:['https://routing.openstreetmap.de/routed-bike/route/v1/bike/']}[dMode];
- let rs=null;for(const u of urls){try{const r=await fetch(u+co+'&alternatives=3');const j=await r.json();if(j.code==='Ok'&&j.routes&&j.routes[0]){rs=j.routes.slice(0,3);break}}catch(e){}}
+ const got=await Promise.all(urls.map(u=>fetch(u+co+'&alternatives=3').then(r=>r.json()).then(j=>j.code==='Ok'?j.routes||[]:[]).catch(()=>[])));
+ const all=got.flat().sort((x,y)=>x.duration-y.duration),rs0=[];all.forEach(r=>{if(!rs0.some(q=>Math.abs(q.distance-r.distance)<q.distance*.03&&Math.abs(q.duration-r.duration)<q.duration*.06))rs0.push(r)});
+ const rs=rs0.length?rs0.slice(0,3):null;
  if(!rs){out.innerHTML='<span class="mute">No route found between these places for this travel mode.</span>';$('dOpts').hidden=true;return}
  rCtx={a,b,rs,sel:0,mode:dMode};drawRoutes(true);renderRoutes();
  $('mstage').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});
@@ -856,7 +858,7 @@ function drawRoutes(fit){if(!window.L||!lmap||!rCtx)return;const {a,b,rs,sel}=rC
  ls.push(L.marker([a.lat,a.lon],{icon:L.divIcon({className:'',html:'<div class="upin"><b></b></div>',iconSize:[22,22],iconAnchor:[11,11]})}).bindTooltip(a.name||'Start'));
  ls.push(L.marker([b.lat,b.lon],{icon:L.divIcon({className:'',html:'<div class="ppin"><b></b><i></i><u></u></div>',iconSize:[36,46],iconAnchor:[18,44]})}).bindTooltip(b.name||'Destination',{direction:'top',offset:[0,-40]}));
  rLayer=L.layerGroup(ls).addTo(lmap);
- if(fit){const bb=L.latLngBounds(rs.flatMap(r=>r.geometry.coordinates.map(c=>[c[1],c[0]])));const sh=$('sheet').offsetHeight||0;lmap.fitBounds(bb,{paddingTopLeft:[40,60],paddingBottomRight:[60,Math.min(sh+20,$('map').offsetHeight*.6)]})}}
+ if(fit){const bb=L.latLngBounds(rs.flatMap(r=>r.geometry.coordinates.map(c=>[c[1],c[0]])));const sh=$('sheet').offsetHeight||0;lmap.fitBounds(bb,{paddingTopLeft:[50,70],paddingBottomRight:[90,Math.min(sh+20,$('map').offsetHeight*.6)]})}}
 function renderRoutes(){const {a,b,rs,sel,mode}=rCtx,out=$('dOut'),tm={car:'driving',foot:'walking',bike:'bicycling'}[mode],gm=gmUrl(a,b,tm);
  $('dOpts').hidden=rs.length<2;$('dOpts').textContent=rs.length+' Options';
  const tz=wx&&wx.timezone,eta=s=>{const d=new Date(Date.now()+s*1000);try{return d.toLocaleTimeString([],{timeZone:tz||undefined,hour:'numeric',minute:'2-digit'})}catch(e){return d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}};
