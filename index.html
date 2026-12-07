@@ -6,8 +6,8 @@
 <title>Althea's Daily Check</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1f6fd1">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=6">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=6">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=7">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Daily Check">
@@ -202,14 +202,21 @@ header img{animation:beat 2.4s ease-in-out infinite}
 .dfield{position:relative}
 .dfield input{width:100%;padding-left:44px}
 .dot{position:absolute;left:10px;top:11px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 13px Manrope,sans-serif;z-index:1}
-.dot.a{background:#1f9d61}.dot.b{background:#d93a52}
+.dot.a{background:linear-gradient(150deg,#4fd892,#16864f)}.dot.b{background:linear-gradient(150deg,#ff7a8c,#c0263f)}.dot{box-shadow:0 3px 8px -2px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.4)}
 .swap{justify-self:end;min-height:32px;padding:0 12px;margin:-6px 0;border-radius:99px;font-size:16px}
 .sug{position:absolute;left:0;right:0;top:100%;z-index:500;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px -10px rgba(10,30,70,.35);display:grid;overflow:hidden}
 .sug:empty{display:none}
 .sug button{border:0;border-radius:0;text-align:left;background:transparent;display:grid;padding:8px 12px;min-height:44px;font-weight:600;line-height:1.3}
 .sug button:hover,.sug button:focus{background:var(--panel)}
 .sug small{color:var(--mute);font-weight:400}
-.dmode{width:100%}.dmode button{flex:1}
+.dmode{width:100%;display:grid!important;grid-template-columns:repeat(4,1fr);gap:6px;border:0!important;overflow:visible!important}
+.dmode button{display:grid;justify-items:center;gap:4px;padding:8px 4px 7px;border:1px solid var(--line)!important;border-radius:12px!important;background:var(--panel)!important;color:var(--ink)!important;font:700 13px Manrope,sans-serif;transition:transform .15s,box-shadow .2s,background .2s}
+.dmode .mi{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--mc);background:color-mix(in srgb,var(--mc) 16%,transparent);transition:background .2s,color .2s}
+.dmode button[data-m=car]{--mc:#3b82f6}.dmode button[data-m=foot]{--mc:#1fae6a}.dmode button[data-m=bike]{--mc:#f59e0b}.dmode button[data-m=metro]{--mc:#e0435a}
+.dmode button:hover{transform:translateY(-1px)}
+.dmode button[aria-pressed=true]{border-color:var(--mc)!important;box-shadow:0 0 0 1px var(--mc),0 8px 20px -10px var(--mc)}
+.dmode button[aria-pressed=true] .mi{color:#fff;background:linear-gradient(150deg,color-mix(in srgb,var(--mc) 70%,#fff),var(--mc));box-shadow:0 4px 12px -4px var(--mc),inset 0 1px 0 rgba(255,255,255,.35)}
+.swap{display:grid;place-items:center;width:38px;padding:0!important}
 #dOut{padding:0 14px 14px;display:grid;gap:10px}
 #dOut:empty{display:none}
 .dsum{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;padding:12px 14px;border-radius:12px;background:linear-gradient(150deg,color-mix(in srgb,#d93a52 85%,#fff),#d93a52);color:#fff}
@@ -304,7 +311,7 @@ footer a{color:inherit}
 </defs></svg>
 <div class="wrap">
 <header>
-  <div style="display:flex;gap:14px;align-items:center"><img src="logo.svg?v=6" alt="" width="56" height="56" style="border-radius:16px;box-shadow:0 6px 18px -6px rgba(60,200,255,.5)" onerror="this.remove()"><div><h1>Althea's daily check</h1><p id="today">Weather, where you are, and your BMI.</p></div></div>
+  <div style="display:flex;gap:14px;align-items:center"><img src="icon-192.png?v=7" alt="" width="56" height="56" style="border-radius:16px;box-shadow:0 6px 18px -6px rgba(60,200,255,.5)" onerror="this.remove()"><div><h1>Althea's daily check</h1><p id="today">Weather, where you are, and your BMI.</p></div></div>
   <div class="bar">
     <div class="seg" role="group" aria-label="Temperature units"><button id="uC" aria-pressed="true">°C</button><button id="uF" aria-pressed="false">°F</button></div>
     <button class="pri" id="locate">Use my location</button>
@@ -336,12 +343,12 @@ footer a{color:inherit}
     <div class="mute" style="margin-top:-4px">Tip: tap anywhere on the map to check the weather for that spot.</div>
     <div class="hits" id="hits"></div>
     <details class="dir" id="dirBox">
-      <summary><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l10 10-10 10L2 12z" fill="#d93a52"/><path d="M9 15v-3a2 2 0 0 1 2-2h4m-2-2l2 2-2 2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Directions</summary>
+      <summary><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="dgr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a8c"/><stop offset="1" stop-color="#c0263f"/></linearGradient></defs><path d="M12 1.5l10.5 10.5L12 22.5 1.5 12z" fill="url(#dgr)" stroke="#fff" stroke-opacity=".25" stroke-width=".8" stroke-linejoin="round"/><path d="M9 15v-3a2 2 0 0 1 2-2h4m-2-2l2 2-2 2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Directions</summary>
       <form id="dform" class="dgrid">
         <div class="dfield"><span class="dot a">A</span><input id="dFrom" type="search" placeholder="From: my location" autocomplete="off" aria-label="Start"><div class="sug" id="sFrom"></div></div>
-        <button type="button" id="dSwap" class="swap" aria-label="Swap start and destination">⇅</button>
+        <button type="button" id="dSwap" class="swap" aria-label="Swap start and destination"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20V4M4 8l4-4 4 4M16 4v16M12 16l4 4 4-4"/></svg></button>
         <div class="dfield"><span class="dot b">B</span><input id="dTo" type="search" placeholder="To: search a place" autocomplete="off" aria-label="Destination"><div class="sug" id="sTo"></div></div>
-        <div class="seg dmode" role="group" aria-label="Travel mode"><button type="button" data-m="car" aria-pressed="true">🚗 Car</button><button type="button" data-m="foot" aria-pressed="false">🚶 Walk</button><button type="button" data-m="bike" aria-pressed="false">🚲 Bike</button><button type="button" data-m="metro" aria-pressed="false">🚇 Metro</button></div>
+        <div class="seg dmode" role="group" aria-label="Travel mode"><button type="button" data-m="car" aria-pressed="true"><span class="mi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l1.6-4.2A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.3L19 11"/><rect x="3" y="11" width="18" height="6" rx="2"/><path d="M6 17v2.5M18 17v2.5"/><circle cx="7.5" cy="14" r=".6" fill="currentColor"/><circle cx="16.5" cy="14" r=".6" fill="currentColor"/></svg></span><span>Car</span></button><button type="button" data-m="foot" aria-pressed="false"><span class="mi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="4" r="2"/><path d="M9 21l2.5-6.5 3 3V21"/><path d="M11.5 14.5l-1-5.5 4 1.5 2 3"/><path d="M10.5 9l-3 2.5-1 3"/></svg></span><span>Walk</span></button><button type="button" data-m="bike" aria-pressed="false"><span class="mi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5L9 9.5h6.5l3 7"/><path d="M9 9.5l3.5 7h-7"/><path d="M15.5 9.5L14.5 6H12"/></svg></span><span>Bike</span></button><button type="button" data-m="metro" aria-pressed="false"><span class="mi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="15" rx="3.5"/><path d="M5 10.5h14"/><circle cx="8.5" cy="14" r=".6" fill="currentColor"/><circle cx="15.5" cy="14" r=".6" fill="currentColor"/><path d="M8 21.5l2-4M16 21.5l-2-4"/></svg></span><span>Metro</span></button></div>
         <button class="pri">Get directions</button>
       </form>
       <div id="dOut"></div>
