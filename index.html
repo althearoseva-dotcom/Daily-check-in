@@ -304,7 +304,7 @@ header img{animation:beat 2.4s ease-in-out infinite}
 .ppin b{position:absolute;left:0;top:0;width:36px;height:36px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:linear-gradient(135deg,#ff5f57,#e0262f);border:2px solid #fff}
 .ppin i{position:absolute;left:12px;top:11px;width:12px;height:12px;border-radius:50%;background:#fff}
 .ppin u{position:absolute;left:14px;bottom:0;width:8px;height:4px;border-radius:50%;background:rgba(0,0,0,.35)}
-@media(max-width:600px){.mstage{min-height:470px;border-radius:18px}.mtop{right:12px;max-width:none}.mtop .search{margin-right:54px}.hits{position:relative;z-index:2}}
+@media(max-width:600px){.mstage{min-height:470px;border-radius:18px}.mtop{right:12px;max-width:none}.mtop .search{margin-right:54px}.mtop{z-index:550}}
 .msg{font-size:14px;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--sun) 25%,transparent)}
 .msg:empty{display:none}
 .bmi{margin:16px 0 32px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px}
@@ -632,7 +632,7 @@ async function findPlaces(q,fast){
  for(const f of (fast?[viaPhoton]:[viaNominatim,viaPhoton,viaMeteo])){try{const r=(await f(q)).filter(p=>isFinite(p.lat)&&p.name);if(r.length)return r}catch(e){}}
  return [];
 }
-const CAT=[[/mall|shop|supermarket|store|market|boutique|clothes/,'🛍️','#af52de'],[/restaurant|cafe|fast food|food|bakery|bar|pub/,'🍴','#ff9500'],[/hotel|hostel|resort|guest/,'🛏️','#ff2d55'],[/station|subway|metro|bus|tram|airport|aerodrome|terminal/,'🚇','#0a84ff'],[/park|garden|beach|nature|wood|island/,'🌳','#34c759'],[/school|university|college|kindergarten/,'🎓','#a2845e'],[/hospital|clinic|pharmacy|doctor/,'➕','#ff3b30'],[/city|town|village|suburb|district|state|country|region|neighbourhood|quarter/,'🏙️','#5e5ce6'],[/road|street|motorway|primary|secondary|residential|highway/,'🛣️','#8e8e93'],[/museum|attraction|tourism|monument|theme|zoo/,'⭐','#ff9f0a']];
+const CAT=[[/mall|shop|supermarket|store|market|boutique|clothes/,'🛍️','#af52de'],[/restaurant|cafe|fast food|food|bakery|bar|pub/,'🍴','#ff9500'],[/hotel|hostel|resort|guest/,'🛏️','#ff2d55'],[/parking/,'🅿️','#0a84ff'],[/station|subway|metro|bus|tram|airport|aerodrome|terminal/,'🚇','#0a84ff'],[/\bpark\b|garden|beach|nature|wood|island/,'🌳','#34c759'],[/school|university|college|kindergarten/,'🎓','#a2845e'],[/hospital|clinic|pharmacy|doctor/,'➕','#ff3b30'],[/city|town|village|suburb|district|state|country|region|neighbourhood|quarter/,'🏙️','#5e5ce6'],[/road|street|motorway|primary|secondary|residential|highway/,'🛣️','#8e8e93'],[/museum|attraction|tourism|monument|theme|zoo/,'⭐','#ff9f0a']];
 const cat=(ty,nm)=>{const f=t=>CAT.find(([r])=>r.test((t||'').toLowerCase()));const c=f(ty)||f(nm);return c?[c[1],c[2]]:['📍','#ff3b30']};
 function showHits(res,q){
  if(!res.length){$('hits').innerHTML=`<span class="mute">Nothing found for “${esc(q)}”. Try adding the city, for example “${esc(q)}, Dubai”, or tap the map.</span>`;return}
