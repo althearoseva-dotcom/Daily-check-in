@@ -485,10 +485,10 @@ const msg=t=>{$('msg').textContent=t||''};
 /* ---------- location ---------- */
 const ESRI='https://server.arcgisonline.com/ArcGIS/rest/services/';
 const MS={
- std:{n:'Standard',c:'#a8d5a2',l:[['https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}]]},
- sat:{n:'Satellite',hd:1,c:'#3b5e3a',l:[[ESRI+'World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagery © Esri, Maxar, Earthstar Geographics'}]]},
- hyb:{n:'Hybrid',hd:1,c:'#5a7d4a',l:[[ESRI+'World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagery © Esri, Maxar'}],[ESRI+'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19}],[ESRI+'World_Transportation/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,opacity:.8}]]},
- topo:{n:'Terrain',c:'#d8c39a',l:[['https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap contributors, SRTM, © OpenTopoMap (CC-BY-SA)'}]]},
+ std:{n:'Standard',c:'#a8d5a2',l:[['https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxNativeZoom:19,maxZoom:20,attribution:'© OpenStreetMap contributors'}]]},
+ sat:{n:'Satellite',hd:1,c:'#3b5e3a',l:[[ESRI+'World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:18,maxZoom:20,attribution:'Imagery © Esri, Maxar, Earthstar Geographics'}]]},
+ hyb:{n:'Hybrid',hd:1,c:'#5a7d4a',l:[[ESRI+'World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:18,maxZoom:20,attribution:'Imagery © Esri, Maxar'}],[ESRI+'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:18,maxZoom:20}],[ESRI+'World_Transportation/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:18,maxZoom:20,opacity:.8}]]},
+ topo:{n:'Terrain',c:'#d8c39a',l:[['https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxNativeZoom:17,maxZoom:20,attribution:'© OpenStreetMap contributors, SRTM, © OpenTopoMap (CC-BY-SA)'}]]},
  light:{n:'Light',hd:1,c:'#eceff3',l:[['https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:20,subdomains:'abcd',attribution:'© OpenStreetMap contributors © CARTO'}]]},
  dark:{n:'Dark',hd:1,c:'#2b2f36',l:[['https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:20,subdomains:'abcd',attribution:'© OpenStreetMap contributors © CARTO'}]]}
 };
@@ -505,7 +505,7 @@ function setStyle(){
 function showMap(){
  const {lat,lon}=loc;
  if(window.L){
-  if(!lmap){$('map').innerHTML='';lmap=L.map('map',{zoomControl:true,attributionControl:true}).setView([lat,lon],15);lgroup=L.layerGroup().addTo(lmap);setStyle();
+  if(!lmap){$('map').innerHTML='';lmap=L.map('map',{zoomControl:true,attributionControl:true,maxZoom:20}).setView([lat,lon],15);lgroup=L.layerGroup().addTo(lmap);setStyle();
    lmap.on('click',e=>{useLoc({lat:+e.latlng.lat.toFixed(5),lon:+e.latlng.lng.toFixed(5),keepZoom:lmap.getZoom()})});
    const ro2=new ResizeObserver(()=>{lmap.invalidateSize();if(loc)lmap.panTo([loc.lat,loc.lon],{animate:false})});ro2.observe($('map'));}
   else{lmap.invalidateSize();lmap.setView([lat,lon],loc.keepZoom||15)}
