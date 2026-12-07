@@ -170,7 +170,7 @@ footer a{color:inherit}
     <button class="pri" id="locate">Use my location</button>
   </div>
 </header>
-<nav class="tabs"><a href="#weather" id="tToday">Weather</a><a href="#bmi" id="tBmi">BMI</a><a href="#progress" id="tProg">Progress</a><a href="#food" id="tFood">Food</a><a href="#exercise" id="tEx">Exercise</a></nav>
+<nav class="tabs"><a href="#weather" id="tToday">Weather</a><a href="#bmi" id="tBmi">BMI</a><a href="#food" id="tFood">Food</a><a href="#exercise" id="tEx">Exercise</a></nav>
 <div id="vToday">
 
 <section class="top">
@@ -215,7 +215,6 @@ footer a{color:inherit}
       <label>Sex<select id="sex"><option value="f">Female</option><option value="m">Male</option></select></label>
       <label>Activity<select id="act"><option value="1.2">Mostly sitting</option><option value="1.375" selected>Light</option><option value="1.55">Moderate</option><option value="1.725">Very active</option></select></label>
     </div>
-    <div class="bar"><button class="pri" id="saveBmi">Save today's reading</button><span class="mute" id="saved"></span></div>
     <p class="mute" style="margin:0">Starts with example numbers. Type your own; they are remembered on this device only.</p>
   </div>
   <div class="card res" aria-live="polite">
@@ -238,37 +237,6 @@ footer a{color:inherit}
     <p style="margin:0" id="plan"></p>
     <p class="mute" style="margin:0" id="needNote"></p>
   </div>
-</section>
-</div>
-<div id="vProg" hidden>
-<section class="pg">
-  <div class="card">
-    <h2 style="margin:0">Your goal</h2>
-    <label>Goal weight<div class="unit"><input id="gkg" type="number" inputmode="decimal" min="20" max="300" step="0.1"><i>kg</i></div></label>
-    <div><div class="prog"><span id="pbar" style="width:0"></span></div><div class="mute" id="ptxt" style="margin-top:6px"></div></div>
-    <div class="figs two"><div><b id="fStart">--</b><span class="mute">Start</span></div><div><b id="fNow">--</b><span class="mute">Now</span></div><div><b id="fLeft">--</b><span class="mute">To go</span></div><div><b id="fEta">--</b><span class="mute">Expected by</span></div></div>
-    <p class="mute" style="margin:0">The goal starts at the nearest healthy weight for your height. Change it any time. "Expected by" assumes 0.5 kg a week, or 0.25 kg when gaining.</p>
-  </div>
-  <div class="card">
-    <h2 style="margin:0">Weight over time</h2>
-    <div class="hfig" id="hfig"><svg id="hsvg" aria-label="Your weight over time"></svg></div>
-    <form class="logf" id="wform"><label>Date<input id="wd" type="date"></label><label>Weight<div class="unit"><input id="wv" type="number" inputmode="decimal" step="0.1" min="20" max="300"><i>kg</i></div></label><button class="pri">Add weigh-in</button></form>
-    <div class="hlist"><table><tbody id="hrows"></tbody></table></div>
-  </div>
-</section>
-<section class="card" style="margin-bottom:32px">
-  <div style="display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:baseline"><h2 style="margin:0">Daily log</h2><span class="streak" id="streak"></span></div>
-  <form class="logf" id="lform">
-    <label>Date<input id="ld" type="date"></label>
-    <label>Water<div class="unit"><input id="lw" type="number" inputmode="decimal" step="0.1" min="0" max="10"><i>L</i></div></label>
-    <label>Protein<div class="unit"><input id="lp" type="number" inputmode="numeric" min="0" max="400"><i>g</i></div></label>
-    <label>Calories eaten<div class="unit"><input id="lc" type="number" inputmode="numeric" min="0" max="8000"><i>kcal</i></div></label>
-    <label>Exercise<div class="unit"><input id="le" type="number" inputmode="numeric" min="0" max="600"><i>min</i></div></label>
-    <button class="pri">Save day</button>
-  </form>
-  <div class="wk"><table><thead><tr><th>Day</th><th>Water</th><th>Protein</th><th>Calories</th><th>Exercise</th><th></th></tr></thead><tbody id="lrows"></tbody></table></div>
-  <div class="figs" id="avg"></div>
-  <p class="mute" style="margin:0">A tick means you met the target from the BMI tab: water and protein at least the target, calories within 10% of your goal, and 30 minutes of exercise. The streak counts days in a row with water and protein met. Your log is saved in this browser only, so your phone and computer keep separate logs.</p>
 </section>
 </div>
 <div id="vFood" hidden>
@@ -506,64 +474,8 @@ function needs(){
  $('prot').textContent=g+' g';$('protL').textContent=`Protein per day (${gpk} g per kg${b>=30?' of adjusted weight':''}), about ${r5(g/3)} g per meal`;
  $('goal').textContent=r5(goal).toLocaleString()+' kcal';$('goalL').textContent=gl;
  $('plan').textContent=plan;
- T={water:+L.toFixed(1),prot:g,goal:r5(goal)};if(typeof renderLog==='function'&&$('lrows')){try{renderLog();renderGoal();drawHist();renderPlan();renderFood()}catch(e){}}
+ T={water:+L.toFixed(1),prot:g,goal:r5(goal)};{try{renderPlan();renderFood()}catch(e){}}
  $('needNote').textContent=`Rough guides, not medical advice. Water is about 35 ml per kg${extra?`, plus ${extra} L because it's hot today`:''}. Calories use the Mifflin-St Jeor formula with your age, sex and activity. Check with a doctor before big diet changes, especially with kidney problems, diabetes or pregnancy.`;
-}
-/* ---------- progress ---------- */
-let hist=store.get('hist',[]),logs=store.get('logs',{});
-const fd=s=>new Date(s+'T12:00').toLocaleDateString(undefined,{day:'numeric',month:'short'});
-const addHist=(d,kg)=>{const m=(cur?cur.cm:+$('hcm').value||165)/100;hist=hist.filter(h=>h.d!==d);hist.push({d,kg:+(+kg).toFixed(1),bmi:+(kg/(m*m)).toFixed(1)});hist.sort((a,b)=>a.d<b.d?-1:1);store.set('hist',hist);renderHist()};
-$('saveBmi').onclick=()=>{if(!cur){$('saved').textContent='Enter height and weight first.';return}addHist(today(),cur.kg);$('saved').textContent='Saved. See it in the Progress tab.'};
-$('wd').value=today();$('ld').value=today();
-$('wform').onsubmit=e=>{e.preventDefault();const v=+$('wv').value;if(!(v>20&&v<300)||!$('wd').value)return;addHist($('wd').value,v);$('wv').value=''};
-const hsvg=$('hsvg');
-function goalKg(){const g=+store.get('goalkg',0);if(g)return g;if(!cur)return null;const m=cur.cm/100,lo=18.5*m*m,hi=24.9*m*m;return +(cur.kg<lo?lo:cur.kg>hi?hi:cur.kg).toFixed(1)}
-$('gkg').oninput=()=>{store.set('goalkg',+$('gkg').value||0);renderGoal();drawHist()};
-function renderGoal(){
- const g=goalKg();if(g&&document.activeElement!==$('gkg'))$('gkg').value=g;
- const start=hist.length?hist[0].kg:cur?.kg,now=hist.length?hist[hist.length-1].kg:cur?.kg;
- if(!g||!start){$('ptxt').textContent='Enter your height and weight on the BMI tab first.';return}
- const tot=Math.abs(start-g),done=Math.sign(start-g)===Math.sign(start-now)?Math.abs(start-now):0,left=+(now-g).toFixed(1),p=tot?Math.min(100,done/tot*100):100;
- $('pbar').style.width=p+'%';
- $('fStart').textContent=start+' kg';$('fNow').textContent=now+' kg';
- $('fLeft').textContent=Math.abs(left)<0.2?'Reached':Math.abs(left)+' kg';
- const wks=Math.abs(left)/(left<0?0.25:0.5),eta=new Date();eta.setDate(eta.getDate()+Math.round(wks*7));
- $('fEta').textContent=Math.abs(left)<0.2?'Done':eta.toLocaleDateString(undefined,{month:'short',year:'numeric'});
- $('ptxt').textContent=Math.abs(left)<0.2?'You have reached your goal. Well done!':`${Math.round(p)}% of the way. ${left>0?'Lose':'Gain'} ${Math.abs(left)} kg more to reach ${g} kg.`;
-}
-function drawHist(){
- const Wd=hsvg.clientWidth,H=hsvg.clientHeight;if(!Wd)return;
- if(!hist.length){hsvg.innerHTML=`<text x="${Wd/2}" y="${H/2}" text-anchor="middle">Add a weigh-in to start your chart</text>`;return}
- const m=(cur?cur.cm:165)/100,hl=18.5*m*m,hh=24.9*m*m,g=goalKg(),v=hist.map(h=>h.kg).concat(g?[g]:[]),lo=Math.floor(Math.min(...v)-2),hi=Math.ceil(Math.max(...v)+2),L=40,Rt=16,Tp=12,B=24;
- const x=i=>hist.length===1?(L+Wd-Rt)/2:L+i*(Wd-L-Rt)/(hist.length-1),y=k=>Tp+(hi-k)/(hi-lo)*(H-Tp-B),cl=k=>Math.max(lo,Math.min(hi,k));
- const band=`<rect x="${L}" y="${y(cl(hh))}" width="${Wd-L-Rt}" height="${Math.max(0,y(cl(hl))-y(cl(hh)))}" fill="var(--ok)" opacity=".13"/>`;
- const gl=g?`<line x1="${L}" x2="${Wd-Rt}" y1="${y(g)}" y2="${y(g)}" stroke="var(--ok)" stroke-width="2" stroke-dasharray="6 5"/><text x="${L+4}" y="${y(g)-6}" style="fill:var(--ok);font-weight:700">Goal ${g} kg</text>`:'';
- const ticks=[lo,Math.round((lo+hi)/2),hi].map(t=>`<text x="${L-6}" y="${y(t)+4}" text-anchor="end">${t}</text>`).join('');
- const pts=hist.map((h,i)=>`${x(i).toFixed(1)},${y(h.kg).toFixed(1)}`).join(' '),last=hist.length-1,step=Math.ceil(hist.length/(Wd<520?3:6));
- const lab=hist.map((h,i)=>(i%step===0||i===last)?`<text x="${x(i)}" y="${H-6}" text-anchor="${hist.length>1&&i===last?'end':i===0&&hist.length>1?'start':'middle'}">${fd(h.d)}</text>`:'').join('');
- hsvg.innerHTML=band+gl+ticks+`<polyline points="${pts}" fill="none" stroke="var(--sky)" stroke-width="3" stroke-linejoin="round"/>`+hist.map((h,i)=>`<circle cx="${x(i)}" cy="${y(h.kg)}" r="${i===last?6:4}" fill="var(--sky)"/>`).join('')+`<text x="${Math.min(x(last),Wd-Rt-24)}" y="${y(hist[last].kg)-12}" text-anchor="middle" style="fill:var(--ink);font-weight:700">${hist[last].kg} kg</text>`+lab;
-}
-function renderHist(){
- $('hrows').innerHTML=hist.slice().reverse().map((h,i,a)=>{const prev=a[i+1],ch=prev?+(h.kg-prev.kg).toFixed(1):null;return `<tr><td>${fd(h.d)}</td><td>${h.kg} kg${ch?` <span class="mute">(${ch>0?'+':''}${ch})</span>`:''}</td><td>BMI ${h.bmi} <button data-d="${h.d}" aria-label="Delete ${h.d}">Delete</button></td></tr>`}).join('');
- $('hrows').querySelectorAll('button').forEach(b=>b.onclick=()=>{hist=hist.filter(h=>h.d!==b.dataset.d);store.set('hist',hist);renderHist()});
- drawHist();renderGoal();
-}
-const hro=new ResizeObserver(drawHist);hro.observe(hsvg);
-/* daily log */
-const fillLog=()=>{const l=logs[$('ld').value]||{};$('lw').value=l.w??'';$('lp').value=l.p??'';$('lc').value=l.c??'';$('le').value=l.e??''};
-$('ld').onchange=fillLog;
-$('lform').onsubmit=e=>{e.preventDefault();const d=$('ld').value;if(!d)return;const n=k=>$(k).value===''?null:+$(k).value;logs[d]={w:n('lw'),p:n('lp'),c:n('lc'),e:n('le')};store.set('logs',logs);renderLog()};
-const ok={w:l=>T&&l.w!=null?l.w>=T.water-0.05:null,p:l=>T&&l.p!=null?l.p>=T.prot:null,c:l=>T&&l.c!=null?Math.abs(l.c-T.goal)<=T.goal*0.1:null,e:l=>l.e!=null?l.e>=30:null};
-const mark=(v,txt)=>v==null?'<span class="mute">–</span>':`<span class="${v?'y':'n'}">${v?'✓':'✗'} ${txt}</span>`;
-function renderLog(){
- const days=[];for(let i=0;i<14;i++){const d=new Date();d.setDate(d.getDate()-i);days.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))}
- $('lrows').innerHTML=days.filter(d=>logs[d]).map(d=>{const l=logs[d];return `<tr><td>${d===today()?'Today':new Date(d+'T12:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}</td><td>${mark(ok.w(l),l.w!=null?l.w+' L':'')}</td><td>${mark(ok.p(l),l.p!=null?l.p+' g':'')}</td><td>${mark(ok.c(l),l.c!=null?l.c.toLocaleString():'')}</td><td>${mark(ok.e(l),l.e!=null?l.e+' min':'')}</td><td><button data-d="${d}" style="min-height:32px;font-size:13px">Edit</button></td></tr>`}).join('')||'<tr><td colspan="6" class="mute">Nothing logged yet. Fill in today above and press Save day.</td></tr>';
- $('lrows').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('ld').value=b.dataset.d;fillLog();$('lw').focus()});
- let st=0;for(let i=days[0]&&logs[days[0]]?0:1;i<days.length;i++){const l=logs[days[i]];if(l&&ok.w(l)&&ok.p(l))st++;else break}
- $('streak').textContent=st?`${st}-day streak`:'';
- const wk=days.slice(0,7).map(d=>logs[d]).filter(Boolean),avg=k=>{const v=wk.map(l=>l[k]).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
- const A=[['Water',avg('w'),v=>v.toFixed(1)+' L',T&&T.water.toFixed(1)+' L'],['Protein',avg('p'),v=>Math.round(v)+' g',T&&T.prot+' g'],['Calories',avg('c'),v=>Math.round(v).toLocaleString(),T&&T.goal.toLocaleString()],['Exercise',avg('e'),v=>Math.round(v)+' min','30 min']];
- $('avg').innerHTML=wk.length?A.map(([n,v,f,t])=>`<div><b>${v==null?'–':f(v)}</b><span class="mute">${n}, 7-day average${t?` (target ${t})`:''}</span></div>`).join(''):'';
 }
 /* exercise plan */
 const yt=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q+' proper form tutorial');
@@ -641,12 +553,12 @@ function renderFood(){
 }
 /* tabs */
 function route(){
- const V={weather:['vToday','tToday'],bmi:['vBmi','tBmi'],progress:['vProg','tProg'],food:['vFood','tFood'],exercise:['vEx','tEx']},h=location.hash.slice(1),cur2=V[h]?h:'weather';
+ const V={weather:['vToday','tToday'],bmi:['vBmi','tBmi'],food:['vFood','tFood'],exercise:['vEx','tEx']},h=location.hash.slice(1),cur2=V[h]?h:'weather';
  for(const k in V){$(V[k][0]).hidden=k!==cur2;if(k===cur2)$(V[k][1]).setAttribute('aria-current','page');else $(V[k][1]).removeAttribute('aria-current')}
- if(cur2==='progress')drawHist();if(cur2==='weather')draw();window.scrollTo(0,0);
+ if(cur2==='weather')draw();window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',route);
-fillLog();renderHist();renderLog();renderPlan();renderFood();route();
+renderPlan();renderFood();route();
 setMode(mode);
 
 /* ---------- start ---------- */
