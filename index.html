@@ -849,7 +849,7 @@ async function getRoute(){
 let rCtx=null;
 const gmUrl=(a,b,m)=>`https://www.google.com/maps/dir/?api=1&origin=${a.lat},${a.lon}&destination=${b.lat},${b.lon}&travelmode=${m}`;
 function rLabel(rs,i){const f=Math.min(...rs.map(r=>r.duration)),r=rs[i];if(r.duration===f)return rs.length>1?'Fastest':'Best route';
- const dm=Math.round((r.duration-f)/60),sh=r.distance<Math.min(...rs.filter((_,k)=>k!==i).map(x=>x.distance));return (dm?`+${dm} min`:'Similar time')+(sh?' · Shorter':'')}
+ const dm=Math.round(r.duration/60)-Math.round(f/60),sh=r.distance<Math.min(...rs.filter((_,k)=>k!==i).map(x=>x.distance));return (dm?`+${dm} min`:'Similar time')+(sh?' · Shorter':'')}
 function drawRoutes(fit){if(!window.L||!lmap||!rCtx)return;const {a,b,rs,sel}=rCtx;rLayer&&rLayer.remove();const ls=[];
  const order=rs.map((_,i)=>i).sort((x,y)=>(x===sel)-(y===sel));
  order.forEach(i=>{const on=i===sel,g=rs[i].geometry;
