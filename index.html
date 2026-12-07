@@ -621,7 +621,7 @@ function suggest(inp,box,set){let t=null,seq=0;const isFrom=inp.id==='dFrom';
   box.innerHTML='<div class="sghd">Searching…</div>';
   t=setTimeout(async()=>{const n=++seq,r=await findPlaces(q,true);if(n!==seq)return;
    const ql=q.toLowerCase(),mine=sugList(isFrom).filter(x=>x.g&&x.p.name.toLowerCase().includes(ql)).slice(0,3);
-   const items=[...mine,...r.slice(0,6).map(p=>({g:'Places',ic:ICO.hit,p}))];
+   const seen=new Set(),items=[...mine,...r.filter(p=>{const k=(p.name+'|'+p.sub).toLowerCase();return !seen.has(k)&&seen.add(k)}).slice(0,6).map(p=>({g:'Places',ic:ICO.hit,p}))];
    if(!items.length){box.innerHTML='<div class="sghd">No places found. Try adding the city.</div>';return}
    renderSug(box,items,inp,set)},350)});
  inp.addEventListener('keydown',e=>{if(e.key==='Escape')box.innerHTML=''});
