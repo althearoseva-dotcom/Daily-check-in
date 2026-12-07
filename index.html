@@ -218,6 +218,7 @@ header img{animation:beat 2.4s ease-in-out infinite}
 .dsteps{margin:0;padding:0;list-style:none;max-height:300px;overflow:auto;display:grid;gap:2px}
 .dsteps li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--line);font-size:15px}
 .dsteps li i{font-style:normal;font-size:18px;text-align:center}
+.mline{display:inline-block;padding:1px 8px;border-radius:99px;color:#fff;font-weight:700;font-size:13px}
 .dsteps li span:last-child{color:var(--mute);font-size:13px;white-space:nowrap}
 .dlinks{display:flex;flex-wrap:wrap;gap:8px}
 .dlinks a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
@@ -341,7 +342,7 @@ footer a{color:inherit}
         <div class="dfield"><span class="dot a">A</span><input id="dFrom" type="search" placeholder="From: my location" autocomplete="off" aria-label="Start"><div class="sug" id="sFrom"></div></div>
         <button type="button" id="dSwap" class="swap" aria-label="Swap start and destination">⇅</button>
         <div class="dfield"><span class="dot b">B</span><input id="dTo" type="search" placeholder="To: search a place" autocomplete="off" aria-label="Destination"><div class="sug" id="sTo"></div></div>
-        <div class="seg dmode" role="group" aria-label="Travel mode"><button type="button" data-m="car" aria-pressed="true">🚗 Car</button><button type="button" data-m="foot" aria-pressed="false">🚶 Walk</button><button type="button" data-m="bike" aria-pressed="false">🚲 Bike</button></div>
+        <div class="seg dmode" role="group" aria-label="Travel mode"><button type="button" data-m="car" aria-pressed="true">🚗 Car</button><button type="button" data-m="foot" aria-pressed="false">🚶 Walk</button><button type="button" data-m="bike" aria-pressed="false">🚲 Bike</button><button type="button" data-m="metro" aria-pressed="false">🚇 Metro</button></div>
         <button class="pri">Get directions</button>
       </form>
       <div id="dOut"></div>
@@ -610,12 +611,60 @@ function stepText(st){const m=st.maneuver,mod=m.modifier||'',sn=(/[\u0600-\u06FF
   case'continue':case'new name':return['⬆️',`Continue${mod&&mod!=='straight'?' '+mod:''}${on||nm}`];
   case'end of road':return[ARW[mod]||'⬆️',`At the end of the road, turn ${mod}${nm}`];
   default:return[ARW[mod]||'⬆️',mod==='straight'?`Go straight${on}`:`Turn ${mod}${nm}`]}}
+/* metro: lines and stations from OpenStreetMap via Overpass */
+const OVP=['https://overpass-api.de/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+async function overpass(q){for(const ep of OVP){try{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),20000);
+ const r=await fetch(ep,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:ctl.signal});clearTimeout(t);
+ const tx=await r.text();if(tx[0]==='{')return JSON.parse(tx)}catch(e){}}return null}
+const hav=(a,b)=>{const R=6371000,t=Math.PI/180,dl=(b.lat-a.lat)*t,dn=(b.lon-a.lon)*t,x=Math.sin(dl/2)**2+Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+const sKey=n=>(n||'').toLowerCase().replace(/\b(metro|station|mrt|lrt|stn)\b/g,'').replace(/[^a-z0-9؀-ۿ]+/g,' ').trim();
+async function metroRoute(a,b){
+ const out=$('dOut');out.innerHTML='<span class="mute">Looking up metro lines near both places…</span>';
+ const rx='^(subway|light_rail|monorail)$',q=`[out:json][timeout:25];(relation["route"~"${rx}"](around:2500,${a.lat},${a.lon});relation["route"~"${rx}"](around:2500,${b.lat},${b.lon}););out body;>;out body qt;`;
+ const j=await overpass(q);
+ if(!j){out.innerHTML='<span class="mute">The metro data service is busy. Try again in a minute, or use Google Maps below.</span>'+gLink(a,b,'transit');return}
+ const nodes={};j.elements.forEach(e=>{if(e.type==='node')nodes[e.id]=e});
+ const lines=j.elements.filter(e=>e.type==='relation').map(r=>{const st=[];r.members.forEach(m=>{if(m.type==='node'&&/^stop/.test(m.role)&&nodes[m.ref]){const n=nodes[m.ref],nm=(n.tags&&(n.tags['name:en']||n.tags.name))||'';if(nm&&!st.some(x=>x.key===sKey(nm)))st.push({key:sKey(nm),name:nm.replace(/\s*(Metro Station|Station)$/i,''),lat:n.lat,lon:n.lon})}});
+  const t=r.tags||{};return {ref:t.ref||t.name||'Metro',name:(t.name||t.ref||'Metro').split(':')[0],to:st.length?st[st.length-1].name:'',col:t.colour||'#d93a52',st}}).filter(l=>l.st.length>1);
+ if(!lines.length){out.innerHTML='<span class="mute">No metro lines found near these places.</span>'+gLink(a,b,'transit');return}
+ const all={};lines.forEach(l=>l.st.forEach(s=>{all[s.key]=all[s.key]||s}));
+ const near=p=>Object.values(all).map(s=>({s,d:hav(p,s)})).sort((x,y)=>x.d-y.d).slice(0,3).filter(x=>x.d<3000);
+ const SA=near(a),SB=near(b);
+ if(!SA.length||!SB.length){out.innerHTML=`<span class="mute">${!SA.length?'The start':'The destination'} is more than 3 km from a metro station.</span>`+gLink(a,b,'transit');return}
+ const idx=(l,k)=>l.st.findIndex(s=>s.key===k);let best=null;
+ const walkMin=d=>Math.ceil(d*1.3/80);
+ for(const x of SA)for(const y of SB){if(x.s.key===y.s.key)continue;
+  for(const l of lines){const i=idx(l,x.s.key),k=idx(l,y.s.key);if(i>=0&&k>i){const c=walkMin(x.d)+walkMin(y.d)+4+(k-i)*2.2;if(!best||c<best.c)best={c,legs:[{l,i,k}],wa:x,wb:y}}}
+  for(const l1 of lines){const i=idx(l1,x.s.key);if(i<0)continue;
+   for(const l2 of lines){if(l2===l1||l2.name===l1.name)continue;const k=idx(l2,y.s.key);if(k<0)continue;
+    for(let m=i+1;m<l1.st.length;m++){const t=idx(l2,l1.st[m].key);if(t>=0&&t<k){const c=walkMin(x.d)+walkMin(y.d)+4+(m-i+k-t)*2.2+5;if(!best||c<best.c)best={c,legs:[{l:l1,i,k:m},{l:l2,i:t,k}],wa:x,wb:y}}}}}}
+ if(!best){out.innerHTML='<span class="mute">No metro connection found between the nearest stations.</span>'+gLink(a,b,'transit');return}
+ const steps=[],seg=[];const wa=walkMin(best.wa.d),wb=walkMin(best.wb.d);
+ steps.push(['🚶',`Walk ${wa} min to <b>${esc(best.wa.s.name)}</b> station`,fmtD(best.wa.d*1.3)]);
+ best.legs.forEach((g,n)=>{const st=g.l.st.slice(g.i,g.k+1),N=g.k-g.i;seg.push({col:g.l.col,pts:st.map(s=>[s.lat,s.lon])});
+  steps.push(['🚇',`${n?'Change to':'Take'} <span class="mline" style="background:${esc(g.l.col)}">${esc(g.l.ref)}</span> towards <b>${esc(g.l.to)}</b>, ${N} stop${N>1?'s':''}`,Math.round(N*2.2)+' min']);
+  steps.push(['⬇️',`Get off at <b>${esc(st[st.length-1].name)}</b>`,'']);});
+ steps.push(['🏁',`Walk ${wb} min to your destination`,fmtD(best.wb.d*1.3)]);
+ const dist=best.legs.reduce((t,g)=>{let d=0;for(let i=g.i;i<g.k;i++)d+=hav(g.l.st[i],g.l.st[i+1]);return t+d},0);
+ if(window.L&&lmap){rLayer&&rLayer.remove();const ls=[];
+  const wl=(p,q)=>L.polyline([[p.lat,p.lon],[q.lat,q.lon]],{color:'#555',weight:4,dashArray:'6 8'});
+  ls.push(wl(a,best.wa.s),wl(best.wb.s,b));
+  seg.forEach(s=>{ls.push(L.polyline(s.pts,{color:'#fff',weight:10,opacity:.9}),L.polyline(s.pts,{color:s.col,weight:6}));s.pts.forEach(p=>ls.push(L.circleMarker(p,{radius:4,color:s.col,weight:2,fillColor:'#fff',fillOpacity:1})))});
+  const mk=(p,c,t)=>L.circleMarker([p.lat,p.lon],{radius:10,color:'#fff',weight:3,fillColor:c,fillOpacity:1}).bindTooltip(t,{permanent:true,direction:'top',offset:[0,-8]});
+  ls.push(mk(a,'#1f9d61','A'),mk(b,'#d93a52','B'));rLayer=L.featureGroup(ls).addTo(lmap);lmap.fitBounds(rLayer.getBounds(),{padding:[30,30]});
+  $('map').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'})}
+ out.innerHTML=`<div class="dsum"><b>about ${fmtT(best.c*60)}</b><span>${fmtD(dist)} by metro${best.legs.length>1?' · 1 change':''}</span><span style="flex-basis:100%;font-size:14px;opacity:.92">${esc(a.name)} → ${esc(b.name)}</span></div>
+ <ol class="dsteps">${steps.map(([i,t,d])=>`<li><i>${i}</i><span>${t}</span><span>${d}</span></li>`).join('')}</ol>${gLink(a,b,'transit')}
+ <p class="mute" style="margin:0;font-size:13px">Estimate: about 2 minutes per stop plus waiting. Lines and stations come from OpenStreetMap. Check live times in Google Maps or the RTA app.</p>`;
+}
+const gLink=(a,b,m)=>`<div class="dlinks"><a href="https://www.google.com/maps/dir/?api=1&origin=${a.lat},${a.lon}&destination=${b.lat},${b.lon}&travelmode=${m}" target="_blank" rel="noopener">Open in Google Maps (${m==='transit'?'public transport':m})</a></div>`;
 async function getRoute(){
  const out=$('dOut');out.innerHTML='<span class="mute">Finding the best route…</span>';
  const a=await pick($('dFrom'),dFromP),b=await pick($('dTo'),dToP);
  if(!a){out.innerHTML='<span class="mute">Choose a start, or allow your location.</span>';return}
  if(!b){out.innerHTML='<span class="mute">Couldn\'t find the destination. Try adding the city.</span>';return}
  dFromP=a;dToP=b;
+ if(dMode==='metro'){await metroRoute(a,b);return}
  const co=`${a.lon},${a.lat};${b.lon},${b.lat}?overview=full&geometries=geojson&steps=true`;
  const urls={car:['https://routing.openstreetmap.de/routed-car/route/v1/driving/','https://router.project-osrm.org/route/v1/driving/'],foot:['https://routing.openstreetmap.de/routed-foot/route/v1/foot/'],bike:['https://routing.openstreetmap.de/routed-bike/route/v1/bike/']}[dMode];
  let rt=null;for(const u of urls){try{const r=await fetch(u+co);const j=await r.json();if(j.code==='Ok'&&j.routes&&j.routes[0]){rt=j.routes[0];break}}catch(e){}}
