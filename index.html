@@ -1022,7 +1022,9 @@ function flyLinks(f,t,dep,ret,pax,cab){const F=f.c||f.city,T=t.c||t.city,ad=`${p
  const L=[['Google Flights',g,'#1a73e8']];
  if(f.c&&t.c){const ym=s=>s.slice(2).replace(/-/g,'');
   L.push(['Skyscanner',`https://www.skyscanner.ae/transport/flights/${f.c.toLowerCase()}/${t.c.toLowerCase()}/${ym(dep)}/${ret?ym(ret)+'/':''}?adultsv2=${pax}&cabinclass=${cab}&rtn=${ret?1:0}`,'#0062e3']);
+  L.push(['Booking.com',`https://flights.booking.com/flights/${f.c}.AIRPORT-${t.c}.AIRPORT/?type=${ret?'ROUNDTRIP':'ONEWAY'}&adults=${pax}&cabinClass=${{economy:'ECONOMY',premiumeconomy:'PREMIUM_ECONOMY',business:'BUSINESS',first:'FIRST'}[cab]}&from=${f.c}.AIRPORT&to=${t.c}.AIRPORT&depart=${dep}${ret?'&return='+ret:''}&sort=BEST`,'#003580']);
   L.push(['Kayak',`https://www.kayak.ae/flights/${f.c}-${t.c}/${dep}${ret?'/'+ret:''}/${pax}adults${cab==='economy'?'':'/'+{premiumeconomy:'premium',business:'business',first:'first'}[cab]}`,'#ff690f'])}
+ if(!(f.c&&t.c))L.push(['Booking.com','https://www.booking.com/flights/','#003580']);
  return L}
 const PLANE='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V8.5l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5z"/></svg>';
 function flyCard(f,t,o={}){const km=hav(f,t)/1000,h=km/820+.5,dep=o.dep||addDays(isoD(new Date()),7),ret=o.ow?'':(o.ret||addDays(dep,7)),pax=o.pax||1,cab=o.cab||'economy';
