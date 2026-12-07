@@ -100,7 +100,7 @@ input,select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid 
 .tw div{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 14px}
 .tw b{flex:1 1 12em}
 .tw a{color:var(--bad);font-weight:600;text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
-@media(max-width:600px){.tabs a{padding:10px 11px}}
+@media(max-width:600px){.tabs{gap:0}.tabs a{padding:10px 8px;font-size:15px}}
 .tabs a{flex:none}
 @media(max-width:700px){.hero2{grid-template-columns:minmax(0,1fr)}}
 .streak{font-family:Manrope,sans-serif;font-weight:800;font-size:20px}
@@ -170,7 +170,7 @@ footer a{color:inherit}
     <button class="pri" id="locate">Use my location</button>
   </div>
 </header>
-<nav class="tabs"><a href="#today" id="tToday">Today</a><a href="#progress" id="tProg">Progress</a><a href="#food" id="tFood">Food</a><a href="#exercise" id="tEx">Exercise</a></nav>
+<nav class="tabs"><a href="#weather" id="tToday">Weather</a><a href="#bmi" id="tBmi">BMI</a><a href="#progress" id="tProg">Progress</a><a href="#food" id="tFood">Food</a><a href="#exercise" id="tEx">Exercise</a></nav>
 <div id="vToday">
 
 <section class="top">
@@ -195,7 +195,8 @@ footer a{color:inherit}
     <div class="msg" id="msg"></div>
   </div>
 </section>
-
+</div>
+<div id="vBmi" hidden>
 <section class="bmi">
   <div class="card form">
     <h2>BMI calculator</h2>
@@ -267,7 +268,7 @@ footer a{color:inherit}
   </form>
   <div class="wk"><table><thead><tr><th>Day</th><th>Water</th><th>Protein</th><th>Calories</th><th>Exercise</th><th></th></tr></thead><tbody id="lrows"></tbody></table></div>
   <div class="figs" id="avg"></div>
-  <p class="mute" style="margin:0">A tick means you met the target from the Today tab: water and protein at least the target, calories within 10% of your goal, and 30 minutes of exercise. The streak counts days in a row with water and protein met. Your log is saved in this browser only, so your phone and computer keep separate logs.</p>
+  <p class="mute" style="margin:0">A tick means you met the target from the BMI tab: water and protein at least the target, calories within 10% of your goal, and 30 minutes of exercise. The streak counts days in a row with water and protein met. Your log is saved in this browser only, so your phone and computer keep separate logs.</p>
 </section>
 </div>
 <div id="vFood" hidden>
@@ -521,7 +522,7 @@ $('gkg').oninput=()=>{store.set('goalkg',+$('gkg').value||0);renderGoal();drawHi
 function renderGoal(){
  const g=goalKg();if(g&&document.activeElement!==$('gkg'))$('gkg').value=g;
  const start=hist.length?hist[0].kg:cur?.kg,now=hist.length?hist[hist.length-1].kg:cur?.kg;
- if(!g||!start){$('ptxt').textContent='Enter your height and weight on the Today tab first.';return}
+ if(!g||!start){$('ptxt').textContent='Enter your height and weight on the BMI tab first.';return}
  const tot=Math.abs(start-g),done=Math.sign(start-g)===Math.sign(start-now)?Math.abs(start-now):0,left=+(now-g).toFixed(1),p=tot?Math.min(100,done/tot*100):100;
  $('pbar').style.width=p+'%';
  $('fStart').textContent=start+' kg';$('fNow').textContent=now+' kg';
@@ -631,7 +632,7 @@ function renderFood(){
  const b=cur?.bmi,k=b==null?'keep':b<18.5?'gain':b<25?'keep':'lose',P=FOOD[k];
  $('fdTitle').textContent='Your food plan: '+{lose:'eat less, keep protein high',keep:'balanced meals',gain:'eat more, build up'}[k];
  $('fdIntro').textContent=P.i;
- $('fdSum').innerHTML=(T?[[T.goal.toLocaleString(),'Calories a day'],[T.prot+' g','Protein a day'],[T.water.toFixed(1)+' L','Water a day'],[P.m.length+'','Meals and snacks']]:[['--','Enter your height and weight on the Today tab']]).map(([v,l])=>`<div><b>${v}</b><span class="mute">${l}</span></div>`).join('');
+ $('fdSum').innerHTML=(T?[[T.goal.toLocaleString(),'Calories a day'],[T.prot+' g','Protein a day'],[T.water.toFixed(1)+' L','Water a day'],[P.m.length+'','Meals and snacks']]:[['--','Enter your height and weight on the BMI tab']]).map(([v,l])=>`<div><b>${v}</b><span class="mute">${l}</span></div>`).join('');
  let tp=0,tk=0;
  $('meals').innerHTML=P.m.map(([n,ids])=>{const p=ids.reduce((a,i)=>a+F[i][1],0),c=ids.reduce((a,i)=>a+F[i][2],0);tp+=p;tk+=c;return `<div><h3>${n}<span>${p} g · ${c} kcal</span></h3><ul>${ids.map(i=>`<li>${F[i][0]}</li>`).join('')}</ul></div>`}).join('');
  $('fdTot').innerHTML=`<span>Sample day: about ${tp} g protein and ${tk.toLocaleString()} kcal</span>`+(T?`<span class="mute" style="font-weight:500">Your targets: ${T.prot} g protein, ${T.goal.toLocaleString()} kcal. ${tk<T.goal-150?(k==='lose'&&tk>=T.goal-300?'You can add a piece of fruit or a slice of bread, or keep it as it is to lose a bit faster.':'Add a snack or a bigger portion of rice or bread to make up the difference.'):tk>T.goal+150?(k==='gain'?'Going a little over is fine while you are gaining.':'Make the rice and bread portions smaller, or skip a snack, to fit your target.'):'This day is close to your target.'}</span>`:'');
@@ -640,9 +641,9 @@ function renderFood(){
 }
 /* tabs */
 function route(){
- const V={today:['vToday','tToday'],progress:['vProg','tProg'],food:['vFood','tFood'],exercise:['vEx','tEx']},h=location.hash.slice(1),cur2=V[h]?h:'today';
+ const V={weather:['vToday','tToday'],bmi:['vBmi','tBmi'],progress:['vProg','tProg'],food:['vFood','tFood'],exercise:['vEx','tEx']},h=location.hash.slice(1),cur2=V[h]?h:'weather';
  for(const k in V){$(V[k][0]).hidden=k!==cur2;if(k===cur2)$(V[k][1]).setAttribute('aria-current','page');else $(V[k][1]).removeAttribute('aria-current')}
- if(cur2==='progress')drawHist();if(cur2==='today')draw();window.scrollTo(0,0);
+ if(cur2==='progress')drawHist();if(cur2==='weather')draw();window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',route);
 fillLog();renderHist();renderLog();renderPlan();renderFood();route();
