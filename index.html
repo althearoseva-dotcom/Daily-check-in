@@ -923,7 +923,8 @@ function tripTip(a,b,dist){let t='',m='';
 function bindTip(){$('dOut').querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>document.querySelector(`.dmode button[data-m="${b.dataset.sw}"]`).click())}
 async function getRoute(){
  const out=$('dOut');out.innerHTML='<span class="mute">Finding the best route…</span>';
- const a=await pick($('dFrom'),dFromP),b=await pick($('dTo'),dToP);
+ const apPick=(inp,cur)=>{if(cur||dMode!=='fly')return null;const t=inp.value.trim(),m=apMatch(t.split(',')[0])[0];return m&&(m.c===t.toUpperCase()||nrm(m.city).startsWith(nrm(t.split(',')[0])))?{name:apLabel(m),lat:m.lat,lon:m.lon}:null};
+ const a=apPick($('dFrom'),dFromP)||await pick($('dFrom'),dFromP),b=apPick($('dTo'),dToP)||await pick($('dTo'),dToP);
  if(!a){out.innerHTML='<span class="mute">Choose a start, or allow your location.</span>';return}
  if(!b){out.innerHTML='<span class="mute">Couldn\'t find the destination. Try adding the city.</span>';return}
  dFromP=a;dToP=b;addRecent(b);addRecent(a);
