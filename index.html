@@ -162,7 +162,9 @@ body{padding-bottom:76px}}
 .search{display:flex;gap:8px}
 .search input{flex:1}
 .hits{display:grid;gap:4px}
-.hits button{text-align:left;font-weight:500}
+.hits button{text-align:left;font-weight:500;display:grid;gap:0;padding:8px 14px;line-height:1.3}
+.hits button small{color:var(--mute);font-weight:400;font-size:13px}
+.hits button em{font-style:normal;font-size:12px;color:var(--sky);text-transform:capitalize}
 .msg{font-size:14px;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--sun) 25%,transparent)}
 .msg:empty{display:none}
 .bmi{margin:16px 0 32px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px}
@@ -235,7 +237,8 @@ footer a{color:inherit}
     <div class="chips" id="chips"></div>
     <div class="mstyles" id="mstyles" role="group" aria-label="Map style"></div>
     <div class="map" id="map"></div>
-    <form class="search" id="sform"><input id="q" placeholder="Or search a city" aria-label="Search a city" autocomplete="off"><button>Search</button></form>
+    <form class="search" id="sform"><input id="q" type="search" placeholder="Search any place, street, mall or landmark" aria-label="Search any place" autocomplete="off"><button>Search</button></form>
+    <div class="mute" style="margin-top:-4px">Tip: tap anywhere on the map to check the weather for that spot.</div>
     <div class="hits" id="hits"></div>
     <div class="msg" id="msg"></div>
   </div>
@@ -385,8 +388,9 @@ function showMap(){
  const {lat,lon}=loc;
  if(window.L){
   if(!lmap){$('map').innerHTML='';lmap=L.map('map',{zoomControl:true,attributionControl:true}).setView([lat,lon],15);lgroup=L.layerGroup().addTo(lmap);setStyle();
+   lmap.on('click',e=>{useLoc({lat:+e.latlng.lat.toFixed(5),lon:+e.latlng.lng.toFixed(5),keepZoom:lmap.getZoom()})});
    const ro2=new ResizeObserver(()=>{lmap.invalidateSize();if(loc)lmap.panTo([loc.lat,loc.lon],{animate:false})});ro2.observe($('map'));}
-  else{lmap.invalidateSize();lmap.setView([lat,lon],15)}
+  else{lmap.invalidateSize();lmap.setView([lat,lon],loc.keepZoom||15)}
   if(lmark){lmark.remove();lacc&&lacc.remove()}
   lacc=loc.acc&&loc.acc<2000?L.circle([lat,lon],{radius:loc.acc,color:'#1f6fd1',weight:1,fillOpacity:.12}).addTo(lmap):null;
   lmark=L.circleMarker([lat,lon],{radius:9,color:'#fff',weight:3,fillColor:'#1f6fd1',fillOpacity:1}).addTo(lmap).bindTooltip('You are here');
@@ -410,6 +414,7 @@ async function reverse(){
 }
 async function useLoc(l,name){
  loc=l;showMap();renderChips();
+ if(l.bbox&&lmap){try{lmap.fitBounds(l.bbox,{maxZoom:17,padding:[20,20]})}catch(e){}}
  $('place').textContent=name||'Finding the place name…';
  loadWeather();
  if(!name){loc.name=await reverse()||'Unnamed place';$('place').textContent=loc.name}
@@ -432,16 +437,41 @@ function renderChips(){
  $('savePlace').hidden=!loc||places.some(p=>near(p,loc));
 }
 $('savePlace').onclick=()=>{if(!loc)return;const name=(loc.name||'Saved place').split(',').slice(0,2).join(',');places.push({name,lat:loc.lat,lon:loc.lon});store.set('places',places);renderChips()};
+/* place search: Nominatim (everything in OpenStreetMap), Photon as backup and for type-ahead, Open-Meteo for cities as last resort */
+const near2=()=>loc?`&lat=${loc.lat}&lon=${loc.lon}`:'';
+async function viaNominatim(q){
+ const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&addressdetails=1&accept-language=en&q=${encodeURIComponent(q)}`);if(!r.ok)throw 0;
+ return (await r.json()).map(p=>{const a=p.address||{},nm=p.name||p.display_name.split(',')[0];
+  return {name:nm,sub:p.display_name.split(',').slice(1).map(x=>x.trim()).filter(x=>x&&x!==nm).slice(0,4).join(', '),type:(p.type||p.category||'').replace(/_/g,' '),lat:+p.lat,lon:+p.lon,bbox:p.boundingbox?[[+p.boundingbox[0],+p.boundingbox[2]],[+p.boundingbox[1],+p.boundingbox[3]]]:null}});
+}
+async function viaPhoton(q){
+ const r=await fetch(`https://photon.komoot.io/api/?limit=8&lang=en&q=${encodeURIComponent(q)}${near2()}`);if(!r.ok)throw 0;
+ return (await r.json()).features.map(f=>{const p=f.properties,[lon,lat]=f.geometry.coordinates,e=p.extent;
+  return {name:p.name||[p.street,p.housenumber].filter(Boolean).join(' ')||p.city,sub:[p.street&&p.name?p.street:null,p.district||p.locality,p.city,p.state,p.country].filter((x,i,a)=>x&&x!==p.name&&a.indexOf(x)===i).slice(0,4).join(', '),type:(p.osm_value||'').replace(/_/g,' '),lat,lon,bbox:e?[[e[3],e[0]],[e[1],e[2]]]:null}});
+}
+async function viaMeteo(q){
+ const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?count=8&language=en&name=${encodeURIComponent(q)}`);const j=await r.json();
+ return (j.results||[]).map(p=>({name:p.name,sub:[p.admin1,p.country].filter(Boolean).join(', '),type:'city',lat:p.latitude,lon:p.longitude,bbox:null}));
+}
+async function findPlaces(q,fast){
+ for(const f of (fast?[viaPhoton]:[viaNominatim,viaPhoton,viaMeteo])){try{const r=(await f(q)).filter(p=>isFinite(p.lat)&&p.name);if(r.length)return r}catch(e){}}
+ return [];
+}
+function showHits(res,q){
+ if(!res.length){$('hits').innerHTML=`<span class="mute">Nothing found for “${esc(q)}”. Try adding the city, for example “${esc(q)}, Dubai”, or tap the map.</span>`;return}
+ $('hits').innerHTML=res.map((p,i)=>`<button type="button" data-i="${i}"><span>${esc(p.name)} ${p.type?`<em>· ${esc(p.type)}</em>`:''}</span><small>${esc(p.sub)}</small></button>`).join('');
+ $('hits').querySelectorAll('button').forEach(b=>b.onclick=()=>{const p=res[+b.dataset.i];$('hits').innerHTML='';$('q').value='';const nm=[p.name,p.sub.split(', ').slice(-2).join(', ')].filter(Boolean).join(', ');useLoc({lat:p.lat,lon:p.lon,name:nm,bbox:p.bbox},nm)});
+}
+let qTimer=null,qSeq=0;
+$('q').addEventListener('input',()=>{clearTimeout(qTimer);const q=$('q').value.trim();if(q.length<3){$('hits').innerHTML='';return}
+ qTimer=setTimeout(async()=>{const n=++qSeq;const r=await findPlaces(q,true);if(n===qSeq&&$('q').value.trim()===q)showHits(r,q)},450)});
+$('q').addEventListener('keydown',e=>{if(e.key==='Escape'){$('hits').innerHTML='';$('q').blur()}});
 $('sform').onsubmit=async e=>{
- e.preventDefault();const q=$('q').value.trim();if(!q)return;
+ e.preventDefault();clearTimeout(qTimer);const q=$('q').value.trim();if(!q)return;const n=++qSeq;
  $('hits').innerHTML='<span class="mute">Searching…</span>';
- try{
-  const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?count=5&language=en&name=${encodeURIComponent(q)}`);const j=await r.json();
-  const res=j.results||[];
-  if(!res.length){$('hits').innerHTML='<span class="mute">No places found. Try another spelling.</span>';return}
-  $('hits').innerHTML=res.map((p,i)=>`<button data-i="${i}">${esc([p.name,p.admin1,p.country].filter(Boolean).join(', '))}</button>`).join('');
-  $('hits').querySelectorAll('button').forEach(b=>b.onclick=()=>{const p=res[+b.dataset.i];$('hits').innerHTML='';$('q').value='';useLoc({lat:p.latitude,lon:p.longitude,name:[p.name,p.admin1,p.country].filter(Boolean).join(', ')},[p.name,p.admin1,p.country].filter(Boolean).join(', '))});
- }catch(err){$('hits').innerHTML='<span class="mute">Search failed. Check your internet connection.</span>'}
+ const r=await findPlaces(q,false);if(n!==qSeq)return;
+ if(!r.length&&!navigator.onLine){$('hits').innerHTML='<span class="mute">Search failed. Check your internet connection.</span>';return}
+ showHits(r,q);
 };
 
 /* ---------- weather ---------- */
