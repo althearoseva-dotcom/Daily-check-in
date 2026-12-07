@@ -194,6 +194,33 @@ header img{animation:beat 2.4s ease-in-out infinite}
 @keyframes beat{0%,100%{transform:scale(1)}8%{transform:scale(1.06)}16%{transform:scale(1)}24%{transform:scale(1.04)}}
 .ideal{animation:rise .5s ease .2s both}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.garc,.drawline{stroke-dashoffset:0}.fadein{opacity:1}}
+.dir{border:1px solid var(--line);border-radius:14px;background:var(--bg);overflow:visible}
+.dir summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:12px 14px;font:800 17px Manrope,sans-serif;min-height:44px}
+.dir summary::-webkit-details-marker{display:none}
+.dir summary::after{content:"▾";margin-left:auto;color:var(--mute);transition:transform .2s}
+.dir[open] summary::after{transform:rotate(180deg)}
+.dgrid{display:grid;gap:8px;padding:0 14px 14px}
+.dfield{position:relative}
+.dfield input{width:100%;padding-left:44px}
+.dot{position:absolute;left:10px;top:11px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 13px Manrope,sans-serif;z-index:1}
+.dot.a{background:#1f9d61}.dot.b{background:#d93a52}
+.swap{justify-self:end;min-height:32px;padding:0 12px;margin:-6px 0;border-radius:99px;font-size:16px}
+.sug{position:absolute;left:0;right:0;top:100%;z-index:500;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px -10px rgba(10,30,70,.35);display:grid;overflow:hidden}
+.sug:empty{display:none}
+.sug button{border:0;border-radius:0;text-align:left;background:transparent;display:grid;padding:8px 12px;min-height:44px;font-weight:600;line-height:1.3}
+.sug button:hover,.sug button:focus{background:var(--panel)}
+.sug small{color:var(--mute);font-weight:400}
+.dmode{width:100%}.dmode button{flex:1}
+#dOut{padding:0 14px 14px;display:grid;gap:10px}
+#dOut:empty{display:none}
+.dsum{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;padding:12px 14px;border-radius:12px;background:linear-gradient(150deg,color-mix(in srgb,#d93a52 85%,#fff),#d93a52);color:#fff}
+.dsum b{font:800 28px Manrope,sans-serif}
+.dsteps{margin:0;padding:0;list-style:none;max-height:300px;overflow:auto;display:grid;gap:2px}
+.dsteps li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--line);font-size:15px}
+.dsteps li i{font-style:normal;font-size:18px;text-align:center}
+.dsteps li span:last-child{color:var(--mute);font-size:13px;white-space:nowrap}
+.dlinks{display:flex;flex-wrap:wrap;gap:8px}
+.dlinks a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
 .streak{font-family:Manrope,sans-serif;font-weight:800;font-size:20px}
 .need{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .need div{background:var(--bg);box-shadow:0 1px 2px rgba(15,35,70,.05),0 4px 12px -6px rgba(15,35,70,.12);border:1px solid var(--line);border-radius:12px;padding:12px}
@@ -308,6 +335,17 @@ footer a{color:inherit}
     <form class="search" id="sform"><input id="q" type="search" placeholder="Search any place, street, mall or landmark" aria-label="Search any place" autocomplete="off"><button>Search</button></form>
     <div class="mute" style="margin-top:-4px">Tip: tap anywhere on the map to check the weather for that spot.</div>
     <div class="hits" id="hits"></div>
+    <details class="dir" id="dirBox">
+      <summary><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l10 10-10 10L2 12z" fill="#d93a52"/><path d="M9 15v-3a2 2 0 0 1 2-2h4m-2-2l2 2-2 2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Directions</summary>
+      <form id="dform" class="dgrid">
+        <div class="dfield"><span class="dot a">A</span><input id="dFrom" type="search" placeholder="From: my location" autocomplete="off" aria-label="Start"><div class="sug" id="sFrom"></div></div>
+        <button type="button" id="dSwap" class="swap" aria-label="Swap start and destination">⇅</button>
+        <div class="dfield"><span class="dot b">B</span><input id="dTo" type="search" placeholder="To: search a place" autocomplete="off" aria-label="Destination"><div class="sug" id="sTo"></div></div>
+        <div class="seg dmode" role="group" aria-label="Travel mode"><button type="button" data-m="car" aria-pressed="true">🚗 Car</button><button type="button" data-m="foot" aria-pressed="false">🚶 Walk</button><button type="button" data-m="bike" aria-pressed="false">🚲 Bike</button></div>
+        <button class="pri">Get directions</button>
+      </form>
+      <div id="dOut"></div>
+    </details>
     <div class="msg" id="msg"></div>
   </div>
 </section>
@@ -546,6 +584,55 @@ $('sform').onsubmit=async e=>{
  if(!r.length&&!navigator.onLine){$('hits').innerHTML='<span class="mute">Search failed. Check your internet connection.</span>';return}
  showHits(r,q);
 };
+
+/* ---------- directions ---------- */
+let dMode='car',dFromP=null,dToP=null,rLayer=null;
+document.querySelectorAll('.dmode button').forEach(b=>b.onclick=()=>{dMode=b.dataset.m;document.querySelectorAll('.dmode button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(dToP)getRoute()});
+function suggest(inp,box,set){let t=null,seq=0;
+ inp.addEventListener('input',()=>{set(null);clearTimeout(t);const q=inp.value.trim();if(q.length<3){box.innerHTML='';return}
+  t=setTimeout(async()=>{const n=++seq,r=await findPlaces(q,true);if(n!==seq)return;
+   box.innerHTML=r.slice(0,6).map((p,i)=>`<button type="button" data-i="${i}">${esc(p.name)}<small>${esc(p.sub)}</small></button>`).join('');
+   box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const p=r[+b.dataset.i];set(p);inp.value=p.name+(p.sub?', '+p.sub.split(', ').slice(-2).join(', '):'');box.innerHTML=''})},400)});
+ inp.addEventListener('blur',()=>setTimeout(()=>{box.innerHTML=''},200));}
+suggest($('dFrom'),$('sFrom'),p=>{dFromP=p});suggest($('dTo'),$('sTo'),p=>{dToP=p});
+$('dSwap').onclick=()=>{[$('dFrom').value,$('dTo').value]=[$('dTo').value,$('dFrom').value];[dFromP,dToP]=[dToP,dFromP]};
+async function pick(inp,cur){if(cur)return cur;const q=inp.value.trim();
+ if(!q||/^(my location|current|here)$/i.test(q))return loc?{name:loc.name||'My location',lat:loc.lat,lon:loc.lon}:null;
+ const r=await findPlaces(q,false);return r[0]||null}
+const fmtD=m=>m<1000?Math.round(m/10)*10+' m':(m/1000).toFixed(m<10000?1:0)+' km';
+const fmtT=s=>{const m=Math.round(s/60);return m<60?m+' min':Math.floor(m/60)+' h '+(m%60?m%60+' min':'')};
+const ARW={left:'⬅️','sharp left':'↩️','slight left':'↖️',right:'➡️','sharp right':'↪️','slight right':'↗️',straight:'⬆️',uturn:'🔄'};
+function stepText(st){const m=st.maneuver,mod=m.modifier||'',nm=st.name?` onto <b>${esc(st.name)}</b>`:'',on=st.name?` on <b>${esc(st.name)}</b>`:'';
+ switch(m.type){case'depart':return['🟢',`Start${on}`];case'arrive':return['🏁','Arrive at your destination'];
+  case'roundabout':case'rotary':return['🔁',`At the roundabout, take exit ${m.exit||''}${nm}`];
+  case'merge':return['↗️',`Merge ${mod}${nm}`];case'fork':return[ARW[mod]||'⬆️',`Keep ${mod} at the fork${nm}`];
+  case'on ramp':return[ARW[mod]||'↗️',`Take the ramp${nm}`];case'off ramp':return[ARW[mod]||'↘️',`Take the exit${nm}`];
+  case'continue':case'new name':return['⬆️',`Continue${mod&&mod!=='straight'?' '+mod:''}${on||nm}`];
+  case'end of road':return[ARW[mod]||'⬆️',`At the end of the road, turn ${mod}${nm}`];
+  default:return[ARW[mod]||'⬆️',mod==='straight'?`Go straight${on}`:`Turn ${mod}${nm}`]}}
+async function getRoute(){
+ const out=$('dOut');out.innerHTML='<span class="mute">Finding the best route…</span>';
+ const a=await pick($('dFrom'),dFromP),b=await pick($('dTo'),dToP);
+ if(!a){out.innerHTML='<span class="mute">Choose a start, or allow your location.</span>';return}
+ if(!b){out.innerHTML='<span class="mute">Couldn\'t find the destination. Try adding the city.</span>';return}
+ dFromP=a;dToP=b;
+ const co=`${a.lon},${a.lat};${b.lon},${b.lat}?overview=full&geometries=geojson&steps=true`;
+ const urls={car:['https://routing.openstreetmap.de/routed-car/route/v1/driving/','https://router.project-osrm.org/route/v1/driving/'],foot:['https://routing.openstreetmap.de/routed-foot/route/v1/foot/'],bike:['https://routing.openstreetmap.de/routed-bike/route/v1/bike/']}[dMode];
+ let rt=null;for(const u of urls){try{const r=await fetch(u+co);const j=await r.json();if(j.code==='Ok'&&j.routes&&j.routes[0]){rt=j.routes[0];break}}catch(e){}}
+ if(!rt){out.innerHTML='<span class="mute">No route found between these places for this travel mode.</span>';return}
+ if(window.L&&lmap){rLayer&&rLayer.remove();
+  const g=L.geoJSON(rt.geometry,{style:{color:'#fff',weight:10,opacity:.9}}),g2=L.geoJSON(rt.geometry,{style:{color:'#d93a52',weight:6}});
+  const mk=(p,c,t)=>L.circleMarker([p.lat,p.lon],{radius:10,color:'#fff',weight:3,fillColor:c,fillOpacity:1}).bindTooltip(t,{permanent:true,direction:'top',offset:[0,-8]});
+  rLayer=L.layerGroup([g,g2,mk(a,'#1f9d61','A'),mk(b,'#d93a52','B')]).addTo(lmap);lmap.fitBounds(g.getBounds(),{padding:[30,30]});
+  $('map').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'})}
+ const steps=rt.legs[0].steps.filter(st=>st.maneuver.type!=='depart'||true);
+ const gm=`https://www.google.com/maps/dir/?api=1&origin=${a.lat},${a.lon}&destination=${b.lat},${b.lon}&travelmode=${{car:'driving',foot:'walking',bike:'bicycling'}[dMode]}`;
+ out.innerHTML=`<div class="dsum"><b>${fmtT(rt.duration)}</b><span>${fmtD(rt.distance)} · ${{car:'by car',foot:'on foot',bike:'by bike'}[dMode]}</span><span style="flex-basis:100%;font-size:14px;opacity:.92">${esc(a.name)} → ${esc(b.name)}</span></div>
+ <ol class="dsteps">${steps.map(st=>{const[i,t]=stepText(st);return `<li><i>${i}</i><span>${t}</span><span>${st.distance?fmtD(st.distance):''}</span></li>`}).join('')}</ol>
+ <div class="dlinks"><a href="${gm}" target="_blank" rel="noopener">Open in Google Maps</a><a href="https://www.openstreetmap.org/directions?engine=fossgis_osrm_${dMode}&route=${a.lat},${a.lon};${b.lat},${b.lon}" target="_blank" rel="noopener">Open in OpenStreetMap</a></div>
+ <p class="mute" style="margin:0;font-size:13px">Times don't include live traffic. Use Google Maps for traffic and public transport.</p>`;
+}
+$('dform').onsubmit=e=>{e.preventDefault();getRoute()};
 
 /* ---------- weather ---------- */
 async function loadWeather(){
