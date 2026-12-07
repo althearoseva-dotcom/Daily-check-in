@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Althea's Daily Check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, friendly, clear
+   IDEA a pocket weather-station card: sky panel, map pinned beside it, a body-check slip below
+   PICTURE the live sky: today's conditions drawn large with the hourly temperature curve
+   COLOUR white ground, sky blue #1f6fd1 field, sun yellow #ffc83d accent, ink #0e1b2c
+   TYPE Manrope 800 display + Inter text
+   LAYOUT laptop: weather (wide) + map side by side, BMI band below; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1420);--ink:light-dark(#0e1b2c,#e8eef6);--mute:light-dark(#506079,#9fb0c6);--line:light-dark(#d9e2ee,#22324a);--panel:light-dark(#f3f7fc,#111d2e);--sky:light-dark(#1f6fd1,#123e7a);--sky2:light-dark(#5aa6f0,#1d5aa6);--sun:#ffc83d;--ok:#1f9d61;--warn:#e08a00;--bad:#d64545;--low:#3d8bd6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Manrope,Inter,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(28px,4vw,40px);font-weight:800}
+h2{font-size:22px;font-weight:800;margin-bottom:12px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header{padding:24px 0 16px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+header p{margin:4px 0 0;color:var(--mute)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,input,select{font:inherit;font-size:16px}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font-weight:600}
+button:hover{border-color:var(--sky2)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button.pri{background:var(--sky);border-color:var(--sky);color:#fff}
+input,select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.seg{display:inline-flex;align-self:start;justify-self:start;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:transparent}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}
+.sky{background:linear-gradient(160deg,var(--sky2),var(--sky));color:#fff;border-radius:18px;padding:22px;display:grid;gap:14px;position:relative;overflow:hidden}
+.sky .now{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.sky svg.ico{width:clamp(84px,12vw,120px);height:auto}
+.big{font-size:clamp(56px,9vw,88px);font-weight:800}
+.sky .cond{font-size:20px;font-weight:600}
+.sky .feel{opacity:.9}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.alert{background:#fff;color:#7a2a00;border-radius:12px;padding:10px 14px;font-weight:600;border-left:6px solid var(--sun)}
+.alert.hot{border-left-color:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:99px;background:var(--bg)}
+.chips button{min-height:36px;border:0;background:transparent;padding:0 12px;font-weight:500}
+.chips button.x{padding:0 10px 0 2px;color:var(--mute)}
+.chips span.cur{border-color:var(--sky2);box-shadow:inset 0 0 0 1px var(--sky2)}
+.lnk{min-height:36px;padding:0 12px;font-size:14px}
+.more{margin:0 0 32px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px}
+.need{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.need div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+.need b{display:block;font-family:Manrope,sans-serif;font-size:clamp(26px,4vw,34px);font-weight:800;line-height:1.1;white-space:nowrap}
+.hfig{position:relative;height:180px}
+.hfig svg{position:absolute;inset:0;width:100%;height:100%}
+.hfig text{font:13px Inter,sans-serif;fill:var(--mute)}
+.hlist{max-height:220px;overflow:auto}
+.hlist button{min-height:32px;padding:0 10px;font-size:13px}
+.empty{color:var(--mute);font-size:14px;padding:12px;border:1px dashed var(--line);border-radius:12px}
+.facts div{background:rgba(255,255,255,.14);border-radius:10px;padding:8px 10px}
+.facts b{display:block;font-size:18px;white-space:nowrap}
+.facts span{font-size:13px;opacity:.9}
+.fig{position:relative;height:150px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:13px Inter,sans-serif;fill:#fff}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;font-size:14px}
+.days div{background:rgba(255,255,255,.12);border-radius:10px;padding:8px 2px}
+.days svg{width:34px;height:34px;display:block;margin:2px auto}
+.days b{white-space:nowrap}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.place{font-family:Manrope,sans-serif;font-weight:800;font-size:24px;line-height:1.15}
+.mute{color:var(--mute);font-size:14px}
+.map{flex:1;min-height:280px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--bg)}
+.map iframe{width:100%;height:100%;min-height:280px;border:0;display:block}
+.search{display:flex;gap:8px}
+.search input{flex:1}
+.hits{display:grid;gap:4px}
+.hits button{text-align:left;font-weight:500}
+.msg{font-size:14px;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--sun) 25%,transparent)}
+.msg:empty{display:none}
+.bmi{margin:16px 0 32px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px}
+.form{display:grid;gap:14px;align-content:start}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:10px}
+label{display:grid;gap:4px;align-content:start;font-size:14px;font-weight:600}
+.unit{position:relative;height:44px}
+.unit input{display:block;width:100%;padding-right:42px}
+.unit i{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--mute);font-size:14px}
+.res{display:grid;gap:14px;align-content:start}
+.res .big{font-size:clamp(56px,9vw,84px)}
+.tag{display:inline-block;padding:4px 12px;border-radius:99px;color:#fff;font-weight:700;font-size:15px}
+.scale{position:relative;height:18px;border-radius:99px;display:flex;overflow:hidden}
+.scale span{height:100%}
+.ptr{position:relative;height:22px}
+.ptr b{position:absolute;top:0;width:0;height:0;border:9px solid transparent;border-top:12px solid var(--ink);transform:translateX(-9px);transition:left .4s ease}
+.ticks{position:relative;height:18px;font-size:13px;color:var(--mute)}
+.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+td:last-child,th:last-child{text-align:right;white-space:nowrap}
+tr.on td{font-weight:700}
+footer{padding:0 0 32px;color:var(--mute);font-size:13px}
+footer a{color:inherit}
+@media(prefers-reduced-motion:reduce){.ptr b{transition:none}}
+@media(max-width:900px){.top,.bmi,.more{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.days{grid-template-columns:repeat(4,minmax(0,1fr))}.days div:nth-child(n+5){display:none}.sky{padding:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1>Althea's daily check</h1><p id="today">Weather, where you are, and your BMI.</p></div>
+  <div class="bar">
+    <div class="seg" role="group" aria-label="Temperature units"><button id="uC" aria-pressed="true">°C</button><button id="uF" aria-pressed="false">°F</button></div>
+    <button class="pri" id="locate">Use my location</button>
+  </div>
+</header>
+
+<section class="top">
+  <div class="sky" id="sky" aria-live="polite">
+    <div class="now">
+      <svg class="ico" id="nowIco" viewBox="0 0 100 100" aria-hidden="true"></svg>
+      <div><div class="big" id="temp">--°</div><div class="cond" id="cond">Finding your weather…</div><div class="feel" id="feel"></div></div>
+    </div>
+    <div class="alert" id="alert" hidden></div>
+    <div class="facts" id="facts"></div>
+    <div class="fig" id="fig"><svg id="curve" aria-label="Temperature for the next 24 hours"></svg></div>
+    <div class="days" id="days"></div>
+  </div>
+
+  <div class="card">
+    <div><div class="mute">You are in</div><div class="place" id="place">Looking for you…</div><div class="mute" id="coords"></div></div>
+    <div class="bar"><button class="lnk" id="savePlace">Save this place</button></div>
+    <div class="chips" id="chips"></div>
+    <div class="map" id="map"></div>
+    <form class="search" id="sform"><input id="q" placeholder="Or search a city" aria-label="Search a city" autocomplete="off"><button>Search</button></form>
+    <div class="hits" id="hits"></div>
+    <div class="msg" id="msg"></div>
+  </div>
+</section>
+
+<section class="bmi">
+  <div class="card form">
+    <h2>BMI calculator</h2>
+    <div class="seg" role="group" aria-label="BMI units"><button id="mMet" aria-pressed="true">Metric</button><button id="mImp" aria-pressed="false">Imperial</button></div>
+    <div id="met" class="row">
+      <label>Height<div class="unit"><input id="hcm" type="number" inputmode="decimal" min="50" max="250" value="165"><i>cm</i></div></label>
+      <label>Weight<div class="unit"><input id="wkg" type="number" inputmode="decimal" min="10" max="400" value="60"><i>kg</i></div></label>
+    </div>
+    <div id="imp" class="row" hidden>
+      <label>Height<div class="unit"><input id="hft" type="number" inputmode="numeric" min="1" max="8" value="5"><i>ft</i></div></label>
+      <label>&nbsp;<div class="unit"><input id="hin" type="number" inputmode="decimal" min="0" max="11.9" value="5" aria-label="Height inches"><i>in</i></div></label>
+      <label>Weight<div class="unit"><input id="wlb" type="number" inputmode="decimal" min="20" max="900" value="132"><i>lb</i></div></label>
+    </div>
+    <div class="row">
+      <label>Age<div class="unit"><input id="age" type="number" inputmode="numeric" min="15" max="100" value="30"><i>yrs</i></div></label>
+      <label>Sex<select id="sex"><option value="f">Female</option><option value="m">Male</option></select></label>
+      <label>Activity<select id="act"><option value="1.2">Mostly sitting</option><option value="1.375" selected>Light</option><option value="1.55">Moderate</option><option value="1.725">Very active</option></select></label>
+    </div>
+    <div class="bar"><button class="pri" id="saveBmi">Save today's reading</button><span class="mute" id="saved"></span></div>
+    <p class="mute" style="margin:0">Starts with example numbers. Type your own; they are remembered on this device only.</p>
+  </div>
+  <div class="card res" aria-live="polite">
+    <div class="mute">Your BMI</div>
+    <div style="display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center"><div class="big" id="bmi">--</div><span class="tag" id="cat">--</span></div>
+    <div>
+      <div class="ptr"><b id="ptr" style="left:0"></b></div>
+      <div class="scale" id="scale"></div>
+      <div class="ticks" id="ticks"></div>
+    </div>
+    <div id="range"></div>
+    <table><thead><tr><th>Category (adults)</th><th>BMI</th></tr></thead><tbody id="tbl"></tbody></table>
+    <p class="mute" style="margin:0">BMI is a rough screen for adults 20 and over. It doesn't tell muscle from fat, and children and teens use age charts instead. These are the WHO categories.</p>
+  </div>
+</section>
+<section class="more">
+  <div class="card">
+    <h2 style="margin:0">Your daily targets</h2>
+    <div class="need"><div><b id="water">--</b><span class="mute">Water to drink today</span></div><div><b id="kcal">--</b><span class="mute">Calories to keep your weight</span></div></div>
+    <p class="mute" style="margin:0" id="needNote">Rough guides, not medical advice. Water is about 35 ml per kg, plus extra on hot days. Calories use the Mifflin-St Jeor formula with your age, sex and activity.</p>
+  </div>
+  <div class="card">
+    <h2 style="margin:0">BMI history</h2>
+    <div class="hfig" id="hfig"><svg id="hsvg" aria-label="Your BMI over time"></svg></div>
+    <div class="hlist"><table><tbody id="hrows"></tbody></table></div>
+  </div>
+</section>
+<footer>Weather and air quality from <a href="https://open-meteo.com">Open-Meteo</a>. Map and place names © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.</footer>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem('dc_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('dc_'+k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('today').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
+
+/* ---------- weather icons ---------- */
+const sun=(x,y,r)=>`<g><g stroke="#ffc83d" stroke-width="5" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>{const c=Math.cos(a*Math.PI/180),s=Math.sin(a*Math.PI/180);return `<line x1="${x+c*(r+6)}" y1="${y+s*(r+6)}" x2="${x+c*(r+13)}" y2="${y+s*(r+13)}"/>`}).join('')}</g><circle cx="${x}" cy="${y}" r="${r}" fill="#ffc83d"/><circle cx="${x-r*.3}" cy="${y-r*.3}" r="${r*.45}" fill="#ffe18a"/></g>`;
+const moon=(x,y,r)=>`<path d="M${x+r*.4} ${y-r}a${r} ${r} 0 1 0 ${r*.6} ${r*1.55}a${r*.8} ${r*.8} 0 0 1 -${r*.6} -${r*1.55}z" fill="#f2e6b8"/>`;
+const cloud=(dy=0,f='#fff')=>`<g transform="translate(0 ${dy})"><ellipse cx="52" cy="72" rx="34" ry="7" fill="rgba(0,0,0,.12)"/><path d="M24 66a14 14 0 0 1 4-27 20 20 0 0 1 38-4 15 15 0 0 1 12 31z" fill="${f}"/><path d="M28 42a20 20 0 0 1 36-6" stroke="#fff" stroke-opacity=".7" stroke-width="3" fill="none"/></g>`;
+const drops=c=>`<g stroke="#bfe0ff" stroke-width="4" stroke-linecap="round">${[30,48,66].slice(0,c).map(x=>`<line x1="${x}" y1="76" x2="${x-4}" y2="88"/>`).join('')}</g>`;
+const flakes=`<g fill="#fff">${[30,50,70].map(x=>`<circle cx="${x}" cy="84" r="4"/>`).join('')}</g>`;
+const bolt=`<path d="M50 62l-10 18h9l-5 14 16-20h-9l6-12z" fill="#ffc83d"/>`;
+const fog=`<g stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85"><line x1="18" y1="78" x2="80" y2="78"/><line x1="26" y1="88" x2="72" y2="88"/></g>`;
+const W={0:['Clear sky','sun'],1:['Mainly clear','sun'],2:['Partly cloudy','part'],3:['Overcast','cloud'],45:['Fog','fog'],48:['Freezing fog','fog'],51:['Light drizzle','drz'],53:['Drizzle','drz'],55:['Heavy drizzle','drz'],56:['Freezing drizzle','drz'],57:['Freezing drizzle','drz'],61:['Light rain','rain'],63:['Rain','rain'],65:['Heavy rain','rain'],66:['Freezing rain','rain'],67:['Freezing rain','rain'],71:['Light snow','snow'],73:['Snow','snow'],75:['Heavy snow','snow'],77:['Snow grains','snow'],80:['Light showers','show'],81:['Showers','show'],82:['Heavy showers','show'],85:['Snow showers','snow'],86:['Snow showers','snow'],95:['Thunderstorm','storm'],96:['Storm with hail','storm'],99:['Storm with hail','storm']};
+const icon=(code,day=1)=>{const k=(W[code]||['','cloud'])[1],orb=day?sun(36,34,15):moon(34,32,16);
+ return {sun:day?sun(50,50,22):moon(48,48,24),part:orb+cloud(10),cloud:cloud(0,'#e9f1fb')+cloud(-14,'#fff'),fog:cloud(-12,'#e9f1fb')+fog,drz:cloud(-8)+drops(2),rain:cloud(-8,'#e1ebf7')+drops(3),show:orb+cloud(0)+drops(2),snow:cloud(-8)+flakes,storm:cloud(-12,'#d5e0ee')+bolt}[k]};
+
+/* ---------- state ---------- */
+let unit=store.get('unit','C'),loc=store.get('loc',null),wx=null,aq=null,cur=null;
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const setUnitBtns=()=>{$('uC').setAttribute('aria-pressed',unit==='C');$('uF').setAttribute('aria-pressed',unit==='F')};
+setUnitBtns();
+$('uC').onclick=()=>{unit='C';store.set('unit',unit);setUnitBtns();if(loc)loadWeather()};
+$('uF').onclick=()=>{unit='F';store.set('unit',unit);setUnitBtns();if(loc)loadWeather()};
+const msg=t=>{$('msg').textContent=t||''};
+
+/* ---------- location ---------- */
+function showMap(){
+ const {lat,lon}=loc,d=.012;
+ const bbox=[lon-d*1.6,lat-d,lon+d*1.6,lat+d].map(n=>n.toFixed(5)).join(',');
+ $('map').innerHTML=`<iframe title="Map of your location" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat.toFixed(5)},${lon.toFixed(5)}"></iframe>`;
+ $('coords').innerHTML=`${lat.toFixed(4)}, ${lon.toFixed(4)}${loc.acc?` · within about ${Math.round(loc.acc)} m`:''} · <a href="https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=15/${lat}/${lon}" target="_blank" rel="noopener">open big map</a>`;
+}
+async function reverse(){
+ try{
+  const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&accept-language=en&lat=${loc.lat}&lon=${loc.lon}`);
+  if(!r.ok)throw 0;const j=await r.json(),a=j.address||{};
+  const town=a.suburb||a.neighbourhood||a.village||a.town||a.city_district||a.city||a.county;
+  const big=a.city||a.town||a.state||a.region;
+  return [town,big!==town?big:null,a.country].filter(Boolean).join(', ')||j.display_name;
+ }catch(e){
+  try{const r=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${loc.lat}&longitude=${loc.lon}&localityLanguage=en`);const j=await r.json();return [j.locality||j.city,j.principalSubdivision,j.countryName].filter(Boolean).join(', ')}catch(e2){return null}
+ }
+}
+async function useLoc(l,name){
+ loc=l;showMap();renderChips();
+ $('place').textContent=name||'Finding the place name…';
+ loadWeather();
+ if(!name){loc.name=await reverse()||'Unnamed place';$('place').textContent=loc.name}
+ store.set('loc',loc);renderChips();
+}
+function locate(){
+ if(!navigator.geolocation){msg('This browser cannot share your location. Search a city instead.');return}
+ msg('');$('locate').textContent='Locating…';
+ navigator.geolocation.getCurrentPosition(p=>{$('locate').textContent='Use my location';useLoc({lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy})},
+  e=>{$('locate').textContent='Use my location';msg(e.code===1?'Location permission was turned down. Allow it in your browser, or search a city below.':'Could not get your location just now. Try again, or search a city below.');if(!loc)$('place').textContent='Location not shared'},
+  {enableHighAccuracy:true,timeout:15000,maximumAge:300000});
+}
+$('locate').onclick=locate;
+let places=store.get('places',[]);
+const near=(a,b)=>Math.abs(a.lat-b.lat)<.01&&Math.abs(a.lon-b.lon)<.01;
+function renderChips(){
+ $('chips').innerHTML=places.map((p,i)=>`<span class="${loc&&near(p,loc)?'cur':''}"><button data-i="${i}">${esc(p.name)}</button><button class="x" data-x="${i}" aria-label="Remove ${esc(p.name)}">×</button></span>`).join('');
+ $('chips').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const p=places[+b.dataset.i];useLoc({lat:p.lat,lon:p.lon,name:p.name},p.name)});
+ $('chips').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{places.splice(+b.dataset.x,1);store.set('places',places);renderChips()});
+ $('savePlace').hidden=!loc||places.some(p=>near(p,loc));
+}
+$('savePlace').onclick=()=>{if(!loc)return;const name=(loc.name||'Saved place').split(',').slice(0,2).join(',');places.push({name,lat:loc.lat,lon:loc.lon});store.set('places',places);renderChips()};
+$('sform').onsubmit=async e=>{
+ e.preventDefault();const q=$('q').value.trim();if(!q)return;
+ $('hits').innerHTML='<span class="mute">Searching…</span>';
+ try{
+  const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?count=5&language=en&name=${encodeURIComponent(q)}`);const j=await r.json();
+  const res=j.results||[];
+  if(!res.length){$('hits').innerHTML='<span class="mute">No places found. Try another spelling.</span>';return}
+  $('hits').innerHTML=res.map((p,i)=>`<button data-i="${i}">${esc([p.name,p.admin1,p.country].filter(Boolean).join(', '))}</button>`).join('');
+  $('hits').querySelectorAll('button').forEach(b=>b.onclick=()=>{const p=res[+b.dataset.i];$('hits').innerHTML='';$('q').value='';useLoc({lat:p.latitude,lon:p.longitude,name:[p.name,p.admin1,p.country].filter(Boolean).join(', ')},[p.name,p.admin1,p.country].filter(Boolean).join(', '))});
+ }catch(err){$('hits').innerHTML='<span class="mute">Search failed. Check your internet connection.</span>'}
+};
+
+/* ---------- weather ---------- */
+async function loadWeather(){
+ const f=unit==='F',u=`&temperature_unit=${f?'fahrenheit':'celsius'}&wind_speed_unit=${f?'mph':'kmh'}&precipitation_unit=${f?'inch':'mm'}`;
+ try{
+  const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&timezone=auto&forecast_days=7${u}`+
+   '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,precipitation,is_day'+
+   '&hourly=temperature_2m,precipitation_probability,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,uv_index_max');
+  if(!r.ok)throw 0;wx=await r.json();renderWeather();loadAir();
+ }catch(e){$('cond').textContent='Weather unavailable right now';msg('Could not reach the weather service. Check your internet connection and reload.')}
+}
+async function loadAir(){
+ try{const r=await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${loc.lat}&longitude=${loc.lon}&timezone=auto&current=us_aqi,pm2_5,dust`);if(!r.ok)throw 0;aq=(await r.json()).current;}catch(e){aq=null}
+ renderFacts();
+}
+const AQ=[[50,'Good'],[100,'Moderate'],[150,'Unhealthy for sensitive groups'],[200,'Unhealthy'],[300,'Very unhealthy'],[1e9,'Hazardous']];
+const aqName=v=>AQ.find(([m])=>v<=m)[1];
+function renderFacts(){
+ if(!wx)return;
+ const c=wx.current,d=wx.daily,uu=wx.current_units,f=unit==='F';
+ const facts=[['Humidity',c.relative_humidity_2m+'%'],['Wind',Math.round(c.wind_speed_10m)+' '+uu.wind_speed_10m],['Rain chance',(d.precipitation_probability_max[0]??0)+'%'],['UV max',Math.round(d.uv_index_max[0]??0)],
+  ['Air quality',aq&&aq.us_aqi!=null?Math.round(aq.us_aqi)+' · '+aqName(aq.us_aqi).replace('Unhealthy for sensitive groups','Sensitive'):'--'],['Dust',aq&&aq.dust!=null?Math.round(aq.dust)+' µg/m³':'--'],['Sunrise',hm(d.sunrise[0])],['Sunset',hm(d.sunset[0])]];
+ $('facts').innerHTML=facts.map(([k,v])=>`<div><b>${esc(v)}</b><span>${k}</span></div>`).join('');
+ const feelC=f?(c.apparent_temperature-32)*5/9:c.apparent_temperature,maxC=f?(d.temperature_2m_max[0]-32)*5/9:d.temperature_2m_max[0],uv=d.uv_index_max[0]??0,al=[];
+ if(feelC>=40||maxC>=40)al.push('Extreme heat today. Stay indoors around midday, drink water often, and watch for dizziness.');
+ else if(feelC>=33||maxC>=35)al.push('Hot today. Keep water with you and take shade breaks.');
+ if(uv>=8)al.push(`UV is very high (${Math.round(uv)}). Use sunscreen and cover up between 10 AM and 4 PM.`);
+ if(aq&&aq.us_aqi>100)al.push(`Air quality is ${aqName(aq.us_aqi).toLowerCase()}. Limit long workouts outdoors${aq.dust>150?'; it is dusty':''}.`);
+ $('alert').hidden=!al.length;$('alert').className='alert'+(feelC>=40||maxC>=40?' hot':'');$('alert').textContent=al.join(' ');
+ needs();
+}
+const hm=s=>s.slice(11,16);
+function renderWeather(){
+ const c=wx.current,d=wx.daily,uu=wx.current_units,deg='°';
+ $('temp').textContent=Math.round(c.temperature_2m)+deg;
+ $('cond').textContent=(W[c.weather_code]||['Unknown'])[0];
+ $('feel').textContent=`Feels like ${Math.round(c.apparent_temperature)}${deg} · high ${Math.round(d.temperature_2m_max[0])}${deg}, low ${Math.round(d.temperature_2m_min[0])}${deg}`;
+ $('nowIco').innerHTML=icon(c.weather_code,c.is_day);
+ renderFacts();
+ $('days').innerHTML=d.time.map((t,i)=>{const dt=new Date(t+'T12:00');return `<div><span>${i?dt.toLocaleDateString(undefined,{weekday:'short'}):'Today'}</span><svg viewBox="0 0 100 100" aria-hidden="true">${icon(d.weather_code[i])}</svg><b>${Math.round(d.temperature_2m_max[i])}° <span style="opacity:.75">${Math.round(d.temperature_2m_min[i])}°</span></b></div>`}).join('');
+ draw();
+}
+const svg=$('curve');
+function draw(){
+ if(!wx)return;
+ const h=wx.hourly,now=wx.current.time.slice(0,13);
+ let s=h.time.findIndex(t=>t.slice(0,13)>=now);if(s<0)s=0;
+ const n=25,T=h.temperature_2m.slice(s,s+n),P=h.precipitation_probability.slice(s,s+n),X=h.time.slice(s,s+n);
+ const Wd=svg.clientWidth,H=svg.clientHeight,top=24,bot=26,lo=Math.min(...T)-1,hi=Math.max(...T)+1;
+ const x=i=>22+i*(Wd-44)/(n-1),y=v=>top+(hi-v)/(hi-lo)*(H-top-bot);
+ const line=T.map((v,i)=>`${i?'L':'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join('');
+ const bars=P.map((p,i)=>p>0?`<rect x="${x(i)-3}" y="${H-bot-(p/100)*(H-top-bot)*.5}" width="6" height="${(p/100)*(H-top-bot)*.5}" rx="2" fill="#bfe0ff" opacity=".55"/>`:'').join('');
+ const step=Wd<520?6:3;
+ const labels=T.map((v,i)=>i%step===0?`<text x="${x(i)}" y="${y(v)-8}" text-anchor="middle" font-weight="600">${Math.round(v)}°</text><text x="${x(i)}" y="${H-6}" text-anchor="middle" opacity=".85">${i?X[i].slice(11,13)+'h':'Now'}</text>`:'').join('');
+ svg.innerHTML=`${bars}<path d="${line}L${x(n-1)} ${H-bot}L${x(0)} ${H-bot}Z" fill="#fff" opacity=".14"/><path d="${line}" stroke="#ffc83d" stroke-width="3" fill="none" stroke-linejoin="round"/><circle cx="${x(0)}" cy="${y(T[0])}" r="5" fill="#ffc83d"/>${labels}`;
+}
+const ro=new ResizeObserver(draw);ro.observe(svg);
+
+/* ---------- BMI ---------- */
+const CATS=[['Underweight',0,18.5,'var(--low)'],['Healthy weight',18.5,25,'var(--ok)'],['Overweight',25,30,'var(--warn)'],['Obesity',30,99,'var(--bad)']];
+const SMIN=14,SMAX=40,pct=v=>Math.max(0,Math.min(100,(v-SMIN)/(SMAX-SMIN)*100));
+$('scale').innerHTML=CATS.map(([,a,b,c])=>`<span style="width:${pct(b)-pct(a)}%;background:${c}"></span>`).join('');
+$('ticks').innerHTML=[18.5,25,30].map(v=>`<span style="left:${pct(v)}%">${v}</span>`).join('');
+let mode=store.get('mode','met');
+const saved=store.get('bmi',null);if(saved)for(const k in saved)if($(k))$(k).value=saved[k];
+function setMode(m){mode=m;store.set('mode',m);$('met').hidden=m!=='met';$('imp').hidden=m==='met';$('mMet').setAttribute('aria-pressed',m==='met');$('mImp').setAttribute('aria-pressed',m!=='met');calc()}
+$('mMet').onclick=()=>{ // carry imperial values over
+ const hcm=((+$('hft').value||0)*12+(+$('hin').value||0))*2.54,kg=(+$('wlb').value||0)*0.45359237;
+ if(hcm&&kg){$('hcm').value=Math.round(hcm);$('wkg').value=+kg.toFixed(1)}setMode('met')};
+$('mImp').onclick=()=>{
+ const tin=(+$('hcm').value||0)/2.54,lb=(+$('wkg').value||0)/0.45359237;
+ if(tin&&lb){let ft=Math.floor(tin/12),inch=Math.round(tin-ft*12);if(inch===12){ft++;inch=0}$('hft').value=ft;$('hin').value=inch;$('wlb').value=Math.round(lb)}setMode('imp')};
+function calc(){
+ let m,kg;
+ if(mode==='met'){m=(+$('hcm').value)/100;kg=+$('wkg').value}
+ else{m=((+$('hft').value||0)*12+(+$('hin').value||0))*0.0254;kg=(+$('wlb').value)*0.45359237}
+ store.set('bmi',Object.fromEntries(['hcm','wkg','hft','hin','wlb','age','sex','act'].map(k=>[k,$(k).value])));cur=null;
+ if(!(m>0.5&&m<2.6&&kg>10&&kg<400)){needs();$('bmi').textContent='--';$('cat').textContent='Enter height and weight';$('cat').style.background='var(--mute)';$('range').textContent='';$('tbl').innerHTML=rows(-1);return}
+ const b=kg/(m*m);cur={kg,cm:m*100,bmi:b};needs();const ci=CATS.findIndex(([,a,z])=>b>=a&&b<z),c=CATS[ci];
+ $('bmi').textContent=b.toFixed(1);$('cat').textContent=c[0];$('cat').style.background=c[3];
+ $('ptr').style.left=pct(b)+'%';
+ const lo=18.5*m*m,hi=24.9*m*m,fmt=v=>mode==='met'?v.toFixed(1)+' kg':Math.round(v/0.45359237)+' lb';
+ const gap=b<18.5?` You are about ${fmt(lo-kg)} under that range.`:b>=25?` You are about ${fmt(kg-hi)} over that range.`:'';
+ $('range').innerHTML=`For your height, a healthy-weight BMI means about <b style="white-space:nowrap">${fmt(lo)}</b> to <b style="white-space:nowrap">${fmt(hi)}</b>.${gap}`;
+ $('tbl').innerHTML=rows(ci);
+}
+const rows=on=>CATS.map(([n,a,b],i)=>`<tr class="${i===on?'on':''}"><td>${n}</td><td>${a===0?'below 18.5':b===99?'30 or more':a+' to '+(b-0.1).toFixed(1)}</td></tr>`).join('');
+['hcm','wkg','hft','hin','wlb','age','sex','act'].forEach(k=>$(k).addEventListener('input',calc));
+/* ---------- daily targets ---------- */
+function needs(){
+ if(!cur){$('water').textContent='--';$('kcal').textContent='--';return}
+ const age=+$('age').value||30,base=10*cur.kg+6.25*cur.cm-5*age+($('sex').value==='m'?5:-161),kcal=Math.round(base*(+$('act').value)/10)*10;
+ let maxC=null;if(wx){const t=wx.daily.temperature_2m_max[0];maxC=unit==='F'?(t-32)*5/9:t}
+ const extra=maxC==null?0:maxC>=40?1:maxC>=33?.5:0,L=cur.kg*.035+extra;
+ $('water').textContent=unit==='F'?(L*33.814).toFixed(0)+' fl oz':L.toFixed(1)+' L';
+ $('kcal').textContent=kcal.toLocaleString()+' kcal';
+ $('needNote').textContent=`Rough guides, not medical advice. Water is about 35 ml per kg${extra?`, plus ${extra} L because it's hot today`:''}. Calories use the Mifflin-St Jeor formula with your age, sex and activity.`;
+}
+/* ---------- BMI history ---------- */
+let hist=store.get('hist',[]);
+$('saveBmi').onclick=()=>{
+ if(!cur){$('saved').textContent='Enter height and weight first.';return}
+ const d=today();hist=hist.filter(h=>h.d!==d);hist.push({d,bmi:+cur.bmi.toFixed(1),kg:+cur.kg.toFixed(1)});hist.sort((a,b)=>a.d<b.d?-1:1);store.set('hist',hist);
+ $('saved').textContent='Saved for today.';renderHist();
+};
+const hsvg=$('hsvg'),fd=s=>new Date(s+'T12:00').toLocaleDateString(undefined,{day:'numeric',month:'short'});
+function drawHist(){
+ const Wd=hsvg.clientWidth,H=hsvg.clientHeight;
+ if(!hist.length){hsvg.innerHTML=`<text x="${Wd/2}" y="${H/2}" text-anchor="middle">Save a reading to start your chart</text>`;return}
+ const v=hist.map(h=>h.bmi),lo=Math.min(17,...v)-1,hi=Math.max(27,...v)+1,L=34,Rt=16,T=12,B=24;
+ const x=i=>hist.length===1?(L+Wd-Rt)/2:L+i*(Wd-L-Rt)/(hist.length-1),y=b=>T+(hi-b)/(hi-lo)*(H-T-B);
+ const band=`<rect x="${L}" y="${y(24.9)}" width="${Wd-L-Rt}" height="${y(18.5)-y(24.9)}" fill="var(--ok)" opacity=".13"/>`;
+ const ticks=[18.5,25,30].filter(t=>t>lo&&t<hi).map(t=>`<line x1="${L}" x2="${Wd-Rt}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end">${t}</text>`).join('');
+ const pts=hist.map((h,i)=>`${x(i).toFixed(1)},${y(h.bmi).toFixed(1)}`).join(' ');
+ const step=Math.ceil(hist.length/(Wd<520?3:6));
+ const lab=hist.map((h,i)=>(i%step===0||i===hist.length-1)?`<text x="${x(i)}" y="${H-6}" text-anchor="${hist.length>1&&i===hist.length-1?'end':i===0&&hist.length>1?'start':'middle'}">${fd(h.d)}</text>`:'').join('');
+ const last=hist.length-1;
+ hsvg.innerHTML=band+ticks+`<polyline points="${pts}" fill="none" stroke="var(--sky)" stroke-width="3" stroke-linejoin="round"/>`+hist.map((h,i)=>`<circle cx="${x(i)}" cy="${y(h.bmi)}" r="${i===last?6:4}" fill="var(--sky)"/>`).join('')+`<text x="${Math.min(x(last),Wd-Rt-10)}" y="${y(hist[last].bmi)-12}" text-anchor="middle" style="fill:var(--ink);font-weight:700">${hist[last].bmi}</text>`+lab;
+}
+function renderHist(){
+ $('hrows').innerHTML=hist.length?hist.slice().reverse().map(h=>`<tr><td>${fd(h.d)}</td><td>${h.kg} kg</td><td>BMI ${h.bmi} <button data-d="${h.d}" aria-label="Delete ${h.d}">Delete</button></td></tr>`).join(''):'';
+ $('hrows').querySelectorAll('button').forEach(b=>b.onclick=()=>{hist=hist.filter(h=>h.d!==b.dataset.d);store.set('hist',hist);renderHist()});
+ drawHist();
+}
+const hro=new ResizeObserver(drawHist);hro.observe(hsvg);
+renderHist();
+setMode(mode);
+
+/* ---------- start ---------- */
+if(loc){useLoc(loc,loc.name);locate()}else locate();
+}
+</script>
+</body>
+</html>
