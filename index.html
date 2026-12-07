@@ -385,8 +385,8 @@ function showMap(){
  const {lat,lon}=loc;
  if(window.L){
   if(!lmap){$('map').innerHTML='';lmap=L.map('map',{zoomControl:true,attributionControl:true}).setView([lat,lon],15);lgroup=L.layerGroup().addTo(lmap);setStyle();
-   const ro2=new ResizeObserver(()=>lmap.invalidateSize());ro2.observe($('map'));}
-  else lmap.setView([lat,lon],15);
+   const ro2=new ResizeObserver(()=>{lmap.invalidateSize();if(loc)lmap.panTo([loc.lat,loc.lon],{animate:false})});ro2.observe($('map'));}
+  else{lmap.invalidateSize();lmap.setView([lat,lon],15)}
   if(lmark){lmark.remove();lacc&&lacc.remove()}
   lacc=loc.acc&&loc.acc<2000?L.circle([lat,lon],{radius:loc.acc,color:'#1f6fd1',weight:1,fillOpacity:.12}).addTo(lmap):null;
   lmark=L.circleMarker([lat,lon],{radius:9,color:'#fff',weight:3,fillColor:'#1f6fd1',fillOpacity:1}).addTo(lmap).bindTooltip('You are here');
