@@ -1000,11 +1000,11 @@ function routeAirlines(f,t){const F=cityIdx(f),T=cityIdx(t);if(!F.length||!T.len
   if(hs.length){seen.add(nm.n);stop.push({c,...nm,via:AIRPORTS[hs[0]].city,w:m.get(hs[0])?.size||0})}}
  stop.sort((x,y)=>y.w-x.w);return{direct,stop:stop.slice(0,14)}}
 function airlinesHTML(f,t){const{direct,stop}=routeAirlines(f,t);if(!direct.length&&!stop.length)return'';
- const chip=(a,sub)=>`<a class="alc" href="https://www.${a.u}" target="_blank" rel="noopener" title="Book on ${esc(a.n)}"><b>${esc(a.c)}</b><span>${esc(a.n)}<small>${sub}</small></span></a>`;
+ const chip=(a,sub)=>`<a class="alc" href="https://www.${a.u}/" target="_blank" rel="noopener" title="Open ${esc(a.n)}'s official website to book"><b>${esc(a.c)}</b><span>${esc(a.n)}<small>${sub} · ${esc(a.u)} ↗</small></span></a>`;
  return `<div class="alw"><h4>Airlines for this trip</h4>
  ${direct.length?`<p class="mute">Nonstop (${direct.length})</p><div class="alg">${direct.map(a=>chip(a,'Nonstop')).join('')}</div>`:'<p class="mute">No nonstop flights found on this route.</p>'}
  ${stop.length?`<p class="mute">With 1 stop</p><div class="alg">${stop.map(a=>chip(a,'via '+esc(a.via))).join('')}</div>`:''}
- <p class="mute" style="font-size:12px;margin:0">Tap an airline to book on its own website. Based on published route data, so a few routes may have changed. Google Flights above shows every airline flying on your dates.</p></div>`}
+ <p class="mute" style="font-size:12px;margin:0">Tap an airline to open its official website and book there. Based on published route data, so a few routes may have changed. Google Flights above shows every airline flying on your dates.</p></div>`}
 const nearAirports=(p,n=1,maxKm=260)=>AIRPORTS.map(a=>({...a,d:hav(p,a)})).filter(a=>a.d<maxKm*1000).sort((x,y)=>x.d-y.d).slice(0,n);
 function apMatch(q){q=nrm(q);if(!q)return[];const U=q.toUpperCase(),out=[];
  AIRPORTS.forEach(a=>{const s=a.c===U?5:nrm(a.city).startsWith(q)?3:nrm(a.city).includes(q)?2:nrm(a.name).includes(q)?1.5:(nrm(a.city)+' '+a.c.toLowerCase()).includes(q)?1:0;if(s)out.push([s,a])});
