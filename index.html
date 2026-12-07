@@ -413,6 +413,7 @@ footer a{color:inherit}
 @media(max-width:900px){.more .need{grid-template-columns:repeat(2,minmax(0,1fr))}.top,.bmi,.pg{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.days{grid-template-columns:repeat(4,minmax(0,1fr))}.days div:nth-child(n+5){display:none}.sky{padding:16px}}
 </style>
+<link rel="preconnect" href="https://photon.komoot.io" crossorigin><link rel="preconnect" href="https://nominatim.openstreetmap.org" crossorigin><link rel="preconnect" href="https://geocode.arcgis.com" crossorigin>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -724,18 +725,38 @@ async function viaEsri(q){
 }
 const nrm=s=>(s||'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9؀-ۿ]+/g,' ').replace(/\bcenter\b/g,'centre').trim();
 const ALIAS={jvc:'Jumeirah Village Circle',jvt:'Jumeirah Village Triangle',jlt:'Jumeirah Lake Towers',jbr:'Jumeirah Beach Residence',difc:'Dubai International Financial Centre',moe:'Mall of the Emirates',dso:'Dubai Silicon Oasis',dip:'Dubai Investment Park',impz:'Dubai Production City',dxb:'Dubai International Airport',dwc:'Al Maktoum International Airport',tecom:'Barsha Heights',dhcc:'Dubai Healthcare City',dmcc:'Jumeirah Lake Towers',dic:'Dubai Internet City',dmc:'Dubai Media City',gv:'Global Village',bb:'Business Bay',sz:'Sheikh Zayed Road',szr:'Sheikh Zayed Road',mbr:'Mohammed Bin Rashid City',dfc:'Dubai Festival City',isc:'International City'};
-async function findPlaces(q,fast){
- q=q.split(/(\s+)/).map(w=>ALIAS[w.toLowerCase()]||w).join('');
- const srcs=fast?[viaPhoton,viaEsri]:[viaPhoton,viaNominatim,viaEsri];
- const got=await Promise.all(srcs.map(f=>Promise.race([f(q),new Promise(ok=>setTimeout(()=>ok([]),fast?4000:7000))]).catch(()=>[])));
- let all=[];got.forEach((r,si)=>(r||[]).forEach((p,i)=>{if(isFinite(p.lat)&&p.name)all.push(Object.assign(p,{si,ri:i}))}));
- if(!all.length&&!fast){try{all=(await viaMeteo(q)).map((p,i)=>Object.assign(p,{si:9,ri:i}))}catch(e){}}
+const qCache=new Map();
+function rankPlaces(all,q){
  const qn=nrm(q),qw=qn.split(' ').filter(Boolean),ref=loc||{lat:25.2,lon:55.27};
  all.forEach(p=>{const n=nrm(p.name),full=n+' '+nrm(p.sub);const hit=qw.filter(w=>full.includes(w)).length/(qw.length||1);
-  const d=hav(ref,p)/1000;p._s=(/neighbourhood|suburb|quarter|district|city|town|village|residential|administrative|locality/.test(p.type||'')&&n.includes(qn)?.6:0)+(n===qn?3:n.startsWith(qn)?2.2:n.includes(qn)?1.8:0)+hit*2-(d<50?0:d<300?1:d<2000?2:3)-p.ri*.15-(p.si===2?.1:0)});
- all.sort((x,y)=>y._s-x._s);
- const out=[];all.forEach(p=>{if(!out.some(o=>nrm(o.name)===nrm(p.name)&&hav(o,p)<400))out.push(p)});
- return out.slice(0,8);
+  const d=hav(ref,p)/1000;p._s=(/neighbourhood|suburb|quarter|district|city|town|village|residential|administrative|locality/.test(p.type||'')&&n.includes(qn)?.6:0)+(n===qn?3:n.startsWith(qn)?2.2:n.includes(qn)?1.8:0)+hit*2-(d<50?0:d<300?1:d<2000?2:3)-p.ri*.15-(p.si===2?.1:0)+(p.si===-1?.4:0)});
+ const srt=[...all].sort((x,y)=>y._s-x._s),out=[];
+ srt.forEach(p=>{if(!out.some(o=>nrm(o.name)===nrm(p.name)&&hav(o,p)<400))out.push(p)});
+ return out.slice(0,8)}
+function localPlaces(q){const qn=nrm(q);if(qn.length<2)return[];const L=[];
+ const add=(name,sub,lat,lon,type)=>{if(nrm(name+' '+sub).includes(qn))L.push({name,sub,type,lat,lon,bbox:null,si:-1,ri:L.length})};
+ (typeof places!=='undefined'?places:[]).forEach(p=>add(p.name.split(',')[0],p.name.split(',').slice(1).join(',').trim(),p.lat,p.lon,'saved'));
+ (typeof recentDir!=='undefined'?recentDir:[]).forEach(p=>add(p.name,p.sub||'',p.lat,p.lon,''));
+ (typeof POPULAR_DXB!=='undefined'?POPULAR_DXB:[]).forEach(([n,sb,lat,lon])=>add(n,sb+', Dubai',lat,lon,n.includes('Mall')?'mall':''));
+ return L}
+/* shows results as soon as the first source answers (onUpd), then refines as the others arrive */
+async function findPlaces(q,fast,onUpd){
+ q=q.split(/(\s+)/).map(w=>ALIAS[w.toLowerCase()]||w).join('');
+ const key=nrm(q)+'|'+(loc?loc.lat.toFixed(1)+','+loc.lon.toFixed(1):''),hit=qCache.get(key+'|full')||(fast&&qCache.get(key+'|fast'));
+ if(hit){onUpd&&onUpd(hit,true);return hit}
+ const srcs=fast?[viaPhoton,viaEsri]:[viaPhoton,viaNominatim,viaEsri];
+ let all=localPlaces(q),left=srcs.length,last=null;
+ if(all.length&&onUpd)onUpd(rankPlaces(all,q),false);
+ await new Promise(done=>{const lim=setTimeout(done,fast?3500:6000);
+  srcs.forEach((f,si)=>Promise.race([f(q),new Promise(ok=>setTimeout(()=>ok([]),fast?3500:6000))]).catch(()=>[]).then(r=>{
+   (r||[]).forEach((p,i)=>{if(isFinite(p.lat)&&p.name)all.push(Object.assign(p,{si:f===viaNominatim?1:f===viaEsri?2:0,ri:i}))});
+   left--;last=rankPlaces(all,q);if(onUpd&&(r||[]).length)onUpd(last,!left);
+   /* enough good hits from the fast sources: stop waiting for the slow one */
+   if(!left||(fast&&last.length>=5&&left<=1)){clearTimeout(lim);done()}}))});
+ let out=rankPlaces(all,q);
+ if(!out.length&&!fast){try{out=(await viaMeteo(q)).map((p,i)=>Object.assign(p,{si:9,ri:i}))}catch(e){}}
+ if(out.length){qCache.set(key+(fast?'|fast':'|full'),out);if(qCache.size>60)qCache.delete(qCache.keys().next().value)}
+ return out;
 }
 const CAT=[[/mall|shop|supermarket|store|market|boutique|clothes/,'🛍️','#af52de'],[/restaurant|cafe|fast food|food|bakery|bar|pub/,'🍴','#ff9500'],[/hotel|hostel|resort|guest/,'🛏️','#ff2d55'],[/parking/,'🅿️','#0a84ff'],[/station|subway|metro|bus|tram|airport|aerodrome|terminal/,'🚇','#0a84ff'],[/\bpark\b|garden|beach|nature|wood|island/,'🌳','#34c759'],[/school|university|college|kindergarten/,'🎓','#a2845e'],[/hospital|clinic|pharmacy|doctor/,'➕','#ff3b30'],[/city|town|village|suburb|district|state|country|region|neighbourhood|quarter|administrative|residential area/,'🏙️','#5e5ce6'],[/road|street|motorway|primary|secondary|highway|junction/,'🛣️','#8e8e93'],[/museum|attraction|tourism|monument|theme|zoo/,'⭐','#ff9f0a']];
 const cat=(ty,nm)=>{const f=t=>CAT.find(([r])=>r.test((t||'').toLowerCase()));const c=f(ty)||f(nm);return c?[c[1],c[2]]:['📍','#ff3b30']};
@@ -746,12 +767,13 @@ function showHits(res,q){
 }
 let qTimer=null,qSeq=0;
 $('q').addEventListener('input',()=>{clearTimeout(qTimer);const q=$('q').value.trim();if(q.length<3){$('hits').innerHTML='';return}
- qTimer=setTimeout(async()=>{const n=++qSeq;const r=await findPlaces(q,true);if(n===qSeq&&$('q').value.trim()===q)showHits(r,q)},450)});
+ qTimer=setTimeout(async()=>{const n=++qSeq,ok=()=>n===qSeq&&$('q').value.trim()===q;$('hits').innerHTML||($('hits').innerHTML='<span class="mute">Searching…</span>');
+  const r=await findPlaces(q,true,x=>{if(ok())showHits(x,q)});if(ok()&&!r.length)showHits(r,q)},220)});
 $('q').addEventListener('keydown',e=>{if(e.key==='Escape'){$('hits').innerHTML='';$('q').blur()}});
 $('sform').onsubmit=async e=>{
  e.preventDefault();clearTimeout(qTimer);const q=$('q').value.trim();if(!q)return;const n=++qSeq;
  $('hits').innerHTML='<span class="mute">Searching…</span>';
- const r=await findPlaces(q,false);if(n!==qSeq)return;
+ const r=await findPlaces(q,false,x=>{if(n===qSeq&&x.length)showHits(x,q)});if(n!==qSeq)return;
  if(!r.length&&!navigator.onLine){$('hits').innerHTML='<span class="mute">Search failed. Check your internet connection.</span>';return}
  showHits(r,q);
 };
@@ -780,11 +802,11 @@ function suggest(inp,box,set){let t=null,seq=0;const isFrom=inp.id==='dFrom';
  inp.addEventListener('focus',quick);
  inp.addEventListener('input',()=>{set(null);clearTimeout(t);const q=inp.value.trim();if(q.length<3){quick();return}
   box.innerHTML='<div class="sghd">Searching…</div>';
-  t=setTimeout(async()=>{const n=++seq,r=await findPlaces(q,true);if(n!==seq)return;
-   const ql=q.toLowerCase(),mine=sugList(isFrom).filter(x=>x.g&&x.p.name.toLowerCase().includes(ql)).slice(0,3);
+  const show=r=>{const ql=q.toLowerCase(),mine=sugList(isFrom).filter(x=>x.g&&x.p.name.toLowerCase().includes(ql)).slice(0,3);
    const seen=new Set(),items=[...mine,...r.filter(p=>{const k=(p.name+'|'+p.sub).toLowerCase();return !seen.has(k)&&seen.add(k)}).slice(0,6).map(p=>({g:'Places',ic:ICO.hit,p}))];
    if(!items.length){box.innerHTML='<div class="sghd">No places found. Try adding the city.</div>';return}
-   renderSug(box,items,inp,set)},350)});
+   renderSug(box,items,inp,set)};
+  t=setTimeout(async()=>{const n=++seq,r=await findPlaces(q,true,x=>{if(n===seq&&x.length)show(x)});if(n===seq)show(r)},220)});
  inp.addEventListener('keydown',e=>{if(e.key==='Escape')box.innerHTML=''});
  inp.addEventListener('blur',()=>setTimeout(()=>{box.innerHTML=''},200));}
 suggest($('dFrom'),$('sFrom'),p=>{dFromP=p});suggest($('dTo'),$('sTo'),p=>{dToP=p});
