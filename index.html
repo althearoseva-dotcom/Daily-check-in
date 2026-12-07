@@ -89,6 +89,20 @@ input,select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid 
 .two2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .two2 ul{margin:4px 0 0;padding-left:18px}
 @media(max-width:600px){.two2{grid-template-columns:minmax(0,1fr)}}
+.hero2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:center;background:linear-gradient(160deg,var(--sky2),var(--sky));color:#fff;border-radius:18px;padding:22px;margin-bottom:16px}
+.hero2 .figs div{background:rgba(255,255,255,.14);border:0;color:#fff}
+.hero2 .mute{color:#fff;opacity:.9}
+.sub{margin:4px 0 0;font:800 18px Manrope,sans-serif}
+.tabs{overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.hero2 .figs b{font-size:clamp(19px,5vw,24px)}
+.tw{display:grid;gap:6px}
+.tw div{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 14px}
+.tw b{flex:1 1 12em}
+.tw a{color:var(--bad);font-weight:600;text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
+@media(max-width:600px){.tabs a{padding:10px 11px}}
+.tabs a{flex:none}
+@media(max-width:700px){.hero2{grid-template-columns:minmax(0,1fr)}}
 .streak{font-family:Manrope,sans-serif;font-weight:800;font-size:20px}
 .need{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .need div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
@@ -156,7 +170,7 @@ footer a{color:inherit}
     <button class="pri" id="locate">Use my location</button>
   </div>
 </header>
-<nav class="tabs"><a href="#today" id="tToday">Today</a><a href="#progress" id="tProg">Progress</a></nav>
+<nav class="tabs"><a href="#today" id="tToday">Today</a><a href="#progress" id="tProg">Progress</a><a href="#food" id="tFood">Food</a><a href="#exercise" id="tEx">Exercise</a></nav>
 <div id="vToday">
 
 <section class="top">
@@ -241,24 +255,6 @@ footer a{color:inherit}
     <div class="hlist"><table><tbody id="hrows"></tbody></table></div>
   </div>
 </section>
-<section class="card" style="margin-bottom:16px">
-  <h2 style="margin:0" id="exTitle">Your exercise plan</h2>
-  <p style="margin:0" id="exIntro"></p>
-  <div class="week" id="week"></div>
-  <div class="ex" id="exList"></div>
-  <p style="margin:0" id="exStep"></p>
-  <p class="mute" style="margin:0">Each "Watch how" link opens a YouTube search for tutorials on that move, so you can pick a video you like. Warm up for 5 minutes first. Stop if anything hurts, and check with a doctor before starting if you have a heart, joint or blood pressure condition. In the hot months, walk early in the morning, after sunset, or indoors in a mall or on a treadmill.</p>
-</section>
-<section class="card" style="margin-bottom:16px">
-  <h2 style="margin:0" id="fdTitle">Your food plan</h2>
-  <p style="margin:0" id="fdIntro"></p>
-  <div class="meals" id="meals"></div>
-  <div class="tot" id="fdTot"></div>
-  <div class="two2"><div class="card" style="padding:12px 14px"><b>Eat more of</b><ul id="fdMore"></ul></div><div class="card" style="padding:12px 14px"><b>Cut back on</b><ul id="fdLess"></ul></div></div>
-  <h3 style="margin:4px 0 0;font:800 18px Manrope,sans-serif">Easy protein foods</h3>
-  <div class="scroll"><table><thead><tr><th>Food and portion</th><th>Protein</th><th>Calories</th></tr></thead><tbody id="fdTbl"></tbody></table></div>
-  <p class="mute" style="margin:0">All of these are in any supermarket, such as Carrefour or Lulu. Numbers are typical values and vary by brand, so check the label. Swap foods freely: any food from the table can replace another with similar protein. If you are vegetarian, use lentils, chickpeas, eggs, laban, yoghurt and cottage cheese.</p>
-</section>
 <section class="card" style="margin-bottom:32px">
   <div style="display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:baseline"><h2 style="margin:0">Daily log</h2><span class="streak" id="streak"></span></div>
   <form class="logf" id="lform">
@@ -272,6 +268,50 @@ footer a{color:inherit}
   <div class="wk"><table><thead><tr><th>Day</th><th>Water</th><th>Protein</th><th>Calories</th><th>Exercise</th><th></th></tr></thead><tbody id="lrows"></tbody></table></div>
   <div class="figs" id="avg"></div>
   <p class="mute" style="margin:0">A tick means you met the target from the Today tab: water and protein at least the target, calories within 10% of your goal, and 30 minutes of exercise. The streak counts days in a row with water and protein met. Your log is saved in this browser only, so your phone and computer keep separate logs.</p>
+</section>
+</div>
+<div id="vFood" hidden>
+<section class="hero2">
+  <div><h2 style="margin:0" id="fdTitle">Your food plan</h2><p style="margin:6px 0 0" id="fdIntro"></p></div>
+  <div class="figs two" id="fdSum"></div>
+</section>
+<section class="card" style="margin-bottom:16px">
+  <h3 class="sub">A sample day</h3>
+  <div class="meals" id="meals"></div>
+  <div class="tot" id="fdTot"></div>
+</section>
+<section class="two2" style="margin-bottom:16px">
+  <div class="card"><h3 class="sub">Eat more of</h3><ul id="fdMore" style="margin:0;padding-left:18px"></ul></div>
+  <div class="card"><h3 class="sub">Cut back on</h3><ul id="fdLess" style="margin:0;padding-left:18px"></ul></div>
+</section>
+<section class="card" style="margin-bottom:32px">
+  <h3 class="sub">Easy protein foods</h3>
+  <div class="scroll"><table><thead><tr><th>Food and portion</th><th>Protein</th><th>Calories</th></tr></thead><tbody id="fdTbl"></tbody></table></div>
+  <p class="mute" style="margin:0">All of these are in any supermarket, such as Carrefour or Lulu. Numbers are typical values and vary by brand. Swap freely: any food here can replace another with similar protein. Vegetarian? Use lentils, chickpeas, eggs, laban, yoghurt and cottage cheese.</p>
+</section>
+</div>
+<div id="vEx" hidden>
+<section class="hero2">
+  <div><h2 style="margin:0" id="exTitle">Your exercise plan</h2><p style="margin:6px 0 0" id="exIntro"></p></div>
+  <div class="figs two" id="exSum"></div>
+</section>
+<section class="card" style="margin-bottom:16px">
+  <h3 class="sub">This week</h3>
+  <div class="week" id="week"></div>
+  <h3 class="sub" id="todayT">Today's workout</h3>
+  <div id="todayW"></div>
+</section>
+<section class="card" style="margin-bottom:16px">
+  <h3 class="sub">Cardio</h3>
+  <div class="ex" id="exCardio"></div>
+  <h3 class="sub">Strength</h3>
+  <div class="ex" id="exList"></div>
+</section>
+<section class="card" style="margin-bottom:32px">
+  <h3 class="sub">How to progress</h3>
+  <p style="margin:0" id="exStep"></p>
+  <h3 class="sub">Stay safe</h3>
+  <ul style="margin:0;padding-left:18px"><li>Warm up for 5 minutes first, and stop if anything hurts.</li><li>Check with a doctor before starting if you have a heart, joint or blood pressure condition.</li><li>In the hot months, walk early in the morning, after sunset, or indoors in a mall or on a treadmill.</li><li>Each "Watch how" link opens a YouTube search for tutorials on that move, so you can pick a video you like.</li></ul>
 </section>
 </div>
 <footer>Weather and air quality from <a href="https://open-meteo.com">Open-Meteo</a>. Map and place names © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.</footer>
@@ -558,8 +598,15 @@ function renderPlan(){
  $('exIntro').textContent=P.i+(b>=30?' Low-impact moves like walking, cycling and swimming are kindest on your joints.':'');
  const dn=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],lab={s:'Strength',c:'Cardio',r:'Rest'},td=(new Date().getDay()+6)%7;
  $('week').innerHTML=P.w.map((x,i)=>`<div class="${x}${i===td?' t':''}"><b>${dn[i]}</b><br>${lab[x]}</div>`).join('');
- $('exList').innerHTML=P.list.map(([id,dose])=>{const [n,tip,q]=EX[id];return `<div><b>${n}</b><span class="dose">${dose}</span><span class="mute">${tip}</span><a href="${yt(q)}" target="_blank" rel="noopener"><svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><rect width="22" height="16" rx="4" fill="#ff0000"/><path d="M9 4.5v7l6-3.5z" fill="#fff"/></svg>Watch how on YouTube</a></div>`}).join('');
- $('exStep').innerHTML='<b>How to progress:</b> '+esc(P.p);
+ const card=([id,dose])=>{const [n,tip,q]=EX[id];return `<div><b>${n}</b><span class="dose">${dose}</span><span class="mute">${tip}</span><a href="${yt(q)}" target="_blank" rel="noopener"><svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><rect width="22" height="16" rx="4" fill="#ff0000"/><path d="M9 4.5v7l6-3.5z" fill="#fff"/></svg>Watch how on YouTube</a></div>`};
+ const isC=([id])=>id==='walk'||id==='cycle',C=P.list.filter(isC),S=P.list.filter(x=>!isC(x));
+ $('exCardio').innerHTML=C.map(card).join('');$('exList').innerHTML=S.map(card).join('');
+ const t=P.w[td],cmin={gain:'40',keep:'90',lose:'150–225'}[k];
+ $('todayT').textContent=`Today's workout (${dn[td]}): ${lab[t].toLowerCase()}`;
+ $('todayW').innerHTML=t==='r'?'<p style="margin:0">Rest day. A gentle walk or stretching is fine. Your muscles grow while you rest.</p>':`<div class="tw">${(t==='c'?C:S).map(([id,dose])=>`<div><b>${EX[id][0]}</b><span class="dose" style="color:var(--sky);font-weight:700">${dose}</span><a href="${yt(EX[id][2])}" target="_blank" rel="noopener">▶ Watch how</a></div>`).join('')}</div>`;
+ const ns=P.w.filter(x=>x==='s').length,nc=P.w.filter(x=>x==='c').length;
+ $('exSum').innerHTML=[[ns+' days','Strength'],[nc+' days','Cardio'],[cmin+' min','Cardio a week'],[lab[t],'Today']].map(([v,l])=>`<div><b>${v}</b><span class="mute">${l}</span></div>`).join('');
+ $('exStep').textContent=P.p;
 }
 /* food plan */
 const F={egg:['2 boiled eggs',12,140],bread:['1 small whole-wheat Arabic bread',5,160],salad:['Cucumber and tomato salad',1,30],chick:['Grilled chicken breast, 120 g',37,200],rice:['Brown rice, 1 cup cooked',5,215],rice2:['Brown rice, ½ cup cooked',3,110],
@@ -584,6 +631,7 @@ function renderFood(){
  const b=cur?.bmi,k=b==null?'keep':b<18.5?'gain':b<25?'keep':'lose',P=FOOD[k];
  $('fdTitle').textContent='Your food plan: '+{lose:'eat less, keep protein high',keep:'balanced meals',gain:'eat more, build up'}[k];
  $('fdIntro').textContent=P.i;
+ $('fdSum').innerHTML=(T?[[T.goal.toLocaleString(),'Calories a day'],[T.prot+' g','Protein a day'],[T.water.toFixed(1)+' L','Water a day'],[P.m.length+'','Meals and snacks']]:[['--','Enter your height and weight on the Today tab']]).map(([v,l])=>`<div><b>${v}</b><span class="mute">${l}</span></div>`).join('');
  let tp=0,tk=0;
  $('meals').innerHTML=P.m.map(([n,ids])=>{const p=ids.reduce((a,i)=>a+F[i][1],0),c=ids.reduce((a,i)=>a+F[i][2],0);tp+=p;tk+=c;return `<div><h3>${n}<span>${p} g · ${c} kcal</span></h3><ul>${ids.map(i=>`<li>${F[i][0]}</li>`).join('')}</ul></div>`}).join('');
  $('fdTot').innerHTML=`<span>Sample day: about ${tp} g protein and ${tk.toLocaleString()} kcal</span>`+(T?`<span class="mute" style="font-weight:500">Your targets: ${T.prot} g protein, ${T.goal.toLocaleString()} kcal. ${tk<T.goal-150?(k==='lose'&&tk>=T.goal-300?'You can add a piece of fruit or a slice of bread, or keep it as it is to lose a bit faster.':'Add a snack or a bigger portion of rice or bread to make up the difference.'):tk>T.goal+150?(k==='gain'?'Going a little over is fine while you are gaining.':'Make the rice and bread portions smaller, or skip a snack, to fit your target.'):'This day is close to your target.'}</span>`:'');
@@ -591,7 +639,11 @@ function renderFood(){
  $('fdTbl').innerHTML=['chick','tuna','fish','lentil','greek','chickpea','egg','cottage','milk','laban','pb','almond','hummus','oats'].map(i=>`<tr><td>${F[i][0]}</td><td>${F[i][1]} g</td><td>${F[i][2]}</td></tr>`).join('');
 }
 /* tabs */
-function route(){const p=location.hash==='#progress';$('vToday').hidden=p;$('vProg').hidden=!p;$('tToday').toggleAttribute('aria-current',!p);$('tProg').toggleAttribute('aria-current',p);if(p){$('tToday').removeAttribute('aria-current');$('tProg').setAttribute('aria-current','page');drawHist()}else{$('tProg').removeAttribute('aria-current');$('tToday').setAttribute('aria-current','page');draw()}}
+function route(){
+ const V={today:['vToday','tToday'],progress:['vProg','tProg'],food:['vFood','tFood'],exercise:['vEx','tEx']},h=location.hash.slice(1),cur2=V[h]?h:'today';
+ for(const k in V){$(V[k][0]).hidden=k!==cur2;if(k===cur2)$(V[k][1]).setAttribute('aria-current','page');else $(V[k][1]).removeAttribute('aria-current')}
+ if(cur2==='progress')drawHist();if(cur2==='today')draw();window.scrollTo(0,0);
+}
 window.addEventListener('hashchange',route);
 fillLog();renderHist();renderLog();renderPlan();renderFood();route();
 setMode(mode);
