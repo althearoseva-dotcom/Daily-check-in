@@ -681,7 +681,7 @@ $('savePlace').onclick=()=>{if(!loc)return;const name=(loc.name||'Saved place').
 /* place search: Nominatim (everything in OpenStreetMap), Photon as backup and for type-ahead, Open-Meteo for cities as last resort */
 const near2=()=>loc?`&lat=${loc.lat}&lon=${loc.lon}`:'';
 async function viaNominatim(q){
- const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&addressdetails=1&accept-language=en&q=${encodeURIComponent(q)}`);if(!r.ok)throw 0;
+ const vb=loc?`&viewbox=${loc.lon-1.2},${loc.lat+1.2},${loc.lon+1.2},${loc.lat-1.2}`:'';const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&addressdetails=1&accept-language=en${vb}&q=${encodeURIComponent(q)}`);if(!r.ok)throw 0;
  return (await r.json()).map(p=>{const a=p.address||{},nm=p.name||p.display_name.split(',')[0];
   return {name:nm,sub:p.display_name.split(',').slice(1).map(x=>x.trim()).filter(x=>x&&x!==nm).slice(0,4).join(', '),type:(p.type||p.category||'').replace(/_/g,' '),lat:+p.lat,lon:+p.lon,bbox:p.boundingbox?[[+p.boundingbox[0],+p.boundingbox[2]],[+p.boundingbox[1],+p.boundingbox[3]]]:null}});
 }
@@ -694,9 +694,23 @@ async function viaMeteo(q){
  const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?count=8&language=en&name=${encodeURIComponent(q)}`);const j=await r.json();
  return (j.results||[]).map(p=>({name:p.name,sub:[p.admin1,p.country].filter(Boolean).join(', '),type:'city',lat:p.latitude,lon:p.longitude,bbox:null}));
 }
+async function viaEsri(q){
+ const r=await fetch(`https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?f=json&maxLocations=6&outFields=Type,PlaceName,Place_addr,City,Country&langCode=en${loc?`&location=${loc.lon},${loc.lat}`:''}&SingleLine=${encodeURIComponent(q)}`);if(!r.ok)throw 0;
+ return ((await r.json()).candidates||[]).filter(c=>c.score>=80).map(c=>{const t=c.attributes||{},nm=t.PlaceName||c.address.split(',')[0];const e=c.extent;
+  return {name:nm,sub:(t.Place_addr||c.address).split(',').map(x=>x.trim()).filter(x=>x&&x!==nm).slice(0,4).join(', '),type:(t.Type||'').toLowerCase(),lat:c.location.y,lon:c.location.x,bbox:e&&t.Type&&/city|neighborhood|district|region|state|country|postal/i.test(t.Type)?[[e.ymin,e.xmin],[e.ymax,e.xmax]]:null}});
+}
+const nrm=s=>(s||'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9؀-ۿ]+/g,' ').replace(/\bcenter\b/g,'centre').trim();
 async function findPlaces(q,fast){
- for(const f of (fast?[viaPhoton]:[viaNominatim,viaPhoton,viaMeteo])){try{const r=(await f(q)).filter(p=>isFinite(p.lat)&&p.name);if(r.length)return r}catch(e){}}
- return [];
+ const srcs=fast?[viaPhoton,viaEsri]:[viaPhoton,viaNominatim,viaEsri];
+ const got=await Promise.all(srcs.map(f=>Promise.race([f(q),new Promise(ok=>setTimeout(()=>ok([]),fast?4000:7000))]).catch(()=>[])));
+ let all=[];got.forEach((r,si)=>(r||[]).forEach((p,i)=>{if(isFinite(p.lat)&&p.name)all.push(Object.assign(p,{si,ri:i}))}));
+ if(!all.length&&!fast){try{all=(await viaMeteo(q)).map((p,i)=>Object.assign(p,{si:9,ri:i}))}catch(e){}}
+ const qn=nrm(q),qw=qn.split(' ').filter(Boolean),ref=loc||{lat:25.2,lon:55.27};
+ all.forEach(p=>{const n=nrm(p.name),full=n+' '+nrm(p.sub);const hit=qw.filter(w=>full.includes(w)).length/(qw.length||1);
+  const d=hav(ref,p)/1000;p._s=(n===qn?3:n.startsWith(qn)?2.2:n.includes(qn)?1.8:0)+hit*2-(d<50?0:d<300?1:d<2000?2:3)-p.ri*.15-(p.si===2?.1:0)});
+ all.sort((x,y)=>y._s-x._s);
+ const out=[];all.forEach(p=>{if(!out.some(o=>nrm(o.name)===nrm(p.name)&&hav(o,p)<400))out.push(p)});
+ return out.slice(0,8);
 }
 const CAT=[[/mall|shop|supermarket|store|market|boutique|clothes/,'🛍️','#af52de'],[/restaurant|cafe|fast food|food|bakery|bar|pub/,'🍴','#ff9500'],[/hotel|hostel|resort|guest/,'🛏️','#ff2d55'],[/parking/,'🅿️','#0a84ff'],[/station|subway|metro|bus|tram|airport|aerodrome|terminal/,'🚇','#0a84ff'],[/\bpark\b|garden|beach|nature|wood|island/,'🌳','#34c759'],[/school|university|college|kindergarten/,'🎓','#a2845e'],[/hospital|clinic|pharmacy|doctor/,'➕','#ff3b30'],[/city|town|village|suburb|district|state|country|region|neighbourhood|quarter/,'🏙️','#5e5ce6'],[/road|street|motorway|primary|secondary|residential|highway/,'🛣️','#8e8e93'],[/museum|attraction|tourism|monument|theme|zoo/,'⭐','#ff9f0a']];
 const cat=(ty,nm)=>{const f=t=>CAT.find(([r])=>r.test((t||'').toLowerCase()));const c=f(ty)||f(nm);return c?[c[1],c[2]]:['📍','#ff3b30']};
