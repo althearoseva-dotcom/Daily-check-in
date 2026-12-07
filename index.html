@@ -633,10 +633,10 @@ async function findPlaces(q,fast){
  return [];
 }
 const CAT=[[/mall|shop|supermarket|store|market|boutique|clothes/,'🛍️','#af52de'],[/restaurant|cafe|fast food|food|bakery|bar|pub/,'🍴','#ff9500'],[/hotel|hostel|resort|guest/,'🛏️','#ff2d55'],[/station|subway|metro|bus|tram|airport|aerodrome|terminal/,'🚇','#0a84ff'],[/park|garden|beach|nature|wood|island/,'🌳','#34c759'],[/school|university|college|kindergarten/,'🎓','#a2845e'],[/hospital|clinic|pharmacy|doctor/,'➕','#ff3b30'],[/city|town|village|suburb|district|state|country|region|neighbourhood|quarter/,'🏙️','#5e5ce6'],[/road|street|motorway|primary|secondary|residential|highway/,'🛣️','#8e8e93'],[/museum|attraction|tourism|monument|theme|zoo/,'⭐','#ff9f0a']];
-const cat=t=>{t=(t||'').toLowerCase();const c=CAT.find(([r])=>r.test(t));return c?[c[1],c[2]]:['📍','#ff3b30']};
+const cat=(ty,nm)=>{const f=t=>CAT.find(([r])=>r.test((t||'').toLowerCase()));const c=f(ty)||f(nm);return c?[c[1],c[2]]:['📍','#ff3b30']};
 function showHits(res,q){
  if(!res.length){$('hits').innerHTML=`<span class="mute">Nothing found for “${esc(q)}”. Try adding the city, for example “${esc(q)}, Dubai”, or tap the map.</span>`;return}
- $('hits').innerHTML=res.map((p,i)=>{const[ci,cc]=cat(p.type+' '+p.name);return `<button type="button" data-i="${i}"><span class="pc" style="background:${cc}">${ci}</span><span>${esc(p.name)} ${p.type?`<em>· ${esc(p.type)}</em>`:''}</span><small>${esc(p.sub)}</small></button>`}).join('');
+ $('hits').innerHTML=res.map((p,i)=>{const[ci,cc]=cat(p.type,p.name);return `<button type="button" data-i="${i}"><span class="pc" style="background:${cc}">${ci}</span><span>${esc(p.name)} ${p.type?`<em>· ${esc(p.type)}</em>`:''}</span><small>${esc(p.sub)}</small></button>`}).join('');
  $('hits').querySelectorAll('button').forEach(b=>b.onclick=()=>{const p=res[+b.dataset.i];$('hits').innerHTML='';$('q').value='';$('qx').hidden=true;const nm=[p.name,p.sub.split(', ').slice(-2).join(', ')].filter(Boolean).join(', ');useLoc({lat:p.lat,lon:p.lon,name:nm,bbox:p.bbox},nm)});
 }
 let qTimer=null,qSeq=0;
