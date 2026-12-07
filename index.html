@@ -68,6 +68,18 @@ input,select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid 
 .wk td,.wk th{text-align:center;white-space:nowrap}
 .wk td:first-child,.wk th:first-child{text-align:left}
 .y{color:var(--ok);font-weight:700}.n{color:var(--bad)}
+.ex{display:grid;grid-template-columns:repeat(auto-fill,minmax(15em,1fr));gap:10px}
+.ex div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.ex b{font-family:Manrope,sans-serif;font-size:18px}
+.ex .dose{font-weight:700;color:var(--sky)}
+.ex a{margin-top:auto;display:inline-flex;align-items:center;gap:6px;min-height:40px;font-weight:600;color:var(--bad);text-decoration:none}
+.ex a:hover{text-decoration:underline}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;font-size:14px}
+.week div{border-radius:10px;padding:8px 4px;background:var(--bg);border:1px solid var(--line)}
+.week div.s{background:color-mix(in srgb,var(--sky) 14%,var(--bg))}
+.week div.c{background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.week div.t{outline:2px solid var(--sky)}
+@media(max-width:600px){.week{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .streak{font-family:Manrope,sans-serif;font-weight:800;font-size:20px}
 .need{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .need div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
@@ -219,6 +231,14 @@ footer a{color:inherit}
     <form class="logf" id="wform"><label>Date<input id="wd" type="date"></label><label>Weight<div class="unit"><input id="wv" type="number" inputmode="decimal" step="0.1" min="20" max="300"><i>kg</i></div></label><button class="pri">Add weigh-in</button></form>
     <div class="hlist"><table><tbody id="hrows"></tbody></table></div>
   </div>
+</section>
+<section class="card" style="margin-bottom:16px">
+  <h2 style="margin:0" id="exTitle">Your exercise plan</h2>
+  <p style="margin:0" id="exIntro"></p>
+  <div class="week" id="week"></div>
+  <div class="ex" id="exList"></div>
+  <p style="margin:0" id="exStep"></p>
+  <p class="mute" style="margin:0">Each "Watch how" link opens a YouTube search for tutorials on that move, so you can pick a video you like. Warm up for 5 minutes first. Stop if anything hurts, and check with a doctor before starting if you have a heart, joint or blood pressure condition. In the hot months, walk early in the morning, after sunset, or indoors in a mall or on a treadmill.</p>
 </section>
 <section class="card" style="margin-bottom:32px">
   <div style="display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:baseline"><h2 style="margin:0">Daily log</h2><span class="streak" id="streak"></span></div>
@@ -426,7 +446,7 @@ function needs(){
  $('prot').textContent=g+' g';$('protL').textContent=`Protein per day (${gpk} g per kg${b>=30?' of adjusted weight':''}), about ${r5(g/3)} g per meal`;
  $('goal').textContent=r5(goal).toLocaleString()+' kcal';$('goalL').textContent=gl;
  $('plan').textContent=plan;
- T={water:+L.toFixed(1),prot:g,goal:r5(goal)};if(typeof renderLog==='function'&&$('lrows')){try{renderLog();renderGoal();drawHist()}catch(e){}}
+ T={water:+L.toFixed(1),prot:g,goal:r5(goal)};if(typeof renderLog==='function'&&$('lrows')){try{renderLog();renderGoal();drawHist();renderPlan()}catch(e){}}
  $('needNote').textContent=`Rough guides, not medical advice. Water is about 35 ml per kg${extra?`, plus ${extra} L because it's hot today`:''}. Calories use the Mifflin-St Jeor formula with your age, sex and activity. Check with a doctor before big diet changes, especially with kidney problems, diabetes or pregnancy.`;
 }
 /* ---------- progress ---------- */
@@ -485,10 +505,47 @@ function renderLog(){
  const A=[['Water',avg('w'),v=>v.toFixed(1)+' L',T&&T.water.toFixed(1)+' L'],['Protein',avg('p'),v=>Math.round(v)+' g',T&&T.prot+' g'],['Calories',avg('c'),v=>Math.round(v).toLocaleString(),T&&T.goal.toLocaleString()],['Exercise',avg('e'),v=>Math.round(v)+' min','30 min']];
  $('avg').innerHTML=wk.length?A.map(([n,v,f,t])=>`<div><b>${v==null?'–':f(v)}</b><span class="mute">${n}, 7-day average${t?` (target ${t})`:''}</span></div>`).join(''):'';
 }
+/* exercise plan */
+const yt=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q+' proper form tutorial');
+const EX={
+ walk:['Brisk walking','Walk fast enough that you can talk but not sing.','brisk walking for weight loss beginners'],
+ cycle:['Cycling or swimming','Easy on the knees. Use it on some cardio days in place of walking.','low impact cardio workout beginners'],
+ squat:['Bodyweight squat','Sit back as if into a chair, chest up, knees over toes.','bodyweight squat'],
+ chair:['Chair squat (sit to stand)','Stand up from a chair and sit back down slowly without using your hands.','sit to stand chair squat'],
+ pushw:['Wall or knee push-up','Body in a straight line. Lower your chest, then push away.','knee push up beginner'],
+ push:['Push-up','Hands under shoulders, body straight, chest near the floor.','push up'],
+ bridge:['Glute bridge','Lie on your back, squeeze your glutes and lift your hips.','glute bridge'],
+ plank:['Plank','Forearms down, body straight. Don\'t let your hips sag.','plank for beginners'],
+ lunge:['Reverse lunge','Step back and lower your back knee towards the floor.','reverse lunge'],
+ row:['Dumbbell or backpack row','Lean on a bench, pull the weight to your hip and squeeze your back.','one arm dumbbell row'],
+ step:['Step-ups','Step onto a sturdy stair, then down slowly.','step ups exercise'],
+ press:['Shoulder press','Press the dumbbells or water bottles overhead, keeping your ribs down.','dumbbell shoulder press beginner'],
+ rdl:['Romanian deadlift','Hinge at the hips with a flat back, and feel the stretch in your hamstrings.','dumbbell romanian deadlift']
+};
+const PLANS={
+ gain:{t:'Build muscle to gain healthy weight',i:'Aim for 3 strength days a week to turn the extra calories into muscle. Keep cardio light so you don\'t burn what you need.',
+  w:['s','r','s','r','s','c','r'],list:[['squat','3 × 10–12'],['pushw','3 × 8–12'],['row','3 × 10 each arm'],['lunge','2 × 8 each leg'],['press','2 × 10'],['plank','3 × 20–30 s'],['walk','20 min, 2× a week']],
+  p:'Each week, add 1 to 2 reps. Once you reach the top of the range, add weight (heavier dumbbells or a fuller backpack) or move to a harder version, for example knee push-ups to full push-ups. Weigh in weekly and aim for +0.25 to 0.5 kg.'},
+ keep:{t:'Stay fit and keep a healthy weight',i:'The WHO recommends at least 150 minutes of moderate activity a week, plus 2 strength days.',
+  w:['c','s','c','r','s','c','r'],list:[['walk','30 min, 3× a week'],['squat','3 × 12–15'],['push','3 × 8–12'],['row','3 × 10 each arm'],['lunge','2 × 10 each leg'],['bridge','3 × 15'],['plank','3 × 30–45 s']],
+  p:'Each week, add a few reps or 5 minutes of walking. When it feels easy, try harder versions such as jogging intervals or slower, controlled reps.'},
+ lose:{t:'Burn fat and keep your muscle',i:'Aim for 150 to 300 minutes of brisk walking or other cardio a week, plus 2 to 3 short strength sessions. Strength work protects muscle while you eat less.',
+  w:['c','s','c','s','c','c','r'],list:[['walk','30–45 min, 5× a week'],['cycle','Swap in any cardio day'],['chair','3 × 10–12'],['pushw','3 × 8–10'],['bridge','3 × 12–15'],['step','2 × 10 each leg'],['plank','3 × 15–30 s']],
+  p:'Start with what you can manage, even 15 minutes of walking, and add 5 minutes each week. Move from chair squats to bodyweight squats, and from wall to knee push-ups. Weigh in weekly and aim for about −0.5 kg.'}
+};
+function renderPlan(){
+ const b=cur?.bmi,k=b==null?'keep':b<18.5?'gain':b<25?'keep':'lose',P=PLANS[k];
+ $('exTitle').textContent='Your exercise plan: '+P.t.toLowerCase();
+ $('exIntro').textContent=P.i+(b>=30?' Low-impact moves like walking, cycling and swimming are kindest on your joints.':'');
+ const dn=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],lab={s:'Strength',c:'Cardio',r:'Rest'},td=(new Date().getDay()+6)%7;
+ $('week').innerHTML=P.w.map((x,i)=>`<div class="${x}${i===td?' t':''}"><b>${dn[i]}</b><br>${lab[x]}</div>`).join('');
+ $('exList').innerHTML=P.list.map(([id,dose])=>{const [n,tip,q]=EX[id];return `<div><b>${n}</b><span class="dose">${dose}</span><span class="mute">${tip}</span><a href="${yt(q)}" target="_blank" rel="noopener"><svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><rect width="22" height="16" rx="4" fill="#ff0000"/><path d="M9 4.5v7l6-3.5z" fill="#fff"/></svg>Watch how on YouTube</a></div>`}).join('');
+ $('exStep').innerHTML='<b>How to progress:</b> '+esc(P.p);
+}
 /* tabs */
 function route(){const p=location.hash==='#progress';$('vToday').hidden=p;$('vProg').hidden=!p;$('tToday').toggleAttribute('aria-current',!p);$('tProg').toggleAttribute('aria-current',p);if(p){$('tToday').removeAttribute('aria-current');$('tProg').setAttribute('aria-current','page');drawHist()}else{$('tProg').removeAttribute('aria-current');$('tToday').setAttribute('aria-current','page');draw()}}
 window.addEventListener('hashchange',route);
-fillLog();renderHist();renderLog();route();
+fillLog();renderHist();renderLog();renderPlan();route();
 setMode(mode);
 
 /* ---------- start ---------- */
