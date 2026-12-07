@@ -254,6 +254,15 @@ header img{animation:beat 2.4s ease-in-out infinite}
 .lclock{display:inline-flex;align-items:center;gap:10px;margin-top:10px;padding:8px 14px 8px 10px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(150deg,color-mix(in srgb,#3b82f6 18%,var(--bg)),var(--bg))}.lclock svg{color:#fff;background:linear-gradient(150deg,#7fb6ff,#2563eb);border-radius:10px;padding:5px;width:32px;height:32px;box-shadow:0 4px 12px -4px #2563eb}.lclock b{display:block;font:800 20px Manrope,sans-serif;font-variant-numeric:tabular-nums;line-height:1.1}.lclock small{display:block;color:var(--mute);font-size:13px}
 .place{font-family:Manrope,sans-serif;font-weight:800;font-size:24px;line-height:1.15}
 .mute{color:var(--mute);font-size:14px}
+.bodyviz{flex:1;display:grid;grid-template-rows:auto 1fr auto;gap:10px;margin-top:6px;padding:14px;border-radius:16px;border:1px solid var(--line);background:radial-gradient(120% 80% at 50% 0%,color-mix(in srgb,var(--bc,#22c55e) 16%,transparent),transparent 70%),var(--bg);min-height:340px}
+.bodyviz:empty{display:none}
+.bvh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.bvh b{font:800 17px Manrope,sans-serif}
+.bvfigs{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:end;min-height:0}
+.bvfig{display:grid;justify-items:center;gap:6px;min-height:0}
+.bvfig svg{width:100%;height:100%;max-height:330px;min-height:220px;overflow:visible}
+.bvfig svg path,.bvfig svg ellipse{transition:d .7s cubic-bezier(.2,.8,.2,1),rx .7s,ry .7s,fill .4s}
+.bvl{text-align:center;line-height:1.25}.bvl b{display:block;font:800 16px Manrope,sans-serif}.bvl span{font-size:13px;color:var(--mute)}
+.bvfloor{fill:color-mix(in srgb,var(--ink) 14%,transparent)}
 .hd{font-size:10px;font-weight:800;padding:1px 4px;border-radius:4px;background:var(--sun);color:#0e1b2c}
 /* Apple-style map stage */
 .mstage{--glass:light-dark(rgba(255,255,255,.82),rgba(36,38,44,.78));--gline:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.12));--gtxt:light-dark(#1c1c1e,#f2f2f7);--gsub:light-dark(#6e6e73,#a1a1a8);--blue:#0a84ff;position:relative;flex:1;min-height:460px;border-radius:22px;overflow:hidden;border:1px solid var(--line);box-shadow:0 18px 40px -22px rgba(0,0,0,.6);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Inter,sans-serif;isolation:isolate}
@@ -491,6 +500,7 @@ footer a{color:inherit}
       <label>Activity<select id="act"><option value="1.2">Mostly sitting</option><option value="1.375" selected>Light</option><option value="1.55">Moderate</option><option value="1.725">Very active</option></select></label>
     </div>
     <p class="mute" style="margin:0">Starts with example numbers. Type your own; they are remembered on this device only.</p>
+    <div class="bodyviz" id="bodyviz" aria-live="polite"></div>
   </div>
   <div class="card res" aria-live="polite">
     <div class="mute">Your BMI</div>
@@ -714,7 +724,7 @@ async function findPlaces(q,fast){
  const out=[];all.forEach(p=>{if(!out.some(o=>nrm(o.name)===nrm(p.name)&&hav(o,p)<400))out.push(p)});
  return out.slice(0,8);
 }
-const CAT=[[/mall|shop|supermarket|store|market|boutique|clothes/,'🛍️','#af52de'],[/restaurant|cafe|fast food|food|bakery|bar|pub/,'🍴','#ff9500'],[/hotel|hostel|resort|guest/,'🛏️','#ff2d55'],[/parking/,'🅿️','#0a84ff'],[/station|subway|metro|bus|tram|airport|aerodrome|terminal/,'🚇','#0a84ff'],[/\bpark\b|garden|beach|nature|wood|island/,'🌳','#34c759'],[/school|university|college|kindergarten/,'🎓','#a2845e'],[/hospital|clinic|pharmacy|doctor/,'➕','#ff3b30'],[/city|town|village|suburb|district|state|country|region|neighbourhood|quarter/,'🏙️','#5e5ce6'],[/road|street|motorway|primary|secondary|residential|highway/,'🛣️','#8e8e93'],[/museum|attraction|tourism|monument|theme|zoo/,'⭐','#ff9f0a']];
+const CAT=[[/mall|shop|supermarket|store|market|boutique|clothes/,'🛍️','#af52de'],[/restaurant|cafe|fast food|food|bakery|bar|pub/,'🍴','#ff9500'],[/hotel|hostel|resort|guest/,'🛏️','#ff2d55'],[/parking/,'🅿️','#0a84ff'],[/station|subway|metro|bus|tram|airport|aerodrome|terminal/,'🚇','#0a84ff'],[/\bpark\b|garden|beach|nature|wood|island/,'🌳','#34c759'],[/school|university|college|kindergarten/,'🎓','#a2845e'],[/hospital|clinic|pharmacy|doctor/,'➕','#ff3b30'],[/city|town|village|suburb|district|state|country|region|neighbourhood|quarter|administrative|residential area/,'🏙️','#5e5ce6'],[/road|street|motorway|primary|secondary|highway|junction/,'🛣️','#8e8e93'],[/museum|attraction|tourism|monument|theme|zoo/,'⭐','#ff9f0a']];
 const cat=(ty,nm)=>{const f=t=>CAT.find(([r])=>r.test((t||'').toLowerCase()));const c=f(ty)||f(nm);return c?[c[1],c[2]]:['📍','#ff3b30']};
 function showHits(res,q){
  if(!res.length){$('hits').innerHTML=`<span class="mute">Nothing found for “${esc(q)}”. Try adding the city, for example “${esc(q)}, Dubai”, or tap the map.</span>`;return}
@@ -990,14 +1000,53 @@ $('mMet').onclick=()=>{ // carry imperial values over
 $('mImp').onclick=()=>{
  const tin=(+$('hcm').value||0)/2.54,lb=(+$('wkg').value||0)/0.45359237;
  if(tin&&lb){let ft=Math.floor(tin/12),inch=Math.round(tin-ft*12);if(inch===12){ft++;inch=0}$('hft').value=ft;$('hin').value=inch;$('wlb').value=Math.round(lb)}setMode('imp')};
+/* body figure that follows BMI */
+function cr(pts,closed){if(pts.length<2)return'';const P=closed?[pts[pts.length-1],...pts,pts[0],pts[1]]:[pts[0],...pts,pts[pts.length-1]];let d=`M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+ for(let i=1;i<P.length-2;i++){const[p0,p1,p2,p3]=[P[i-1],P[i],P[i+1],P[i+2]];d+=` C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)} ${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)} ${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`}
+ return d+(closed?'Z':'')}
+function bodyShape(bmi,male){const f=Math.max(-.5,Math.min(2,(bmi-22)/9)),F=Math.max(0,f),C=100;
+ const g=(fe,ma)=>male?ma:fe;
+ const nk=8.5+f*2.5,sh=g(36,44)+f*5,ch=g(31,38)+f*9,bu=g(5,0)*(1+F*.6),wa=g(24,31)+f*13+F*F*2,be=g(28,33)+f*15+F*F*2.5,hp=Math.max(g(39,35)+f*13,be-3),cr0=246;
+ const R=[[C+nk,66],[C+nk+2,80],[C+sh-6,88],[C+sh,98],[C+ch,118],[C+ch+bu,134],[C+wa+bu*.2,160],[C+be,190],[C+hp,216],[C+hp-3,236],[C+4,cr0]];
+ const torso=cr([...R,...R.slice().reverse().map(([x,y])=>[2*C-x,y])],true);
+ const leg=s=>{const top=hp-1,gap=Math.max(.5,3.5-F*3),tw=top-gap,cx0=C+s*(gap+tw/2),cx1=C+s*15,L=[[0,226,tw/2],[.18,262,tw/2*(.9+F*.03)],[.45,318,10+F*3.5],[.6,346,11.5+F*4.5],[.92,394,5.5+F*1.6],[1,404,6+F*1.5]];
+  const pts=L.map(([t,y,w])=>[cx0+(cx1-cx0)*t,y,w]),o=pts.map(([x,y,w])=>[x+s*w,y]),i=pts.map(([x,y,w])=>[x-s*w,y]).reverse();
+  const foot=[[cx1+s*(9+F),410],[cx1+s*2,413],[cx1-s*6,410]];return cr([...o,...foot,...i],true)};
+ const arm=s=>{const x0=C+s*(sh-5),y0=96,x1=C+s*(Math.max(hp,be)+10+F*3),y1=236,a=9+f*3.6,b=5+F*1.3,L=[[0,a],[.25,a*.95],[.5,a*.72+b*.28],[.75,b*1.15],[1,b]];
+  const nx=(y1-y0),ny=-(x1-x0),nl=Math.hypot(nx,ny),ux=nx/nl,uy=ny/nl;const pts=L.map(([t,w])=>[x0+(x1-x0)*t,y0+(y1-y0)*t,w]);
+  const o=pts.map(([x,y,w])=>[x+ux*w*s,y+uy*w*s]),i=pts.map(([x,y,w])=>[x-ux*w*s,y-uy*w*s]).reverse();return {d:cr([[x0,y0-4],...o,[x1+s*2,y1+12],...i],true),hx:x1,hy:y1+10}};
+ const head={cx:C,cy:36,rx:19+F*2.2,ry:23+F*1.4};
+ const hair=male?cr([[C-20-F*2,34],[C-17,16],[C,10],[C+17,16],[C+20+F*2,34],[C+15,24],[C,20],[C-15,24]],true):cr([[C-22-F*2,40],[C-20,16],[C,8],[C+20,16],[C+22+F*2,40],[C+24+F,70],[C+15,72],[C+16,34],[C,22],[C-16,34],[C-15,72],[C-24-F,70]],true);
+ return {torso,legL:leg(-1),legR:leg(1),armL:arm(-1),armR:arm(1),head,hair,w:Math.max(hp,sh,be)+30}}
+function bodySVG(bmi,male,col,id,label){const s=bodyShape(bmi,male);const P=d=>`<path style="d:path('${d}')" d="${d}" fill="url(#bg${id})"/>`;
+ return `<svg viewBox="20 0 160 425" role="img" aria-label="${label}"><defs><linearGradient id="bg${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,${col} 55%,#fff)"/><stop offset=".55" style="stop-color:${col}"/><stop offset="1" style="stop-color:color-mix(in srgb,${col} 60%,#000)"/></linearGradient><filter id="sh${id}" x="-20%" y="-10%" width="140%" height="130%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity=".35"/></filter></defs>
+ <ellipse class="bvfloor" cx="100" cy="414" rx="${Math.min(70,s.w*.9)}" ry="7"/>
+ <g filter="url(#sh${id})">${P(s.armL.d)}${P(s.armR.d)}${P(s.legL)}${P(s.legR)}${P(s.torso)}<ellipse cx="${s.armL.hx}" cy="${s.armL.hy}" rx="7" ry="8.5" fill="url(#bg${id})"/><ellipse cx="${s.armR.hx}" cy="${s.armR.hy}" rx="7" ry="8.5" fill="url(#bg${id})"/>
+ <rect x="${100-s.head.rx*.42}" y="52" width="${s.head.rx*.84}" height="18" rx="5" fill="url(#bg${id})"/><ellipse cx="100" cy="${s.head.cy}" rx="${s.head.rx}" ry="${s.head.ry}" fill="url(#bg${id})"/>
+ <path d="${s.hair}" style="fill:color-mix(in srgb,${col} 35%,#000);d:path('${s.hair}')" opacity=".85"/></g></svg>`}
+function drawBody(r){const el=$('bodyviz');if(!el)return;if(!r){el.innerHTML='';return}
+ const {bmi,male,col,cat,kg,ideal}=r;el.style.setProperty('--bc',col);
+ const existing=el.querySelector('.bvfigs');
+ const html=`<div class="bvfig">${bodySVG(bmi,male,col,'u','Body shape at your BMI')}<div class="bvl"><b>You</b><span>BMI ${bmi.toFixed(1)} · ${cat}</span></div></div>
+  <div class="bvfig">${bodySVG(22,male,'#22c55e','i','Body shape at ideal BMI 22')}<div class="bvl"><b>Ideal</b><span>BMI 22 · ${ideal}</span></div></div>`;
+ if(existing&&existing.dataset.m===String(male)){
+  // morph in place so the shape animates
+  const tmp=document.createElement('div');tmp.innerHTML=html;
+  [...existing.querySelectorAll('.bvfig')].forEach((fig,k)=>{const nf=tmp.querySelectorAll('.bvfig')[k];const op=fig.querySelectorAll('path,ellipse,rect,stop'),np=nf.querySelectorAll('path,ellipse,rect,stop');
+   if(op.length!==np.length){fig.replaceWith(nf);return}
+   op.forEach((o,j)=>{const n=np[j];['style','d','cx','cy','rx','ry','x','y','width','height','stop-color'].forEach(a=>{const v=n.getAttribute(a);if(v!=null&&o.getAttribute(a)!==v)o.setAttribute(a,v)})});
+   fig.querySelector('.bvl').innerHTML=nf.querySelector('.bvl').innerHTML});
+  el.querySelector('.bvh span').textContent=`${male?'Male':'Female'} · ${kg}`;return}
+ el.innerHTML=`<div class="bvh"><b>Your body at this BMI</b><span class="mute">${male?'Male':'Female'} · ${kg}</span></div><div class="bvfigs" data-m="${male}">${html}</div><p class="mute" style="margin:0;font-size:12px">An illustration only. BMI can't tell muscle from fat, so real bodies vary.</p>`}
 function calc(){
  let m,kg;
  if(mode==='met'){m=(+$('hcm').value)/100;kg=+$('wkg').value}
  else{m=((+$('hft').value||0)*12+(+$('hin').value||0))*0.0254;kg=(+$('wlb').value)*0.45359237}
  store.set('bmi',Object.fromEntries(['hcm','wkg','hft','hin','wlb','age','sex','act'].map(k=>[k,$(k).value])));cur=null;
- if(!(m>0.5&&m<2.6&&kg>10&&kg<400)){needs();$('ideal').innerHTML='';$('bmiVal').textContent='--';$('bmiVal').dataset.v=0;$('cat').textContent='Enter height and weight';$('cat').style.background='var(--mute)';$('range').textContent='';$('tbl').innerHTML=rows(-1);return}
+ if(!(m>0.5&&m<2.6&&kg>10&&kg<400)){needs();drawBody(null);$('ideal').innerHTML='';$('bmiVal').textContent='--';$('bmiVal').dataset.v=0;$('cat').textContent='Enter height and weight';$('cat').style.background='var(--mute)';$('range').textContent='';$('tbl').innerHTML=rows(-1);return}
  const b=kg/(m*m);cur={kg,cm:m*100,bmi:b};needs();const ci=CATS.findIndex(([,a,z])=>b>=a&&b<z),c=CATS[ci];
  countUp($('bmiVal'),+b.toFixed(1),1);$('nB').textContent=b.toFixed(1)+', '+c[0].toLowerCase();$('cat').textContent=c[0];$('cat').style.background=c[3];
+ {const fw=v=>mode==='met'?v.toFixed(1)+' kg':Math.round(v/0.45359237)+' lb';drawBody({bmi:b,male:$('sex').value==='m',col:c[3],cat:c[0],kg:fw(kg),ideal:fw(22*m*m)})}
  $('needle').style.transform=`rotate(${(pct(b)/100*180-90).toFixed(1)}deg)`;
  const lo=18.5*m*m,hi=24.9*m*m,fmt=v=>mode==='met'?v.toFixed(1)+' kg':Math.round(v/0.45359237)+' lb';
  const gap=b<18.5?` You are about ${fmt(lo-kg)} under that range.`:b>=25?` You are about ${fmt(kg-hi)} over that range.`:'';
