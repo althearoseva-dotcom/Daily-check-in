@@ -254,7 +254,7 @@ header img{animation:beat 2.4s ease-in-out infinite}
 .lclock{display:inline-flex;align-items:center;gap:10px;margin-top:10px;padding:8px 14px 8px 10px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(150deg,color-mix(in srgb,#3b82f6 18%,var(--bg)),var(--bg))}.lclock svg{color:#fff;background:linear-gradient(150deg,#7fb6ff,#2563eb);border-radius:10px;padding:5px;width:32px;height:32px;box-shadow:0 4px 12px -4px #2563eb}.lclock b{display:block;font:800 20px Manrope,sans-serif;font-variant-numeric:tabular-nums;line-height:1.1}.lclock small{display:block;color:var(--mute);font-size:13px}
 .place{font-family:Manrope,sans-serif;font-weight:800;font-size:24px;line-height:1.15}
 .mute{color:var(--mute);font-size:14px}
-.bodyviz{flex:1;display:grid;grid-template-rows:auto 1fr auto;gap:10px;margin-top:6px;padding:14px;border-radius:16px;border:1px solid var(--line);background:radial-gradient(120% 80% at 50% 0%,color-mix(in srgb,var(--bc,#22c55e) 16%,transparent),transparent 70%),var(--bg);min-height:340px}
+.bodyviz{flex:1;display:grid;grid-template-rows:auto 1fr auto;gap:10px;margin-top:6px;padding:14px;border-radius:16px;border:1px solid var(--line);background:radial-gradient(38% 30% at 26% 42%,color-mix(in srgb,var(--bc,#22c55e) 26%,transparent),transparent 70%),radial-gradient(38% 30% at 76% 58%,rgba(34,197,94,.22),transparent 70%),radial-gradient(60% 40% at 50% 100%,rgba(90,160,255,.12),transparent 70%),linear-gradient(180deg,light-dark(#eef3fa,#0f1a2b),light-dark(#e3ebf5,#0a1220));min-height:340px}
 .bodyviz:empty{display:none}
 .bvh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.bvh b{font:800 17px Manrope,sans-serif}
 .bvfigs{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:end;min-height:0}
@@ -1018,12 +1018,27 @@ function bodyShape(bmi,male){const f=Math.max(-.5,Math.min(2,(bmi-22)/9)),F=Math
  const head={cx:C,cy:36,rx:19+F*2.2,ry:23+F*1.4};
  const hair=male?cr([[C-20-F*2,34],[C-17,16],[C,10],[C+17,16],[C+20+F*2,34],[C+15,24],[C,20],[C-15,24]],true):cr([[C-22-F*2,40],[C-20,16],[C,8],[C+20,16],[C+22+F*2,40],[C+24+F,70],[C+15,72],[C+16,34],[C,22],[C-16,34],[C-15,72],[C-24-F,70]],true);
  return {torso,legL:leg(-1),legR:leg(1),armL:arm(-1),armR:arm(1),head,hair,w:Math.max(hp,sh,be)+30}}
-function bodySVG(bmi,male,col,id,label){const s=bodyShape(bmi,male);const P=d=>`<path style="d:path('${d}')" d="${d}" fill="url(#bg${id})"/>`;
- return `<svg viewBox="20 0 160 425" role="img" aria-label="${label}"><defs><linearGradient id="bg${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,${col} 55%,#fff)"/><stop offset=".55" style="stop-color:${col}"/><stop offset="1" style="stop-color:color-mix(in srgb,${col} 60%,#000)"/></linearGradient><filter id="sh${id}" x="-20%" y="-10%" width="140%" height="130%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity=".35"/></filter></defs>
+function bodySVG(bmi,male,col,id,label){const s=bodyShape(bmi,male);
+ const P=(d,f)=>`<path style="d:path('${d}')" d="${d}" ${f}/>`;
+ const parts=f=>`${P(s.armL.d,f)}${P(s.armR.d,f)}${P(s.legL,f)}${P(s.legR,f)}${P(s.torso,f)}<ellipse cx="${s.armL.hx}" cy="${s.armL.hy}" rx="7" ry="8.5" ${f}/><ellipse cx="${s.armR.hx}" cy="${s.armR.hy}" rx="7" ry="8.5" ${f}/><rect x="${100-s.head.rx*.42}" y="52" width="${s.head.rx*.84}" height="18" rx="5" ${f}/><ellipse cx="100" cy="${s.head.cy}" rx="${s.head.rx}" ry="${s.head.ry}" ${f}/>`;
+ const cs=`style="fill:${col}"`;
+ return `<svg viewBox="20 0 160 425" role="img" aria-label="${label}"><defs>
+ <filter id="gl${id}" x="-15%" y="-8%" width="130%" height="116%">
+  <feFlood style="flood-color:${col}" flood-opacity=".2" result="c"/><feComposite in="c" in2="SourceAlpha" operator="in" result="fill"/>
+  <feMorphology in="SourceAlpha" operator="erode" radius="1.4" result="er"/><feComposite in="SourceAlpha" in2="er" operator="out" result="rim"/>
+  <feFlood flood-color="#fff" flood-opacity=".95"/><feComposite in2="rim" operator="in" result="rimw"/>
+  <feMorphology in="SourceAlpha" operator="erode" radius="4" result="er2"/><feGaussianBlur in="er2" stdDeviation="6" result="bl"/>
+  <feComposite in="SourceAlpha" in2="bl" operator="out" result="inner"/><feFlood style="flood-color:${col}" flood-opacity=".85"/><feComposite in2="inner" operator="in" result="innerc"/>
+  <feGaussianBlur in="rimw" stdDeviation="1.4" result="glow"/>
+  <feMerge><feMergeNode in="fill"/><feMergeNode in="innerc"/><feMergeNode in="glow"/><feMergeNode in="rimw"/></feMerge></filter>
+ <filter id="bl${id}" x="-40%" y="-20%" width="180%" height="140%"><feGaussianBlur stdDeviation="11"/></filter>
+ <linearGradient id="sg${id}" x1="0" y1="0" x2="1" y2=".55"><stop offset="0" stop-color="#fff" stop-opacity=".0"/><stop offset=".2" stop-color="#fff" stop-opacity=".95"/><stop offset=".34" stop-color="#fff" stop-opacity="0"/><stop offset=".56" stop-color="#fff" stop-opacity="0"/><stop offset=".63" stop-color="#fff" stop-opacity=".45"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <mask id="sm${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="425"><rect x="20" y="0" width="160" height="425" fill="url(#sg${id})"/></mask></defs>
  <ellipse class="bvfloor" cx="100" cy="414" rx="${Math.min(70,s.w*.9)}" ry="7"/>
- <g filter="url(#sh${id})">${P(s.armL.d)}${P(s.armR.d)}${P(s.legL)}${P(s.legR)}${P(s.torso)}<ellipse cx="${s.armL.hx}" cy="${s.armL.hy}" rx="7" ry="8.5" fill="url(#bg${id})"/><ellipse cx="${s.armR.hx}" cy="${s.armR.hy}" rx="7" ry="8.5" fill="url(#bg${id})"/>
- <rect x="${100-s.head.rx*.42}" y="52" width="${s.head.rx*.84}" height="18" rx="5" fill="url(#bg${id})"/><ellipse cx="100" cy="${s.head.cy}" rx="${s.head.rx}" ry="${s.head.ry}" fill="url(#bg${id})"/>
- <path d="${s.hair}" style="fill:color-mix(in srgb,${col} 35%,#000);d:path('${s.hair}')" opacity=".85"/></g></svg>`}
+ <g opacity=".45" filter="url(#bl${id})">${parts(cs)}</g>
+ <g filter="url(#gl${id})">${parts('fill="#fff"')}</g>
+ <g mask="url(#sm${id})" opacity=".4">${parts('fill="#fff"')}</g>
+ <g opacity=".28">${P(s.hair,cs)}</g></svg>`}
 function drawBody(r){const el=$('bodyviz');if(!el)return;if(!r){el.innerHTML='';return}
  const {bmi,male,col,cat,kg,ideal}=r;el.style.setProperty('--bc',col);
  const existing=el.querySelector('.bvfigs');
@@ -1032,7 +1047,7 @@ function drawBody(r){const el=$('bodyviz');if(!el)return;if(!r){el.innerHTML='';
  if(existing&&existing.dataset.m===String(male)){
   // morph in place so the shape animates
   const tmp=document.createElement('div');tmp.innerHTML=html;
-  [...existing.querySelectorAll('.bvfig')].forEach((fig,k)=>{const nf=tmp.querySelectorAll('.bvfig')[k];const op=fig.querySelectorAll('path,ellipse,rect,stop'),np=nf.querySelectorAll('path,ellipse,rect,stop');
+  [...existing.querySelectorAll('.bvfig')].forEach((fig,k)=>{const nf=tmp.querySelectorAll('.bvfig')[k];const op=fig.querySelectorAll('path,ellipse,rect,stop,feFlood'),np=nf.querySelectorAll('path,ellipse,rect,stop,feFlood');
    if(op.length!==np.length){fig.replaceWith(nf);return}
    op.forEach((o,j)=>{const n=np[j];['style','d','cx','cy','rx','ry','x','y','width','height','stop-color'].forEach(a=>{const v=n.getAttribute(a);if(v!=null&&o.getAttribute(a)!==v)o.setAttribute(a,v)})});
    fig.querySelector('.bvl').innerHTML=nf.querySelector('.bvl').innerHTML});
