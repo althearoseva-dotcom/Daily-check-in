@@ -254,21 +254,57 @@ header img{animation:beat 2.4s ease-in-out infinite}
 .lclock{display:inline-flex;align-items:center;gap:10px;margin-top:10px;padding:8px 14px 8px 10px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(150deg,color-mix(in srgb,#3b82f6 18%,var(--bg)),var(--bg))}.lclock svg{color:#fff;background:linear-gradient(150deg,#7fb6ff,#2563eb);border-radius:10px;padding:5px;width:32px;height:32px;box-shadow:0 4px 12px -4px #2563eb}.lclock b{display:block;font:800 20px Manrope,sans-serif;font-variant-numeric:tabular-nums;line-height:1.1}.lclock small{display:block;color:var(--mute);font-size:13px}
 .place{font-family:Manrope,sans-serif;font-weight:800;font-size:24px;line-height:1.15}
 .mute{color:var(--mute);font-size:14px}
-.map{flex:1;min-height:280px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--bg)}
-.map iframe{width:100%;height:100%;min-height:280px;border:0;display:block}
-.map{position:relative;z-index:0}
-.map .leaflet-container{width:100%;height:100%;min-height:320px;font:13px Inter,sans-serif}
-.mstyles{display:flex;flex-wrap:wrap;gap:6px}
-.mstyles button{min-height:36px;padding:0 12px;font-size:14px;border-radius:99px;display:inline-flex;align-items:center;gap:6px}
-.mstyles button i{width:14px;height:14px;border-radius:4px;display:inline-block;font-style:normal}
-.mstyles button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .hd{font-size:10px;font-weight:800;padding:1px 4px;border-radius:4px;background:var(--sun);color:#0e1b2c}
-.search{display:flex;gap:8px}
-.search input{flex:1}
-.hits{display:grid;gap:4px}
-.hits button{text-align:left;font-weight:500;display:grid;gap:0;padding:8px 14px;line-height:1.3}
-.hits button small{color:var(--mute);font-weight:400;font-size:13px}
-.hits button em{font-style:normal;font-size:12px;color:var(--sky);text-transform:capitalize}
+/* Apple-style map stage */
+.mstage{--glass:light-dark(rgba(255,255,255,.82),rgba(36,38,44,.78));--gline:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.12));--gtxt:light-dark(#1c1c1e,#f2f2f7);--gsub:light-dark(#6e6e73,#a1a1a8);--blue:#0a84ff;position:relative;flex:1;min-height:460px;border-radius:22px;overflow:hidden;border:1px solid var(--line);box-shadow:0 18px 40px -22px rgba(0,0,0,.6);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Inter,sans-serif;isolation:isolate}
+.map{position:absolute;inset:0;z-index:0;background:light-dark(#e9e5dc,#1d2127)}
+.map iframe{width:100%;height:100%;border:0;display:block}
+.map .leaflet-container{width:100%;height:100%;font:12px -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;background:light-dark(#e9e5dc,#1d2127)}
+.mstage .leaflet-control-attribution{background:var(--glass)!important;backdrop-filter:blur(10px);border-radius:8px 0 0 0;color:var(--gsub);font-size:10px;padding:1px 6px}
+.mstage .leaflet-control-attribution a{color:var(--gsub)}
+.mglass,.mtop .search,.hits:not(:empty),.mgrp,.mpop,.mdir{background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border:1px solid var(--gline);box-shadow:0 8px 28px -10px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.12)}
+.mtop{position:absolute;z-index:500;top:12px;left:12px;right:64px;max-width:420px;display:grid;gap:8px}
+.mtop .search{display:flex;align-items:center;gap:8px;height:48px;padding:0 6px 0 14px;border-radius:14px;color:var(--gsub)}
+.mtop .search input{flex:1;min-width:0;height:44px;border:0!important;background:transparent!important;box-shadow:none!important;outline:0;padding:0;font:500 16px -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;color:var(--gtxt)}
+.mtop .search input::placeholder{color:var(--gsub)}
+.mtop .search input::-webkit-search-cancel-button{display:none}
+.qx{width:22px;height:22px;min-height:0;padding:0;border:0;border-radius:50%;background:var(--gsub);color:var(--glass);font:700 15px/22px sans-serif;display:grid;place-items:center}
+.qgo{min-height:36px;height:36px;padding:0 14px;border:0;border-radius:10px;background:var(--blue);color:#fff;font:600 14px -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif}
+.hits{display:grid;border-radius:14px;overflow:auto;max-height:300px}
+.hits:empty{display:none}
+.hits>.mute{padding:12px 14px;color:var(--gsub)}
+.hits button{display:grid;grid-template-columns:34px minmax(0,1fr);gap:0 12px;align-items:center;text-align:left;border:0;border-radius:0;background:transparent;padding:9px 14px;min-height:56px;color:var(--gtxt);font:600 15px -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;line-height:1.25}
+.hits button+button{border-top:1px solid var(--gline)}
+.hits button:hover,.hits button:focus-visible{background:light-dark(rgba(0,0,0,.05),rgba(255,255,255,.07))}
+.hits .pc{grid-row:span 2;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.hits button small{color:var(--gsub);font-weight:400;font-size:13px}
+.hits button em{font-style:normal;font-weight:400;font-size:13px;color:var(--gsub);text-transform:capitalize}
+.mctl{position:absolute;z-index:500;top:12px;right:12px;display:grid;gap:10px}
+.mgrp{display:grid;border-radius:12px;overflow:hidden}
+.mgrp button{width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:0;background:transparent;color:var(--blue);display:grid;place-items:center}
+.mgrp button+button{border-top:1px solid var(--gline)}
+.mgrp button:active{background:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.1))}
+#mzIn,#mzOut{color:var(--gtxt)}
+.mpop{position:absolute;z-index:600;top:12px;right:66px;width:min(300px,calc(100% - 80px));border-radius:16px;padding:12px;color:var(--gtxt)}
+.mpoph{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.mpoph b{font-size:17px}
+.mpoph button{width:28px;height:28px;min-height:0;padding:0;border:0;border-radius:50%;background:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.14));color:var(--gsub);font-size:18px}
+.mstyles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mstyles button{display:grid;justify-items:center;gap:6px;padding:0 0 8px;min-height:0;border:2px solid transparent;border-radius:12px;background:transparent;color:var(--gtxt);font:600 12px -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;overflow:hidden}
+.mstyles button i{width:100%;height:54px;border-radius:10px 10px 0 0;display:block;background-size:cover!important;background-position:center!important}
+.mstyles button[aria-pressed=true]{border-color:var(--blue);color:var(--blue)}
+.mstyles .hd{margin-left:2px}
+.mdir{position:absolute;z-index:500;left:12px;bottom:18px;display:inline-flex;align-items:center;gap:8px;height:44px;min-height:0;padding:0 16px 0 12px;border-radius:99px;background:var(--blue)!important;border-color:transparent;color:#fff;font:600 15px -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif}
+/* pins */
+.upin{position:relative;width:22px;height:22px}
+.upin b{position:absolute;inset:0;border-radius:50%;background:#0a84ff;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.upin i{position:absolute;inset:-14px;border-radius:50%;background:rgba(10,132,255,.25);animation:upulse 2.2s ease-out infinite}
+@keyframes upulse{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.4);opacity:0}}
+.ppin{position:relative;width:36px;height:46px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
+.ppin b{position:absolute;left:0;top:0;width:36px;height:36px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:linear-gradient(135deg,#ff5f57,#e0262f);border:2px solid #fff}
+.ppin i{position:absolute;left:12px;top:11px;width:12px;height:12px;border-radius:50%;background:#fff}
+.ppin u{position:absolute;left:14px;bottom:0;width:8px;height:4px;border-radius:50%;background:rgba(0,0,0,.35)}
+@media(max-width:600px){.mstage{min-height:440px;border-radius:18px}.mtop{right:62px}}
 .msg{font-size:14px;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--sun) 25%,transparent)}
 .msg:empty{display:none}
 .bmi{margin:16px 0 32px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px}
@@ -340,11 +376,20 @@ footer a{color:inherit}
     <div><div class="mute">You are in</div><div class="place" id="place">Looking for you…</div><div class="mute" id="coords"></div><div class="lclock" id="lclock" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><b id="lcTime">--:--</b><small id="lcInfo"></small></div></div></div>
     <div class="bar"><button class="lnk" id="savePlace">Save this place</button></div>
     <div class="chips" id="chips"></div>
-    <div class="mstyles" id="mstyles" role="group" aria-label="Map style"></div>
-    <div class="map" id="map"></div>
-    <form class="search" id="sform"><input id="q" type="search" placeholder="Search any place, street, mall or landmark" aria-label="Search any place" autocomplete="off"><button>Search</button></form>
-    <div class="mute" style="margin-top:-4px">Tip: tap anywhere on the map to check the weather for that spot.</div>
-    <div class="hits" id="hits"></div>
+    <div class="mstage" id="mstage">
+      <div class="map" id="map"></div>
+      <div class="mtop">
+        <form class="search" id="sform" role="search"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Search for a place or address" aria-label="Search any place" autocomplete="off"><button type="button" class="qx" id="qx" aria-label="Clear search" hidden>×</button><button class="qgo" aria-label="Search">Search</button></form>
+        <div class="hits" id="hits"></div>
+      </div>
+      <div class="mctl">
+        <div class="mgrp"><button type="button" id="mLayers" aria-label="Map styles" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></button><button type="button" id="mLoc" aria-label="Show my location"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L3 10.5l7.5 3 3 7.5z" fill="currentColor" stroke="none"/></svg></button></div>
+        <div class="mgrp"><button type="button" id="mzIn" aria-label="Zoom in"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="mzOut" aria-label="Zoom out"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button></div>
+      </div>
+      <div class="mpop" id="mpop" hidden><div class="mpoph"><b>Choose a map</b><button type="button" id="mpopx" aria-label="Close">×</button></div><div class="mstyles" id="mstyles" role="group" aria-label="Map style"></div></div>
+      <button type="button" class="mdir" id="mDir"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l10 10-10 10L2 12z" fill="currentColor" stroke="none"/><path d="M9 15v-3a2 2 0 0 1 2-2h4m-2-2l2 2-2 2" stroke="#fff"/></svg>Directions</button>
+    </div>
+    <div class="mute" style="margin-top:-4px;font-size:13px">Tip: tap anywhere on the map to check the weather for that spot.</div>
     <details class="dir" id="dirBox">
       <summary><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="dgr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a8c"/><stop offset="1" stop-color="#c0263f"/></linearGradient></defs><path d="M12 1.5l10.5 10.5L12 22.5 1.5 12z" fill="url(#dgr)" stroke="#fff" stroke-opacity=".25" stroke-width=".8" stroke-linejoin="round"/><path d="M9 15v-3a2 2 0 0 1 2-2h4m-2-2l2 2-2 2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Directions</summary>
       <form id="dform" class="dgrid">
@@ -498,7 +543,8 @@ const MS={
 let mstyle=store.get('mstyle','sat'),lmap=null,lgroup=null,lmark=null,lacc=null;
 if(!MS[mstyle])mstyle='sat';
 function renderStyles(){
- $('mstyles').innerHTML=Object.entries(MS).map(([k,v])=>`<button data-k="${k}" aria-pressed="${k===mstyle}"><i style="background:${v.c}"></i>${v.n}${v.hd?' <span class="hd">HD</span>':''}</button>`).join('');
+ const th=u=>u.replace('{s}','a').replace('{z}','13').replace('{x}','5353').replace('{y}','3503').replace('{r}','');
+ $('mstyles').innerHTML=Object.entries(MS).map(([k,v])=>`<button type="button" data-k="${k}" aria-pressed="${k===mstyle}"><i style="background:${v.c} url('${th(v.l[0][0])}')"></i><span>${v.n}${v.hd?' <span class="hd">HD</span>':''}</span></button>`).join('');
  $('mstyles').querySelectorAll('button').forEach(b=>b.onclick=()=>{mstyle=b.dataset.k;store.set('mstyle',mstyle);renderStyles();setStyle()});
 }
 function setStyle(){
@@ -508,13 +554,13 @@ function setStyle(){
 function showMap(){
  const {lat,lon}=loc;
  if(window.L){
-  if(!lmap){$('map').innerHTML='';lmap=L.map('map',{zoomControl:true,attributionControl:true,maxZoom:20}).setView([lat,lon],15);lgroup=L.layerGroup().addTo(lmap);setStyle();
+  if(!lmap){$('map').innerHTML='';lmap=L.map('map',{zoomControl:false,attributionControl:true,maxZoom:20}).setView([lat,lon],15);lgroup=L.layerGroup().addTo(lmap);setStyle();
    lmap.on('click',e=>{useLoc({lat:+e.latlng.lat.toFixed(5),lon:+e.latlng.lng.toFixed(5),keepZoom:lmap.getZoom()})});
    const ro2=new ResizeObserver(()=>{lmap.invalidateSize();if(loc)lmap.panTo([loc.lat,loc.lon],{animate:false})});ro2.observe($('map'));}
   else{lmap.invalidateSize();lmap.setView([lat,lon],loc.keepZoom||15)}
   if(lmark){lmark.remove();lacc&&lacc.remove()}
-  lacc=loc.acc&&loc.acc<2000?L.circle([lat,lon],{radius:loc.acc,color:'#1f6fd1',weight:1,fillOpacity:.12}).addTo(lmap):null;
-  lmark=L.circleMarker([lat,lon],{radius:9,color:'#fff',weight:3,fillColor:'#1f6fd1',fillOpacity:1}).addTo(lmap).bindTooltip('You are here');
+  lacc=loc.acc&&loc.acc<2000?L.circle([lat,lon],{radius:loc.acc,color:'#0a84ff',weight:1,fillColor:'#0a84ff',fillOpacity:.1}).addTo(lmap):null;
+  lmark=(loc.acc?L.marker([lat,lon],{icon:L.divIcon({className:'',html:'<div class="upin"><i></i><b></b></div>',iconSize:[22,22],iconAnchor:[11,11]})}).bindTooltip('You are here'):L.marker([lat,lon],{icon:L.divIcon({className:'',html:'<div class="ppin"><b></b><i></i><u></u></div>',iconSize:[36,46],iconAnchor:[18,44]})}).bindTooltip((loc.name||'This place').split(',')[0],{direction:'top',offset:[0,-40]})).addTo(lmap);
  }else{
   const d=.012,bbox=[lon-d*1.6,lat-d,lon+d*1.6,lat+d].map(n=>n.toFixed(5)).join(',');
   $('map').innerHTML=`<iframe title="Map of your location" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat.toFixed(5)},${lon.toFixed(5)}"></iframe>`;
@@ -522,6 +568,14 @@ function showMap(){
  $('coords').innerHTML=`${lat.toFixed(4)}, ${lon.toFixed(4)}${loc.acc?` · within about ${Math.round(loc.acc)} m`:''} · <a href="https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=15/${lat}/${lon}" target="_blank" rel="noopener">open big map</a>`;
 }
 renderStyles();
+$('mzIn').onclick=()=>lmap&&lmap.zoomIn();$('mzOut').onclick=()=>lmap&&lmap.zoomOut();
+$('mLoc').onclick=()=>$('locate').click();
+const mpop=v=>{$('mpop').hidden=!v;$('mLayers').setAttribute('aria-expanded',v)};
+$('mLayers').onclick=e=>{e.stopPropagation();mpop($('mpop').hidden)};$('mpopx').onclick=()=>mpop(false);
+document.addEventListener('click',e=>{if(!$('mpop').hidden&&!$('mpop').contains(e.target)&&e.target!==$('mLayers'))mpop(false)});
+$('mDir').onclick=()=>{const d=$('dirBox');d.open=true;if(loc&&!loc.acc&&!$('dTo').value){$('dTo').value=(loc.name||'').split(',').slice(0,2).join(',');dToP={name:(loc.name||'This place').split(',')[0],lat:loc.lat,lon:loc.lon}}d.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});setTimeout(()=>($('dTo').value?$('dFrom'):$('dTo')).focus(),RM?0:400)};
+$('q').addEventListener('input',()=>{$('qx').hidden=!$('q').value});
+$('qx').onclick=()=>{$('q').value='';$('qx').hidden=true;$('hits').innerHTML='';$('q').focus()};
 async function reverse(){
  try{
   const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&accept-language=en&lat=${loc.lat}&lon=${loc.lon}`);
@@ -578,10 +632,12 @@ async function findPlaces(q,fast){
  for(const f of (fast?[viaPhoton]:[viaNominatim,viaPhoton,viaMeteo])){try{const r=(await f(q)).filter(p=>isFinite(p.lat)&&p.name);if(r.length)return r}catch(e){}}
  return [];
 }
+const CAT=[[/mall|shop|supermarket|store|market|boutique|clothes/,'🛍️','#af52de'],[/restaurant|cafe|fast food|food|bakery|bar|pub/,'🍴','#ff9500'],[/hotel|hostel|resort|guest/,'🛏️','#ff2d55'],[/station|subway|metro|bus|tram|airport|aerodrome|terminal/,'🚇','#0a84ff'],[/park|garden|beach|nature|wood|island/,'🌳','#34c759'],[/school|university|college|kindergarten/,'🎓','#a2845e'],[/hospital|clinic|pharmacy|doctor/,'➕','#ff3b30'],[/city|town|village|suburb|district|state|country|region|neighbourhood|quarter/,'🏙️','#5e5ce6'],[/road|street|motorway|primary|secondary|residential|highway/,'🛣️','#8e8e93'],[/museum|attraction|tourism|monument|theme|zoo/,'⭐','#ff9f0a']];
+const cat=t=>{t=(t||'').toLowerCase();const c=CAT.find(([r])=>r.test(t));return c?[c[1],c[2]]:['📍','#ff3b30']};
 function showHits(res,q){
  if(!res.length){$('hits').innerHTML=`<span class="mute">Nothing found for “${esc(q)}”. Try adding the city, for example “${esc(q)}, Dubai”, or tap the map.</span>`;return}
- $('hits').innerHTML=res.map((p,i)=>`<button type="button" data-i="${i}"><span>${esc(p.name)} ${p.type?`<em>· ${esc(p.type)}</em>`:''}</span><small>${esc(p.sub)}</small></button>`).join('');
- $('hits').querySelectorAll('button').forEach(b=>b.onclick=()=>{const p=res[+b.dataset.i];$('hits').innerHTML='';$('q').value='';const nm=[p.name,p.sub.split(', ').slice(-2).join(', ')].filter(Boolean).join(', ');useLoc({lat:p.lat,lon:p.lon,name:nm,bbox:p.bbox},nm)});
+ $('hits').innerHTML=res.map((p,i)=>{const[ci,cc]=cat(p.type+' '+p.name);return `<button type="button" data-i="${i}"><span class="pc" style="background:${cc}">${ci}</span><span>${esc(p.name)} ${p.type?`<em>· ${esc(p.type)}</em>`:''}</span><small>${esc(p.sub)}</small></button>`}).join('');
+ $('hits').querySelectorAll('button').forEach(b=>b.onclick=()=>{const p=res[+b.dataset.i];$('hits').innerHTML='';$('q').value='';$('qx').hidden=true;const nm=[p.name,p.sub.split(', ').slice(-2).join(', ')].filter(Boolean).join(', ');useLoc({lat:p.lat,lon:p.lon,name:nm,bbox:p.bbox},nm)});
 }
 let qTimer=null,qSeq=0;
 $('q').addEventListener('input',()=>{clearTimeout(qTimer);const q=$('q').value.trim();if(q.length<3){$('hits').innerHTML='';return}
