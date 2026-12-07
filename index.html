@@ -837,6 +837,10 @@ async function getRoute(){
  const urls={car:['https://routing.openstreetmap.de/routed-car/route/v1/driving/','https://router.project-osrm.org/route/v1/driving/'],foot:['https://routing.openstreetmap.de/routed-foot/route/v1/foot/'],bike:['https://routing.openstreetmap.de/routed-bike/route/v1/bike/']}[dMode];
  const got=await Promise.all(urls.map(u=>fetch(u+co+'&alternatives=3').then(r=>r.json()).then(j=>j.code==='Ok'?j.routes||[]:[]).catch(()=>[])));
  const all=got.flat().sort((x,y)=>x.duration-y.duration),rs0=[];all.forEach(r=>{if(!rs0.some(q=>Math.abs(q.distance-r.distance)<q.distance*.006&&Math.abs(q.duration-r.duration)<q.duration*.02))rs0.push(r)});
+ if(rs0.length&&rs0.length<3&&hav(a,b)>2500){const f=rs0[0],mx=(a.lon+b.lon)/2,my=(a.lat+b.lat)/2,dx=b.lon-a.lon,dy=b.lat-a.lat;
+  const vias=[.22,-.22].map(k=>[mx-dy*k,my+dx*k]);
+  const ext=await Promise.all(vias.map(([x,y])=>fetch(urls[0]+`${a.lon},${a.lat};${x.toFixed(5)},${y.toFixed(5)};${b.lon},${b.lat}?overview=full&geometries=geojson&steps=true&continue_straight=true`).then(r=>r.json()).then(j=>j.code==='Ok'?j.routes[0]:null).catch(()=>null)));
+  ext.forEach(r=>{if(r&&r.duration<f.duration*1.45&&r.distance<f.distance*1.5&&!rs0.some(q=>Math.abs(q.distance-r.distance)<q.distance*.04))rs0.push(r)})}
  const rs=rs0.length?rs0.slice(0,3):null;
  if(!rs){out.innerHTML='<span class="mute">No route found between these places for this travel mode.</span>';$('dOpts').hidden=true;return}
  rCtx={a,b,rs,sel:0,mode:dMode};drawRoutes(true);renderRoutes();
@@ -862,7 +866,7 @@ function drawRoutes(fit){if(!window.L||!lmap||!rCtx)return;const {a,b,rs,sel}=rC
 function renderRoutes(){const {a,b,rs,sel,mode}=rCtx,out=$('dOut'),tm={car:'driving',foot:'walking',bike:'bicycling'}[mode],gm=gmUrl(a,b,tm);
  $('dOpts').hidden=rs.length<2;$('dOpts').textContent=rs.length+' Options';
  const tz=wx&&wx.timezone,eta=s=>{const d=new Date(Date.now()+s*1000);try{return d.toLocaleTimeString([],{timeZone:tz||undefined,hour:'numeric',minute:'2-digit'})}catch(e){return d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}};
- const r=rs[sel],steps=r.legs[0].steps;
+ const r=rs[sel],steps=r.legs.flatMap((l,k)=>l.steps.filter(s=>!(k<r.legs.length-1&&s.maneuver.type==='arrive')&&!(k>0&&s.maneuver.type==='depart')));
  out.innerHTML=rs.map((x,i)=>`<div class="rcard${i===sel?' on':''}" data-i="${i}"><div><b>${fmtT(x.duration)}</b><span>${eta(x.duration)} ETA · ${fmtD(x.distance)}</span><small>${rLabel(rs,i)}</small></div>${i===sel?`<a class="go" href="${gm}&dir_action=navigate" target="_blank" rel="noopener" aria-label="Start navigation in Google Maps">GO</a>`:''}</div>`).join('')
  +tripTip(a,b,r.distance)
  +`<details class="rsteps"><summary>Show ${steps.length} steps</summary><ol class="dsteps">${steps.map(st=>{const[i,t]=stepText(st);return `<li><i>${i}</i><span>${t}</span><span>${st.distance?fmtD(st.distance):''}</span></li>`}).join('')}</ol></details>
