@@ -127,6 +127,13 @@ input,select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid 
 .dock svg{width:28px;height:28px;color:var(--ink)}
 .dock a[aria-current=page]{color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
 body{padding-bottom:76px}}
+.ideal{display:grid;gap:10px;padding:14px;border-radius:14px;background:linear-gradient(160deg,color-mix(in srgb,var(--ok) 14%,var(--bg)),var(--bg));border:1px solid color-mix(in srgb,var(--ok) 35%,var(--line))}
+.ideal:empty{display:none}
+.ideal h3{margin:0;font:800 18px Manrope,sans-serif}
+.ideal .figs b{color:var(--ok)}
+.ideal ul{margin:0;padding-left:18px;font-size:14px}
+.notch{position:absolute;top:-3px;bottom:-3px;width:4px;margin-left:-2px;background:#fff;border-radius:2px;box-shadow:0 0 0 1.5px var(--ok)}
+.scale{overflow:visible}.scale span:first-child{border-radius:99px 0 0 99px}.scale span:last-of-type{border-radius:0 99px 99px 0}
 .streak{font-family:Manrope,sans-serif;font-weight:800;font-size:20px}
 .need{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .need div{background:var(--bg);box-shadow:0 1px 2px rgba(15,35,70,.05),0 4px 12px -6px rgba(15,35,70,.12);border:1px solid var(--line);border-radius:12px;padding:12px}
@@ -274,6 +281,7 @@ footer a{color:inherit}
       <div class="ticks" id="ticks"></div>
     </div>
     <div id="range"></div>
+    <div class="ideal" id="ideal"></div>
     <table><thead><tr><th>Category (adults)</th><th>BMI</th></tr></thead><tbody id="tbl"></tbody></table>
     <p class="mute" style="margin:0">BMI is a rough screen for adults 20 and over. It doesn't tell muscle from fat, and children and teens use age charts instead. These are the WHO categories.</p>
   </div>
@@ -535,7 +543,7 @@ const ro=new ResizeObserver(draw);ro.observe(svg);
 /* ---------- BMI ---------- */
 const CATS=[['Underweight',0,18.5,'var(--low)'],['Healthy weight',18.5,25,'var(--ok)'],['Overweight',25,30,'var(--warn)'],['Obesity',30,99,'var(--bad)']];
 const SMIN=14,SMAX=40,pct=v=>Math.max(0,Math.min(100,(v-SMIN)/(SMAX-SMIN)*100));
-$('scale').innerHTML=CATS.map(([,a,b,c])=>`<span style="width:${pct(b)-pct(a)}%;background:${c}"></span>`).join('');
+$('scale').innerHTML=CATS.map(([,a,b,c])=>`<span style="width:${pct(b)-pct(a)}%;background:${c}"></span>`).join('')+`<i class="notch" style="left:${pct(22)}%" title="Ideal BMI 22"></i>`;
 $('ticks').innerHTML=[18.5,25,30].map(v=>`<span style="left:${pct(v)}%">${v}</span>`).join('');
 let mode=store.get('mode','met');
 const saved=store.get('bmi',null);if(saved)for(const k in saved)if($(k))$(k).value=saved[k];
@@ -551,13 +559,20 @@ function calc(){
  if(mode==='met'){m=(+$('hcm').value)/100;kg=+$('wkg').value}
  else{m=((+$('hft').value||0)*12+(+$('hin').value||0))*0.0254;kg=(+$('wlb').value)*0.45359237}
  store.set('bmi',Object.fromEntries(['hcm','wkg','hft','hin','wlb','age','sex','act'].map(k=>[k,$(k).value])));cur=null;
- if(!(m>0.5&&m<2.6&&kg>10&&kg<400)){needs();$('bmiVal').textContent='--';$('cat').textContent='Enter height and weight';$('cat').style.background='var(--mute)';$('range').textContent='';$('tbl').innerHTML=rows(-1);return}
+ if(!(m>0.5&&m<2.6&&kg>10&&kg<400)){needs();$('ideal').innerHTML='';$('bmiVal').textContent='--';$('cat').textContent='Enter height and weight';$('cat').style.background='var(--mute)';$('range').textContent='';$('tbl').innerHTML=rows(-1);return}
  const b=kg/(m*m);cur={kg,cm:m*100,bmi:b};needs();const ci=CATS.findIndex(([,a,z])=>b>=a&&b<z),c=CATS[ci];
  $('bmiVal').textContent=b.toFixed(1);$('nB').textContent=b.toFixed(1)+', '+c[0].toLowerCase();$('cat').textContent=c[0];$('cat').style.background=c[3];
  $('ptr').style.left=pct(b)+'%';
  const lo=18.5*m*m,hi=24.9*m*m,fmt=v=>mode==='met'?v.toFixed(1)+' kg':Math.round(v/0.45359237)+' lb';
  const gap=b<18.5?` You are about ${fmt(lo-kg)} under that range.`:b>=25?` You are about ${fmt(kg-hi)} over that range.`:'';
- $('range').innerHTML=`For your height, a healthy-weight BMI means about <b style="white-space:nowrap">${fmt(lo)}</b> to <b style="white-space:nowrap">${fmt(hi)}</b>.${gap}`;
+ {const male=$('sex').value==='m',inch=Math.max(0,m/0.0254-60),idealKg=22*m*m,d=kg-idealKg;
+  const F=[['Devine',male?50+2.3*inch:45.5+2.3*inch],['Robinson',male?52+1.9*inch:49+1.7*inch],['Miller',male?56.2+1.41*inch:53.1+1.36*inch],['Hamwi',male?48+2.7*inch:45.5+2.2*inch]];
+  const fv=v=>mode==='met'?v.toFixed(1)+' kg':Math.round(v/0.45359237)+' lb';
+  $('ideal').innerHTML=`<h3>Your ideal BMI</h3>
+  <div class="figs two"><div><b>22</b><span class="mute">Ideal BMI (middle of 18.5 to 24.9)</span></div><div><b>${fv(idealKg)}</b><span class="mute">Ideal weight for ${Math.round(m*100)} cm</span></div></div>
+  <p style="margin:0">${Math.abs(d)<1?'You are right at your ideal weight. Keep it up!':`You are <b>${fv(Math.abs(d))} ${d>0?'above':'below'}</b> your ideal weight. ${b>=18.5&&b<25?'You are still in the healthy range, so there is no need to change.':`To reach a healthy BMI you need to ${d>0?'lose':'gain'} about <b>${fv(d>0?kg-24.9*m*m:18.5*m*m-kg)}</b>.`}`}</p>
+  <details><summary class="mute" style="cursor:pointer">Ideal weight by other formulas</summary><ul>${F.map(([n,v])=>`<li>${n} formula: <b>${fv(v)}</b></li>`).join('')}</ul><p class="mute" style="margin:6px 0 0">These classic formulas use height and sex. Any weight with a BMI from 18.5 to 24.9 counts as healthy. For people of Asian background, a BMI of 23 or more is often treated as overweight.</p></details>`;}
+ $('range').innerHTML=`For your height, a healthy-weight BMI means about <b style="white-space:nowrap">${fmt(lo)}</b> to <b style="white-space:nowrap">${fmt(hi)}</b>.`;
  $('tbl').innerHTML=rows(ci);
 }
 const rows=on=>CATS.map(([n,a,b],i)=>`<tr class="${i===on?'on':''}"><td>${n}</td><td>${a===0?'below 18.5':b===99?'30 or more':a+' to '+(b-0.1).toFixed(1)}</td></tr>`).join('');
