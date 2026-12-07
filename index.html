@@ -836,7 +836,7 @@ async function getRoute(){
  const co=`${a.lon},${a.lat};${b.lon},${b.lat}?overview=full&geometries=geojson&steps=true`;
  const urls={car:['https://routing.openstreetmap.de/routed-car/route/v1/driving/','https://router.project-osrm.org/route/v1/driving/'],foot:['https://routing.openstreetmap.de/routed-foot/route/v1/foot/'],bike:['https://routing.openstreetmap.de/routed-bike/route/v1/bike/']}[dMode];
  const got=await Promise.all(urls.map(u=>fetch(u+co+'&alternatives=3').then(r=>r.json()).then(j=>j.code==='Ok'?j.routes||[]:[]).catch(()=>[])));
- const all=got.flat().sort((x,y)=>x.duration-y.duration),rs0=[];all.forEach(r=>{if(!rs0.some(q=>Math.abs(q.distance-r.distance)<q.distance*.03&&Math.abs(q.duration-r.duration)<q.duration*.06))rs0.push(r)});
+ const all=got.flat().sort((x,y)=>x.duration-y.duration),rs0=[];all.forEach(r=>{if(!rs0.some(q=>Math.abs(q.distance-r.distance)<q.distance*.006&&Math.abs(q.duration-r.duration)<q.duration*.02))rs0.push(r)});
  const rs=rs0.length?rs0.slice(0,3):null;
  if(!rs){out.innerHTML='<span class="mute">No route found between these places for this travel mode.</span>';$('dOpts').hidden=true;return}
  rCtx={a,b,rs,sel:0,mode:dMode};drawRoutes(true);renderRoutes();
