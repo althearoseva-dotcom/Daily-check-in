@@ -380,7 +380,7 @@ header img{animation:beat 2.4s ease-in-out infinite}
 .mstage:has(.rcard) #dGo{display:none}
 .sheet #dOut{padding:10px 0 0}
 .rcard{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12px;padding:14px 14px 14px 16px;border-radius:18px;background:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.08));border:2px solid transparent;cursor:pointer}
-.rcard.on{border-color:#0a84ff}
+.rcard.on{border-color:#0a84ff}.rfrom{margin:0 0 2px;font-size:14px}.rfrom span{color:var(--gsub)}
 .rcard b{display:block;font:700 22px -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif}
 .rcard span,.rcard small{display:block;color:var(--gsub);font-size:15px}
 .rcard small{font-size:14px}
@@ -726,7 +726,7 @@ async function useLoc(l,name){
 function locate(){
  if(!navigator.geolocation){msg('This browser cannot share your location. Search a city instead.');return}
  msg('');$('locate').textContent='Locating…';
- navigator.geolocation.getCurrentPosition(p=>{$('locate').textContent='Use my location';useLoc({lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy})},
+ navigator.geolocation.getCurrentPosition(p=>{$('locate').textContent='Use my location';myPos={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy};useLoc({lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy})},
   e=>{$('locate').textContent='Use my location';msg(e.code===1?'Location permission was turned down. Allow it in your browser, or search a city below.':'Could not get your location just now. Try again, or search a city below.');if(!loc)$('place').textContent='Location not shared'},
   {enableHighAccuracy:true,timeout:15000,maximumAge:300000});
 }
@@ -767,7 +767,7 @@ const qCache=new Map();
 function rankPlaces(all,q){
  const qn=nrm(q),qw=qn.split(' ').filter(Boolean),ref=loc||{lat:25.2,lon:55.27};
  all.forEach(p=>{const n=nrm(p.name),full=n+' '+nrm(p.sub);const hit=qw.filter(w=>full.includes(w)).length/(qw.length||1);
-  const d=hav(ref,p)/1000;p._s=(/neighbourhood|suburb|quarter|district|city|town|village|residential|administrative|locality/.test(p.type||'')&&n.includes(qn)?.6:0)+(n===qn?3:n.startsWith(qn)?2.2:n.includes(qn)?1.8:0)+hit*2-(d<50?0:d<300?1:d<2000?2:3)-p.ri*.15-(p.si===2?.1:0)+(p.si===-1?.4:0)});
+  const d=hav(ref,p)/1000;p._s=(/neighbourhood|suburb|quarter|district|city|town|village|residential|administrative|locality/.test(p.type||'')&&n.includes(qn)?.6:0)+(n===qn?3:n.startsWith(qn)?2.2:n.includes(qn)?1.8:0)+hit*2-(d<50?0:d<300?1:d<2000?2:3)-p.ri*.15-(p.si===2?.1:0)+(p.si===-1?.4:0)+(n===qn&&/city|town|country|state|capital|administrative|county|province|region/.test(p.type||'')?3.5:0)});
  const srt=[...all].sort((x,y)=>y._s-x._s),out=[];
  srt.forEach(p=>{if(!out.some(o=>nrm(o.name)===nrm(p.name)&&hav(o,p)<400))out.push(p)});
  return out.slice(0,8)}
@@ -824,7 +824,7 @@ let recentDir=store.get('recentDir',[]);
 const addRecent=p=>{if(!p||p.mine)return;recentDir=[{name:p.name,sub:p.sub||'',lat:p.lat,lon:p.lon},...recentDir.filter(r=>Math.abs(r.lat-p.lat)+Math.abs(r.lon-p.lon)>1e-4)].slice(0,5);store.set('recentDir',recentDir)};
 const ICO={me:'📍',saved:'⭐',recent:'🕘',pop:'🔥',hit:'🔎'};
 function sugList(isFrom){const L=[];
- if(isFrom&&loc)L.push({g:'',ic:ICO.me,p:{name:'My location',sub:(loc.name||'').split(',').slice(0,2).join(','),lat:loc.lat,lon:loc.lon,mine:1}});
+ if(isFrom)L.push({g:'',ic:ICO.me,p:{name:'My location',sub:'Uses your phone\'s GPS',lat:(myPos||loc||{}).lat,lon:(myPos||loc||{}).lon,mine:1}});
  places.forEach(p=>L.push({g:'Saved places',ic:ICO.saved,p:{name:p.name.split(',')[0],sub:p.name.split(',').slice(1).join(',').trim(),lat:p.lat,lon:p.lon}}));
  recentDir.forEach(p=>L.push({g:'Recent',ic:ICO.recent,p}));
  const ref=loc||{lat:25.2,lon:55.27};
@@ -849,8 +849,12 @@ function suggest(inp,box,set){let t=null,seq=0;const isFrom=inp.id==='dFrom';
  inp.addEventListener('blur',()=>setTimeout(()=>{box.innerHTML=''},200));}
 suggest($('dFrom'),$('sFrom'),p=>{dFromP=p});suggest($('dTo'),$('sTo'),p=>{dToP=p});
 $('dSwap').onclick=()=>{[$('dFrom').value,$('dTo').value]=[$('dTo').value,$('dFrom').value];[dFromP,dToP]=[dToP,dFromP]};
-async function pick(inp,cur){if(cur)return cur;const q=inp.value.trim();
- if(!q||/^(my location|current|here)$/i.test(q))return loc?{name:loc.name||'My location',lat:loc.lat,lon:loc.lon}:null;
+/* "My location" = a fresh GPS fix, never the place shown on the map */
+let myPos=null;
+const getGPS=()=>new Promise(ok=>{const fb=()=>ok(myPos?{name:'My location',lat:myPos.lat,lon:myPos.lon,mine:1}:loc&&loc.acc?{name:'My location',lat:loc.lat,lon:loc.lon,mine:1}:null);
+ if(!navigator.geolocation)return fb();navigator.geolocation.getCurrentPosition(p=>{myPos={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy};ok({name:'My location',lat:myPos.lat,lon:myPos.lon,mine:1})},fb,{enableHighAccuracy:true,timeout:10000,maximumAge:60000})});
+async function pick(inp,cur){if(cur&&cur.mine)return await getGPS();if(cur)return cur;const q=inp.value.trim();
+ if(!q||/^(my location|current|here)$/i.test(q))return await getGPS();
  const r=await findPlaces(q,false);return r[0]||null}
 const fmtD=m=>m<1000?Math.round(m/10)*10+' m':(m/1000).toFixed(m<10000?1:0)+' km';
 const fmtT=s=>{const m=Math.round(s/60);return m<60?m+' min':Math.floor(m/60)+' h '+(m%60?m%60+' min':'')};
@@ -930,7 +934,7 @@ async function getRoute(){
  const out=$('dOut');out.innerHTML='<span class="mute">Finding the best route…</span>';
  const apPick=(inp,cur)=>{if(cur||dMode!=='fly')return null;const t=inp.value.trim(),m=apMatch(t.split(',')[0])[0];return m&&(m.c===t.toUpperCase()||nrm(m.city).startsWith(nrm(t.split(',')[0])))?{name:apLabel(m),lat:m.lat,lon:m.lon}:null};
  const a=apPick($('dFrom'),dFromP)||await pick($('dFrom'),dFromP),b=apPick($('dTo'),dToP)||await pick($('dTo'),dToP);
- if(!a){out.innerHTML='<span class="mute">Choose a start, or allow your location.</span>';return}
+ if(!a){out.innerHTML='<span class="mute">Couldn\'t get your location. Allow location in your browser, or type a start place.</span>';return}
  if(!b){out.innerHTML='<span class="mute">Couldn\'t find the destination. Try adding the city.</span>';return}
  dFromP=a;dToP=b;addRecent(b);addRecent(a);
  const far=hav(a,b)>150000,fb=document.querySelector('.dmode button[data-m=fly]');fb.hidden=!far;
@@ -972,7 +976,7 @@ function renderRoutes(){const {a,b,rs,sel,mode}=rCtx,out=$('dOut'),tm={car:'driv
  $('dOpts').hidden=rs.length<2;$('dOpts').textContent=rs.length+' Options';
  const tz=wx&&wx.timezone,eta=s=>{const d=new Date(Date.now()+s*1000);try{return d.toLocaleTimeString([],{timeZone:tz||undefined,hour:'numeric',minute:'2-digit'})}catch(e){return d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}};
  const r=rs[sel],steps=r.legs.flatMap((l,k)=>l.steps.filter(s=>!(k<r.legs.length-1&&s.maneuver.type==='arrive')&&!(k>0&&s.maneuver.type==='depart')));
- out.innerHTML=rs.map((x,i)=>`<div class="rcard${i===sel?' on':''}" data-i="${i}"><div><b>${fmtT(x.duration)}</b><span>${eta(x.duration)} ETA · ${fmtD(x.distance)}</span><small>${rLabel(rs,i)}</small></div>${i===sel?`<a class="go" href="${gm}&dir_action=navigate" target="_blank" rel="noopener" aria-label="Start navigation in Google Maps">GO</a>`:''}</div>`).join('')
+ out.innerHTML=`<p class="rfrom">From <b>${esc((a.name||'Start').split(',').slice(0,2).join(','))}</b> to <b>${esc((b.name||'Destination').split(',').slice(0,2).join(','))}</b>${b.sub&&!/ away$/.test(b.sub)?` <span>(${esc(b.sub.split(', ').slice(-2).join(', '))})</span>`:''}</p>`+rs.map((x,i)=>`<div class="rcard${i===sel?' on':''}" data-i="${i}"><div><b>${fmtT(x.duration)}</b><span>${eta(x.duration)} ETA · ${fmtD(x.distance)}</span><small>${rLabel(rs,i)}</small></div>${i===sel?`<a class="go" href="${gm}&dir_action=navigate" target="_blank" rel="noopener" aria-label="Start navigation in Google Maps">GO</a>`:''}</div>`).join('')
  +tripTip(a,b,r.distance)
  +`<details class="rsteps"><summary>Show ${steps.length} steps</summary><ol class="dsteps">${steps.map(st=>{const[i,t]=stepText(st);return `<li><i>${i}</i><span>${t}</span><span>${st.distance?fmtD(st.distance):''}</span></li>`}).join('')}</ol></details>
  <div class="dlinks"><a href="${gm}" target="_blank" rel="noopener">Open in Google Maps</a><a href="https://www.openstreetmap.org/directions?engine=fossgis_osrm_${mode}&route=${a.lat},${a.lon};${b.lat},${b.lon}" target="_blank" rel="noopener">Open in OpenStreetMap</a></div>
