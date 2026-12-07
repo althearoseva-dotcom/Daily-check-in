@@ -602,7 +602,7 @@ async function pick(inp,cur){if(cur)return cur;const q=inp.value.trim();
 const fmtD=m=>m<1000?Math.round(m/10)*10+' m':(m/1000).toFixed(m<10000?1:0)+' km';
 const fmtT=s=>{const m=Math.round(s/60);return m<60?m+' min':Math.floor(m/60)+' h '+(m%60?m%60+' min':'')};
 const ARW={left:'⬅️','sharp left':'↩️','slight left':'↖️',right:'➡️','sharp right':'↪️','slight right':'↗️',straight:'⬆️',uturn:'🔄'};
-function stepText(st){const m=st.maneuver,mod=m.modifier||'',nm=st.name?` onto <b>${esc(st.name)}</b>`:'',on=st.name?` on <b>${esc(st.name)}</b>`:'';
+function stepText(st){const m=st.maneuver,mod=m.modifier||'',sn=(/[\u0600-\u06FF]/.test(st.name||'')&&st.ref)?st.ref+' ('+st.name+')':st.name,nm=sn?` onto <b>${esc(sn)}</b>`:'',on=sn?` on <b>${esc(sn)}</b>`:'';
  switch(m.type){case'depart':return['🟢',`Start${on}`];case'arrive':return['🏁','Arrive at your destination'];
   case'roundabout':case'rotary':return['🔁',`At the roundabout, take exit ${m.exit||''}${nm}`];
   case'merge':return['↗️',`Merge ${mod}${nm}`];case'fork':return[ARW[mod]||'⬆️',`Keep ${mod} at the fork${nm}`];
