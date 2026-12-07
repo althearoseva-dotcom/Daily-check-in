@@ -53,9 +53,6 @@ input,select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid 
 .lnk{min-height:36px;padding:0 12px;font-size:14px}
 .more{margin:0 0 32px}
 .more .need{grid-template-columns:repeat(4,minmax(0,1fr))}
-.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px}
-.tabs a{padding:10px 16px;min-height:44px;color:var(--mute);text-decoration:none;font-weight:700;border-bottom:3px solid transparent;margin-bottom:-1px}
-.tabs a[aria-current=page]{color:var(--ink);border-bottom-color:var(--sky)}
 .pg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:16px;margin-bottom:16px}
 .prog{height:16px;border-radius:99px;background:var(--line);overflow:hidden}
 .prog span{display:block;height:100%;background:var(--sky);border-radius:99px;transition:width .4s}
@@ -89,20 +86,44 @@ input,select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid 
 .two2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .two2 ul{margin:4px 0 0;padding-left:18px}
 @media(max-width:600px){.two2{grid-template-columns:minmax(0,1fr)}}
-.hero2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:center;background:linear-gradient(160deg,var(--sky2),var(--sky));color:#fff;border-radius:18px;padding:22px;margin-bottom:16px}
+.hero2{--c:#1f6fd1;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:center;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 70%,#fff),var(--c));color:#fff;border-radius:18px;padding:22px;margin-bottom:16px}
 .hero2 .figs div{background:rgba(255,255,255,.14);border:0;color:#fff}
 .hero2 .mute{color:#fff;opacity:.9}
 .sub{margin:4px 0 0;font:800 18px Manrope,sans-serif}
-.tabs{overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
-.tabs::-webkit-scrollbar{display:none}
 .hero2 .figs b{font-size:clamp(19px,5vw,24px)}
 .tw{display:grid;gap:6px}
 .tw div{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 14px}
 .tw b{flex:1 1 12em}
 .tw a{color:var(--bad);font-weight:600;text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
-@media(max-width:600px){.tabs{gap:0}.tabs a{padding:10px 8px;font-size:15px}}
-.tabs a{flex:none}
+
 @media(max-width:700px){.hero2{grid-template-columns:minmax(0,1fr)}}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:4px 0 20px}
+.tile{--c:var(--sky);display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;background:var(--panel);border:1px solid var(--line);color:var(--ink);text-decoration:none;position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s,background .2s}
+.tile::after{content:"";position:absolute;right:-18px;bottom:-18px;width:70px;height:70px;border-radius:50%;background:var(--c);opacity:.12;transition:transform .3s}
+.tile:hover{transform:translateY(-3px);box-shadow:0 8px 20px color-mix(in srgb,var(--c) 25%,transparent)}
+.tile:hover::after{transform:scale(1.5)}
+.tile:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.ti{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,var(--bg));color:var(--ink)}
+.ti svg{width:38px;height:38px}
+.tt{display:grid;line-height:1.25}
+.tt b{font:800 18px Manrope,sans-serif}
+.tt span{font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile[aria-current=page]{background:var(--c);border-color:var(--c);color:#fff;box-shadow:0 10px 24px color-mix(in srgb,var(--c) 35%,transparent)}
+.tile[aria-current=page] .tt span{color:#fff;opacity:.92}
+.tile[aria-current=page] .ti{background:#fff}
+.tile[aria-current=page]::after{background:#fff;opacity:.15}
+.t-w{--c:#1f6fd1}.t-b{--c:#1f9d61}.t-f{--c:#e07a00}.t-e{--c:#d93a52}
+.view{animation:rise .35s ease}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.dock{display:none}
+@media(prefers-reduced-motion:reduce){.view{animation:none}.tile,.tile::after{transition:none}}
+@media(max-width:900px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.tiles{gap:8px}.tile{padding:10px;gap:8px}.ti{width:40px;height:40px;border-radius:11px}.ti svg{width:30px;height:30px}.tt b{font-size:16px}.tt span{font-size:13px}
+.dock{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 6px max(6px,env(safe-area-inset-bottom))}
+.dock a{display:grid;justify-items:center;gap:2px;padding:4px 0;min-height:52px;color:var(--mute);text-decoration:none;font-size:12px;font-weight:600;border-radius:12px}
+.dock svg{width:28px;height:28px;color:var(--ink)}
+.dock a[aria-current=page]{color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
+body{padding-bottom:76px}}
 .streak{font-family:Manrope,sans-serif;font-weight:800;font-size:20px}
 .need{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .need div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
@@ -170,8 +191,8 @@ footer a{color:inherit}
     <button class="pri" id="locate">Use my location</button>
   </div>
 </header>
-<nav class="tabs"><a href="#weather" id="tToday">Weather</a><a href="#bmi" id="tBmi">BMI</a><a href="#food" id="tFood">Food</a><a href="#exercise" id="tEx">Exercise</a></nav>
-<div id="vToday">
+<nav class="tiles" aria-label="Sections"><a href="#weather" id="tToday" class="tile t-w"><span class="ti"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="18" cy="18" r="9" fill="#ffc83d"/><g stroke="#ffc83d" stroke-width="3" stroke-linecap="round"><path d="M18 3v4M18 29v2M3 18h4M7.5 7.5l2.8 2.8M28.5 7.5l-2.8 2.8"/></g><path d="M14 40a8 8 0 0 1 1-16 11 11 0 0 1 21-2 9 9 0 0 1 3 18z" fill="#fff" stroke="currentColor" stroke-width="2.5"/></svg></span><span class="tt"><b>Weather</b><span id="nW">--°, finding you</span></span></a><a href="#bmi" id="tBmi" class="tile t-b"><span class="ti"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 34a18 18 0 0 1 9-15.6" stroke="#3d8bd6" stroke-width="6" fill="none"/><path d="M15 18.4a18 18 0 0 1 18 0" stroke="#1f9d61" stroke-width="6" fill="none"/><path d="M33 18.4A18 18 0 0 1 42 34" stroke="#e08a00" stroke-width="6" fill="none"/><path d="M24 34l-6-12" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><circle cx="24" cy="34" r="4" fill="currentColor"/></svg></span><span class="tt"><b>BMI</b><span id="nB">--</span></span></a><a href="#food" id="tFood" class="tile t-f"><span class="ti"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M28 14c2-6 8-8 12-7-1 5-5 9-12 7z" fill="#1f9d61"/><circle cx="17" cy="20" r="5" fill="#e4485c"/><circle cx="25" cy="19" r="4" fill="#ffc83d"/><path d="M5 24h38a19 14 0 0 1-38 0z" fill="#fff" stroke="currentColor" stroke-width="2.5"/><path d="M14 42h20" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span><span class="tt"><b>Food</b><span id="nF">Your meal plan</span></span></a><a href="#exercise" id="tEx" class="tile t-e"><span class="ti"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="15" width="7" height="18" rx="2" fill="#e4485c"/><rect x="36" y="15" width="7" height="18" rx="2" fill="#e4485c"/><rect x="11" y="19" width="5" height="10" rx="1.5" fill="currentColor"/><rect x="32" y="19" width="5" height="10" rx="1.5" fill="currentColor"/><rect x="16" y="22" width="16" height="4" rx="2" fill="currentColor"/></svg></span><span class="tt"><b>Exercise</b><span id="nE">Your workouts</span></span></a></nav>
+<div class="view" id="vToday">
 
 <section class="top">
   <div class="sky" id="sky" aria-live="polite">
@@ -196,7 +217,7 @@ footer a{color:inherit}
   </div>
 </section>
 </div>
-<div id="vBmi" hidden>
+<div class="view" id="vBmi" hidden>
 <section class="bmi">
   <div class="card form">
     <h2>BMI calculator</h2>
@@ -219,7 +240,7 @@ footer a{color:inherit}
   </div>
   <div class="card res" aria-live="polite">
     <div class="mute">Your BMI</div>
-    <div style="display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center"><div class="big" id="bmi">--</div><span class="tag" id="cat">--</span></div>
+    <div style="display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center"><div class="big" id="bmiVal">--</div><span class="tag" id="cat">--</span></div>
     <div>
       <div class="ptr"><b id="ptr" style="left:0"></b></div>
       <div class="scale" id="scale"></div>
@@ -239,8 +260,8 @@ footer a{color:inherit}
   </div>
 </section>
 </div>
-<div id="vFood" hidden>
-<section class="hero2">
+<div class="view" id="vFood" hidden>
+<section class="hero2 t-f">
   <div><h2 style="margin:0" id="fdTitle">Your food plan</h2><p style="margin:6px 0 0" id="fdIntro"></p></div>
   <div class="figs two" id="fdSum"></div>
 </section>
@@ -259,8 +280,8 @@ footer a{color:inherit}
   <p class="mute" style="margin:0">All of these are in any supermarket, such as Carrefour or Lulu. Numbers are typical values and vary by brand. Swap freely: any food here can replace another with similar protein. Vegetarian? Use lentils, chickpeas, eggs, laban, yoghurt and cottage cheese.</p>
 </section>
 </div>
-<div id="vEx" hidden>
-<section class="hero2">
+<div class="view" id="vEx" hidden>
+<section class="hero2 t-e">
   <div><h2 style="margin:0" id="exTitle">Your exercise plan</h2><p style="margin:6px 0 0" id="exIntro"></p></div>
   <div class="figs two" id="exSum"></div>
 </section>
@@ -283,6 +304,7 @@ footer a{color:inherit}
   <ul style="margin:0;padding-left:18px"><li>Warm up for 5 minutes first, and stop if anything hurts.</li><li>Check with a doctor before starting if you have a heart, joint or blood pressure condition.</li><li>In the hot months, walk early in the morning, after sunset, or indoors in a mall or on a treadmill.</li><li>Each "Watch how" link opens a YouTube search for tutorials on that move, so you can pick a video you like.</li></ul>
 </section>
 </div>
+<nav class="dock" aria-label="Sections"><a href="#weather" class="t-w"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="18" cy="18" r="9" fill="#ffc83d"/><g stroke="#ffc83d" stroke-width="3" stroke-linecap="round"><path d="M18 3v4M18 29v2M3 18h4M7.5 7.5l2.8 2.8M28.5 7.5l-2.8 2.8"/></g><path d="M14 40a8 8 0 0 1 1-16 11 11 0 0 1 21-2 9 9 0 0 1 3 18z" fill="#fff" stroke="currentColor" stroke-width="2.5"/></svg><span>Weather</span></a><a href="#bmi" class="t-b"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 34a18 18 0 0 1 9-15.6" stroke="#3d8bd6" stroke-width="6" fill="none"/><path d="M15 18.4a18 18 0 0 1 18 0" stroke="#1f9d61" stroke-width="6" fill="none"/><path d="M33 18.4A18 18 0 0 1 42 34" stroke="#e08a00" stroke-width="6" fill="none"/><path d="M24 34l-6-12" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><circle cx="24" cy="34" r="4" fill="currentColor"/></svg><span>BMI</span></a><a href="#food" class="t-f"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M28 14c2-6 8-8 12-7-1 5-5 9-12 7z" fill="#1f9d61"/><circle cx="17" cy="20" r="5" fill="#e4485c"/><circle cx="25" cy="19" r="4" fill="#ffc83d"/><path d="M5 24h38a19 14 0 0 1-38 0z" fill="#fff" stroke="currentColor" stroke-width="2.5"/><path d="M14 42h20" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><span>Food</span></a><a href="#exercise" class="t-e"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="15" width="7" height="18" rx="2" fill="#e4485c"/><rect x="36" y="15" width="7" height="18" rx="2" fill="#e4485c"/><rect x="11" y="19" width="5" height="10" rx="1.5" fill="currentColor"/><rect x="32" y="19" width="5" height="10" rx="1.5" fill="currentColor"/><rect x="16" y="22" width="16" height="4" rx="2" fill="currentColor"/></svg><span>Exercise</span></a></nav>
 <footer>Weather and air quality from <a href="https://open-meteo.com">Open-Meteo</a>. Map and place names © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.</footer>
 </div>
 
@@ -405,6 +427,7 @@ function renderWeather(){
  $('cond').textContent=(W[c.weather_code]||['Unknown'])[0];
  $('feel').textContent=`Feels like ${Math.round(c.apparent_temperature)}${deg} · high ${Math.round(d.temperature_2m_max[0])}${deg}, low ${Math.round(d.temperature_2m_min[0])}${deg}`;
  $('nowIco').innerHTML=icon(c.weather_code,c.is_day);
+ $('nW').textContent=Math.round(c.temperature_2m)+'°, '+(W[c.weather_code]||['Unknown'])[0].toLowerCase();
  renderFacts();
  $('days').innerHTML=d.time.map((t,i)=>{const dt=new Date(t+'T12:00');return `<div><span>${i?dt.toLocaleDateString(undefined,{weekday:'short'}):'Today'}</span><svg viewBox="0 0 100 100" aria-hidden="true">${icon(d.weather_code[i])}</svg><b>${Math.round(d.temperature_2m_max[i])}° <span style="opacity:.75">${Math.round(d.temperature_2m_min[i])}°</span></b></div>`}).join('');
  draw();
@@ -444,9 +467,9 @@ function calc(){
  if(mode==='met'){m=(+$('hcm').value)/100;kg=+$('wkg').value}
  else{m=((+$('hft').value||0)*12+(+$('hin').value||0))*0.0254;kg=(+$('wlb').value)*0.45359237}
  store.set('bmi',Object.fromEntries(['hcm','wkg','hft','hin','wlb','age','sex','act'].map(k=>[k,$(k).value])));cur=null;
- if(!(m>0.5&&m<2.6&&kg>10&&kg<400)){needs();$('bmi').textContent='--';$('cat').textContent='Enter height and weight';$('cat').style.background='var(--mute)';$('range').textContent='';$('tbl').innerHTML=rows(-1);return}
+ if(!(m>0.5&&m<2.6&&kg>10&&kg<400)){needs();$('bmiVal').textContent='--';$('cat').textContent='Enter height and weight';$('cat').style.background='var(--mute)';$('range').textContent='';$('tbl').innerHTML=rows(-1);return}
  const b=kg/(m*m);cur={kg,cm:m*100,bmi:b};needs();const ci=CATS.findIndex(([,a,z])=>b>=a&&b<z),c=CATS[ci];
- $('bmi').textContent=b.toFixed(1);$('cat').textContent=c[0];$('cat').style.background=c[3];
+ $('bmiVal').textContent=b.toFixed(1);$('nB').textContent=b.toFixed(1)+', '+c[0].toLowerCase();$('cat').textContent=c[0];$('cat').style.background=c[3];
  $('ptr').style.left=pct(b)+'%';
  const lo=18.5*m*m,hi=24.9*m*m,fmt=v=>mode==='met'?v.toFixed(1)+' kg':Math.round(v/0.45359237)+' lb';
  const gap=b<18.5?` You are about ${fmt(lo-kg)} under that range.`:b>=25?` You are about ${fmt(kg-hi)} over that range.`:'';
@@ -499,7 +522,7 @@ const PLANS={
   w:['s','r','s','r','s','c','r'],list:[['squat','3 × 10–12'],['pushw','3 × 8–12'],['row','3 × 10 each arm'],['lunge','2 × 8 each leg'],['press','2 × 10'],['plank','3 × 20–30 s'],['walk','20 min, 2× a week']],
   p:'Each week, add 1 to 2 reps. Once you reach the top of the range, add weight (heavier dumbbells or a fuller backpack) or move to a harder version, for example knee push-ups to full push-ups. Weigh in weekly and aim for +0.25 to 0.5 kg.'},
  keep:{t:'Stay fit and keep a healthy weight',i:'The WHO recommends at least 150 minutes of moderate activity a week, plus 2 strength days.',
-  w:['c','s','c','r','s','c','r'],list:[['walk','30 min, 3× a week'],['squat','3 × 12–15'],['push','3 × 8–12'],['row','3 × 10 each arm'],['lunge','2 × 10 each leg'],['bridge','3 × 15'],['plank','3 × 30–45 s']],
+  w:['c','s','c','r','s','c','r'],list:[['walk','30–50 min, 3× a week'],['squat','3 × 12–15'],['push','3 × 8–12'],['row','3 × 10 each arm'],['lunge','2 × 10 each leg'],['bridge','3 × 15'],['plank','3 × 30–45 s']],
   p:'Each week, add a few reps or 5 minutes of walking. When it feels easy, try harder versions such as jogging intervals or slower, controlled reps.'},
  lose:{t:'Burn fat and keep your muscle',i:'Aim for 150 to 300 minutes of brisk walking or other cardio a week, plus 2 to 3 short strength sessions. Strength work protects muscle while you eat less.',
   w:['c','s','c','s','c','c','r'],list:[['walk','30–45 min, 5× a week'],['cycle','Swap in any cardio day'],['chair','3 × 10–12'],['pushw','3 × 8–10'],['bridge','3 × 12–15'],['step','2 × 10 each leg'],['plank','3 × 15–30 s']],
@@ -514,7 +537,8 @@ function renderPlan(){
  const card=([id,dose])=>{const [n,tip,q]=EX[id];return `<div><b>${n}</b><span class="dose">${dose}</span><span class="mute">${tip}</span><a href="${yt(q)}" target="_blank" rel="noopener"><svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><rect width="22" height="16" rx="4" fill="#ff0000"/><path d="M9 4.5v7l6-3.5z" fill="#fff"/></svg>Watch how on YouTube</a></div>`};
  const isC=([id])=>id==='walk'||id==='cycle',C=P.list.filter(isC),S=P.list.filter(x=>!isC(x));
  $('exCardio').innerHTML=C.map(card).join('');$('exList').innerHTML=S.map(card).join('');
- const t=P.w[td],cmin={gain:'40',keep:'90',lose:'150–225'}[k];
+ $('nE').textContent='Today: '+lab[P.w[td]].toLowerCase()+(P.w[td]==='r'?' day':'');
+ const t=P.w[td],cmin={gain:'40',keep:'90–150',lose:'150–225'}[k];
  $('todayT').textContent=`Today's workout (${dn[td]}): ${lab[t].toLowerCase()}`;
  $('todayW').innerHTML=t==='r'?'<p style="margin:0">Rest day. A gentle walk or stretching is fine. Your muscles grow while you rest.</p>':`<div class="tw">${(t==='c'?C:S).map(([id,dose])=>`<div><b>${EX[id][0]}</b><span class="dose" style="color:var(--sky);font-weight:700">${dose}</span><a href="${yt(EX[id][2])}" target="_blank" rel="noopener">▶ Watch how</a></div>`).join('')}</div>`;
  const ns=P.w.filter(x=>x==='s').length,nc=P.w.filter(x=>x==='c').length;
@@ -545,6 +569,7 @@ function renderFood(){
  $('fdTitle').textContent='Your food plan: '+{lose:'eat less, keep protein high',keep:'balanced meals',gain:'eat more, build up'}[k];
  $('fdIntro').textContent=P.i;
  $('fdSum').innerHTML=(T?[[T.goal.toLocaleString(),'Calories a day'],[T.prot+' g','Protein a day'],[T.water.toFixed(1)+' L','Water a day'],[P.m.length+'','Meals and snacks']]:[['--','Enter your height and weight on the BMI tab']]).map(([v,l])=>`<div><b>${v}</b><span class="mute">${l}</span></div>`).join('');
+ $('nF').textContent=T?`${T.goal.toLocaleString()} kcal, ${T.prot} g protein`:'Your meal plan';
  let tp=0,tk=0;
  $('meals').innerHTML=P.m.map(([n,ids])=>{const p=ids.reduce((a,i)=>a+F[i][1],0),c=ids.reduce((a,i)=>a+F[i][2],0);tp+=p;tk+=c;return `<div><h3>${n}<span>${p} g · ${c} kcal</span></h3><ul>${ids.map(i=>`<li>${F[i][0]}</li>`).join('')}</ul></div>`}).join('');
  $('fdTot').innerHTML=`<span>Sample day: about ${tp} g protein and ${tk.toLocaleString()} kcal</span>`+(T?`<span class="mute" style="font-weight:500">Your targets: ${T.prot} g protein, ${T.goal.toLocaleString()} kcal. ${tk<T.goal-150?(k==='lose'&&tk>=T.goal-300?'You can add a piece of fruit or a slice of bread, or keep it as it is to lose a bit faster.':'Add a snack or a bigger portion of rice or bread to make up the difference.'):tk>T.goal+150?(k==='gain'?'Going a little over is fine while you are gaining.':'Make the rice and bread portions smaller, or skip a snack, to fit your target.'):'This day is close to your target.'}</span>`:'');
@@ -554,8 +579,8 @@ function renderFood(){
 /* tabs */
 function route(){
  const V={weather:['vToday','tToday'],bmi:['vBmi','tBmi'],food:['vFood','tFood'],exercise:['vEx','tEx']},h=location.hash.slice(1),cur2=V[h]?h:'weather';
- for(const k in V){$(V[k][0]).hidden=k!==cur2;if(k===cur2)$(V[k][1]).setAttribute('aria-current','page');else $(V[k][1]).removeAttribute('aria-current')}
- if(cur2==='weather')draw();window.scrollTo(0,0);
+ for(const k in V){$(V[k][0]).hidden=k!==cur2;document.querySelectorAll(`a[href="#${k}"]`).forEach(a=>k===cur2?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+ if(cur2==='weather')draw();const tl=document.querySelector('.tiles').getBoundingClientRect().top;if(tl<0)window.scrollTo({top:scrollY+tl-8});
 }
 window.addEventListener('hashchange',route);
 renderPlan();renderFood();route();
