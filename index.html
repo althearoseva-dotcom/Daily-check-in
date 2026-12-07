@@ -700,14 +700,16 @@ async function viaEsri(q){
   return {name:nm,sub:(t.Place_addr||c.address).split(',').map(x=>x.trim()).filter(x=>x&&x!==nm).slice(0,4).join(', '),type:(t.Type||'').toLowerCase(),lat:c.location.y,lon:c.location.x,bbox:e&&t.Type&&/city|neighborhood|district|region|state|country|postal/i.test(t.Type)?[[e.ymin,e.xmin],[e.ymax,e.xmax]]:null}});
 }
 const nrm=s=>(s||'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9؀-ۿ]+/g,' ').replace(/\bcenter\b/g,'centre').trim();
+const ALIAS={jvc:'Jumeirah Village Circle',jvt:'Jumeirah Village Triangle',jlt:'Jumeirah Lake Towers',jbr:'Jumeirah Beach Residence',difc:'Dubai International Financial Centre',moe:'Mall of the Emirates',dso:'Dubai Silicon Oasis',dip:'Dubai Investment Park',impz:'Dubai Production City',dxb:'Dubai International Airport',dwc:'Al Maktoum International Airport',tecom:'Barsha Heights',dhcc:'Dubai Healthcare City',dmcc:'Jumeirah Lake Towers',dic:'Dubai Internet City',dmc:'Dubai Media City',gv:'Global Village',bb:'Business Bay',sz:'Sheikh Zayed Road',szr:'Sheikh Zayed Road',mbr:'Mohammed Bin Rashid City',dfc:'Dubai Festival City',isc:'International City'};
 async function findPlaces(q,fast){
+ q=q.split(/(\s+)/).map(w=>ALIAS[w.toLowerCase()]||w).join('');
  const srcs=fast?[viaPhoton,viaEsri]:[viaPhoton,viaNominatim,viaEsri];
  const got=await Promise.all(srcs.map(f=>Promise.race([f(q),new Promise(ok=>setTimeout(()=>ok([]),fast?4000:7000))]).catch(()=>[])));
  let all=[];got.forEach((r,si)=>(r||[]).forEach((p,i)=>{if(isFinite(p.lat)&&p.name)all.push(Object.assign(p,{si,ri:i}))}));
  if(!all.length&&!fast){try{all=(await viaMeteo(q)).map((p,i)=>Object.assign(p,{si:9,ri:i}))}catch(e){}}
  const qn=nrm(q),qw=qn.split(' ').filter(Boolean),ref=loc||{lat:25.2,lon:55.27};
  all.forEach(p=>{const n=nrm(p.name),full=n+' '+nrm(p.sub);const hit=qw.filter(w=>full.includes(w)).length/(qw.length||1);
-  const d=hav(ref,p)/1000;p._s=(n===qn?3:n.startsWith(qn)?2.2:n.includes(qn)?1.8:0)+hit*2-(d<50?0:d<300?1:d<2000?2:3)-p.ri*.15-(p.si===2?.1:0)});
+  const d=hav(ref,p)/1000;p._s=(/neighbourhood|suburb|quarter|district|city|town|village|residential|administrative|locality/.test(p.type||'')&&n.includes(qn)?.6:0)+(n===qn?3:n.startsWith(qn)?2.2:n.includes(qn)?1.8:0)+hit*2-(d<50?0:d<300?1:d<2000?2:3)-p.ri*.15-(p.si===2?.1:0)});
  all.sort((x,y)=>y._s-x._s);
  const out=[];all.forEach(p=>{if(!out.some(o=>nrm(o.name)===nrm(p.name)&&hav(o,p)<400))out.push(p)});
  return out.slice(0,8);
