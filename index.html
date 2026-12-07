@@ -6,9 +6,8 @@
 <title>Althea's Daily Check</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1f6fd1">
-<link rel="icon" type="image/svg+xml" href="logo.svg?v=4">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=4">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=5">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Daily Check">
@@ -305,7 +304,7 @@ footer a{color:inherit}
 </defs></svg>
 <div class="wrap">
 <header>
-  <div style="display:flex;gap:14px;align-items:center"><img src="logo.svg?v=4" alt="" width="56" height="56" style="border-radius:16px;box-shadow:0 6px 16px -6px rgba(0,0,0,.6)" onerror="this.remove()"><div><h1>Althea's daily check</h1><p id="today">Weather, where you are, and your BMI.</p></div></div>
+  <div style="display:flex;gap:14px;align-items:center"><img src="icon-192.png?v=5" alt="" width="56" height="56" style="border-radius:16px;box-shadow:0 6px 18px -6px rgba(60,200,255,.5)" onerror="this.remove()"><div><h1>Althea's daily check</h1><p id="today">Weather, where you are, and your BMI.</p></div></div>
   <div class="bar">
     <div class="seg" role="group" aria-label="Temperature units"><button id="uC" aria-pressed="true">°C</button><button id="uF" aria-pressed="false">°F</button></div>
     <button class="pri" id="locate">Use my location</button>
@@ -613,14 +612,16 @@ function stepText(st){const m=st.maneuver,mod=m.modifier||'',sn=(/[\u0600-\u06FF
   default:return[ARW[mod]||'⬆️',mod==='straight'?`Go straight${on}`:`Turn ${mod}${nm}`]}}
 /* metro: lines and stations from OpenStreetMap via Overpass */
 const OVP=['https://overpass-api.de/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
-async function overpass(q){for(const ep of OVP){try{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),20000);
- const r=await fetch(ep,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:ctl.signal});clearTimeout(t);
- const tx=await r.text();if(tx[0]==='{')return JSON.parse(tx)}catch(e){}}return null}
+async function overpass(q){
+ const ck='dc_ovp_'+q.length+'_'+q.slice(-60);try{const c=JSON.parse(localStorage.getItem(ck)||'null');if(c&&Date.now()-c.t<7*864e5)return c.j}catch(e){}
+ const one=ep=>new Promise((ok,no)=>{const ctl=new AbortController(),t=setTimeout(()=>{ctl.abort();no()},25000);
+  fetch(ep,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:ctl.signal}).then(r=>r.text()).then(tx=>{clearTimeout(t);tx[0]==='{'?ok(JSON.parse(tx)):no()}).catch(no)});
+ try{const j=await Promise.any(OVP.map(one));try{localStorage.setItem(ck,JSON.stringify({t:Date.now(),j}))}catch(e){}return j}catch(e){return null}}
 const hav=(a,b)=>{const R=6371000,t=Math.PI/180,dl=(b.lat-a.lat)*t,dn=(b.lon-a.lon)*t,x=Math.sin(dl/2)**2+Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
 const sKey=n=>(n||'').toLowerCase().replace(/\b(metro|station|mrt|lrt|stn)\b/g,'').replace(/[^a-z0-9؀-ۿ]+/g,' ').trim();
 async function metroRoute(a,b){
  const out=$('dOut');out.innerHTML='<span class="mute">Looking up metro lines near both places…</span>';
- const rx='^(subway|light_rail|monorail)$',q=`[out:json][timeout:25];(relation["route"~"${rx}"](around:2500,${a.lat},${a.lon});relation["route"~"${rx}"](around:2500,${b.lat},${b.lon}););out body;>;out body qt;`;
+ const rx='^(subway|light_rail|monorail)$',r6=v=>v.toFixed(2),q=`[out:json][timeout:25];(relation["route"~"${rx}"](around:2500,${r6(a.lat)},${r6(a.lon)});relation["route"~"${rx}"](around:2500,${r6(b.lat)},${r6(b.lon)}););out body;node(r);out body qt;`;
  const j=await overpass(q);
  if(!j){out.innerHTML='<span class="mute">The metro data service is busy. Try again in a minute, or use Google Maps below.</span>'+gLink(a,b,'transit');return}
  const nodes={};j.elements.forEach(e=>{if(e.type==='node')nodes[e.id]=e});
