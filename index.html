@@ -18,7 +18,8 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 [hidden]{display:none!important}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+body{background:radial-gradient(1200px 500px at 10% -10%,color-mix(in srgb,var(--sky2) 14%,transparent),transparent 70%),var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-feature-settings:'cv11','ss01'}
+svg{shape-rendering:geometricPrecision}
 h1,h2,.big{font-family:Manrope,Inter,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
 h1{font-size:clamp(28px,4vw,40px);font-weight:800}
 h2{font-size:22px;font-weight:800;margin-bottom:12px}
@@ -36,10 +37,11 @@ input,select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid 
 .seg button{border:0;border-radius:0;background:transparent}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}
-.sky{background:linear-gradient(160deg,var(--sky2),var(--sky));color:#fff;border-radius:18px;padding:22px;display:grid;gap:14px;position:relative;overflow:hidden}
+.sky{background:radial-gradient(420px 260px at 12% 8%,rgba(255,225,120,.38),transparent 70%),radial-gradient(500px 300px at 100% 100%,rgba(8,40,110,.45),transparent 70%),linear-gradient(160deg,#5fb0ff,#1f6fd1 55%,#164f9e);box-shadow:0 1px 2px rgba(10,40,90,.15),0 12px 32px -8px rgba(20,80,170,.45),inset 0 1px 0 rgba(255,255,255,.35);color:#fff;border-radius:18px;padding:22px;display:grid;gap:14px;position:relative;overflow:hidden}
 .sky .now{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
 .sky svg.ico{width:clamp(84px,12vw,120px);height:auto}
 .big{font-size:clamp(56px,9vw,88px);font-weight:800}
+.sky .big{text-shadow:0 2px 12px rgba(10,40,100,.35)}
 .sky .cond{font-size:20px;font-weight:600}
 .sky .feel{opacity:.9}
 .facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -66,7 +68,7 @@ input,select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid 
 .wk td:first-child,.wk th:first-child{text-align:left}
 .y{color:var(--ok);font-weight:700}.n{color:var(--bad)}
 .ex{display:grid;grid-template-columns:repeat(auto-fill,minmax(15em,1fr));gap:10px}
-.ex div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.ex div{background:var(--bg);box-shadow:0 1px 2px rgba(15,35,70,.05),0 4px 12px -6px rgba(15,35,70,.12);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
 .ex b{font-family:Manrope,sans-serif;font-size:18px}
 .ex .dose{font-weight:700;color:var(--sky)}
 .ex a{margin-top:auto;display:inline-flex;align-items:center;gap:6px;min-height:40px;font-weight:600;color:var(--bad);text-decoration:none}
@@ -78,7 +80,7 @@ input,select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid 
 .week div.t{outline:2px solid var(--sky)}
 @media(max-width:600px){.week{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .meals{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:10px}
-.meals div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.meals div{background:var(--bg);box-shadow:0 1px 2px rgba(15,35,70,.05),0 4px 12px -6px rgba(15,35,70,.12);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .meals h3{margin:0 0 6px;font:800 17px Manrope,sans-serif;display:flex;justify-content:space-between;gap:8px}
 .meals h3 span{font:600 13px Inter,sans-serif;color:var(--sky);white-space:nowrap}
 .meals ul{margin:0;padding-left:18px;font-size:15px}
@@ -86,7 +88,7 @@ input,select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid 
 .two2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .two2 ul{margin:4px 0 0;padding-left:18px}
 @media(max-width:600px){.two2{grid-template-columns:minmax(0,1fr)}}
-.hero2{--c:#1f6fd1;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:center;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 70%,#fff),var(--c));color:#fff;border-radius:18px;padding:22px;margin-bottom:16px}
+.hero2{--c:#1f6fd1;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:center;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 70%,#fff),var(--c));color:#fff;border-radius:18px;padding:22px;margin-bottom:16px;box-shadow:0 12px 32px -10px color-mix(in srgb,var(--c) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.35)}
 .hero2 .figs div{background:rgba(255,255,255,.14);border:0;color:#fff}
 .hero2 .mute{color:#fff;opacity:.9}
 .sub{margin:4px 0 0;font:800 18px Manrope,sans-serif}
@@ -98,17 +100,17 @@ input,select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid 
 
 @media(max-width:700px){.hero2{grid-template-columns:minmax(0,1fr)}}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:4px 0 20px}
-.tile{--c:var(--sky);display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;background:var(--panel);border:1px solid var(--line);color:var(--ink);text-decoration:none;position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s,background .2s}
+.tile{--c:var(--sky);box-shadow:0 1px 2px rgba(15,35,70,.06),0 6px 18px -10px rgba(15,35,70,.2);background:linear-gradient(180deg,light-dark(#ffffff,#13213a),var(--panel)) !important;display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;background:var(--panel);border:1px solid var(--line);color:var(--ink);text-decoration:none;position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s,background .2s}
 .tile::after{content:"";position:absolute;right:-18px;bottom:-18px;width:70px;height:70px;border-radius:50%;background:var(--c);opacity:.12;transition:transform .3s}
 .tile:hover{transform:translateY(-3px);box-shadow:0 8px 20px color-mix(in srgb,var(--c) 25%,transparent)}
 .tile:hover::after{transform:scale(1.5)}
 .tile:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-.ti{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,var(--bg));color:var(--ink)}
+.ti{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(160deg,var(--bg),color-mix(in srgb,var(--c) 20%,var(--bg)));box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 2px 6px -2px color-mix(in srgb,var(--c) 45%,transparent);color:var(--ink)}
 .ti svg{width:38px;height:38px}
 .tt{display:grid;line-height:1.25}
 .tt b{font:800 18px Manrope,sans-serif}
 .tt span{font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tile[aria-current=page]{background:var(--c);border-color:var(--c);color:#fff;box-shadow:0 10px 24px color-mix(in srgb,var(--c) 35%,transparent)}
+.tile[aria-current=page]{background:linear-gradient(150deg,color-mix(in srgb,var(--c) 70%,#fff),var(--c) 60%,color-mix(in srgb,var(--c) 80%,#000)) !important;border-color:var(--c);color:#fff;box-shadow:0 10px 24px color-mix(in srgb,var(--c) 35%,transparent)}
 .tile[aria-current=page] .tt span{color:#fff;opacity:.92}
 .tile[aria-current=page] .ti{background:#fff}
 .tile[aria-current=page]::after{background:#fff;opacity:.15}
@@ -126,7 +128,7 @@ input,select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid 
 body{padding-bottom:76px}}
 .streak{font-family:Manrope,sans-serif;font-weight:800;font-size:20px}
 .need{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.need div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+.need div{background:var(--bg);box-shadow:0 1px 2px rgba(15,35,70,.05),0 4px 12px -6px rgba(15,35,70,.12);border:1px solid var(--line);border-radius:12px;padding:12px}
 .need b{display:block;font-family:Manrope,sans-serif;font-size:clamp(26px,4vw,34px);font-weight:800;line-height:1.1;white-space:nowrap}
 .hfig{position:relative;height:180px}
 .hfig svg{position:absolute;inset:0;width:100%;height:100%}
@@ -134,17 +136,17 @@ body{padding-bottom:76px}}
 .hlist{max-height:220px;overflow:auto}
 .hlist button{min-height:32px;padding:0 10px;font-size:13px}
 .empty{color:var(--mute);font-size:14px;padding:12px;border:1px dashed var(--line);border-radius:12px}
-.facts div{background:rgba(255,255,255,.14);border-radius:10px;padding:8px 10px}
+.facts div{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.1));border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(6px);border-radius:10px;padding:8px 10px}
 .facts b{display:block;font-size:18px;white-space:nowrap}
 .facts span{font-size:13px;opacity:.9}
 .fig{position:relative;height:150px}
 .fig svg{position:absolute;inset:0;width:100%;height:100%}
 .fig text{font:13px Inter,sans-serif;fill:#fff}
 .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;font-size:14px}
-.days div{background:rgba(255,255,255,.12);border-radius:10px;padding:8px 2px}
+.days div{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:8px 2px}
 .days svg{width:34px;height:34px;display:block;margin:2px auto}
 .days b{white-space:nowrap}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.card{background:linear-gradient(180deg,light-dark(#ffffff,#13213a),var(--panel));border:1px solid var(--line);box-shadow:0 1px 2px rgba(15,35,70,.06),0 8px 24px -12px rgba(15,35,70,.18);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px}
 .place{font-family:Manrope,sans-serif;font-weight:800;font-size:24px;line-height:1.15}
 .mute{color:var(--mute);font-size:14px}
 .map{flex:1;min-height:280px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--bg)}
@@ -183,6 +185,19 @@ footer a{color:inherit}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<radialGradient id="gSun" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="#fff6c4"/><stop offset=".45" stop-color="#ffd447"/><stop offset="1" stop-color="#ff9f1c"/></radialGradient>
+<radialGradient id="gGlow"><stop offset="0" stop-color="#ffd447" stop-opacity=".55"/><stop offset="1" stop-color="#ffd447" stop-opacity="0"/></radialGradient>
+<linearGradient id="gRay" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset="1" stop-color="#ffa62b"/></linearGradient>
+<linearGradient id="gCloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".65" stop-color="#eef4fb"/><stop offset="1" stop-color="#c9d8ea"/></linearGradient>
+<linearGradient id="gCloudD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe8f3"/><stop offset="1" stop-color="#9fb3cb"/></linearGradient>
+<linearGradient id="gMoon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffbe6"/><stop offset="1" stop-color="#e6d38f"/></linearGradient>
+<linearGradient id="gDrop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3f2ff"/><stop offset="1" stop-color="#5aa6f0"/></linearGradient>
+<linearGradient id="gBolt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset="1" stop-color="#ff9f1c"/></linearGradient>
+<linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd447" stop-opacity=".35"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+<filter id="fGlow" x="-5%" y="-30%" width="110%" height="160%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="fSoft" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="2.5" stdDeviation="2" flood-color="#0b2c5a" flood-opacity=".28"/></filter>
+</defs></svg>
 <div class="wrap">
 <header>
   <div><h1>Althea's daily check</h1><p id="today">Weather, where you are, and your BMI.</p></div>
@@ -191,7 +206,7 @@ footer a{color:inherit}
     <button class="pri" id="locate">Use my location</button>
   </div>
 </header>
-<nav class="tiles" aria-label="Sections"><a href="#weather" id="tToday" class="tile t-w"><span class="ti"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="18" cy="18" r="9" fill="#ffc83d"/><g stroke="#ffc83d" stroke-width="3" stroke-linecap="round"><path d="M18 3v4M18 29v2M3 18h4M7.5 7.5l2.8 2.8M28.5 7.5l-2.8 2.8"/></g><path d="M14 40a8 8 0 0 1 1-16 11 11 0 0 1 21-2 9 9 0 0 1 3 18z" fill="#fff" stroke="currentColor" stroke-width="2.5"/></svg></span><span class="tt"><b>Weather</b><span id="nW">--°, finding you</span></span></a><a href="#bmi" id="tBmi" class="tile t-b"><span class="ti"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 34a18 18 0 0 1 9-15.6" stroke="#3d8bd6" stroke-width="6" fill="none"/><path d="M15 18.4a18 18 0 0 1 18 0" stroke="#1f9d61" stroke-width="6" fill="none"/><path d="M33 18.4A18 18 0 0 1 42 34" stroke="#e08a00" stroke-width="6" fill="none"/><path d="M24 34l-6-12" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><circle cx="24" cy="34" r="4" fill="currentColor"/></svg></span><span class="tt"><b>BMI</b><span id="nB">--</span></span></a><a href="#food" id="tFood" class="tile t-f"><span class="ti"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M28 14c2-6 8-8 12-7-1 5-5 9-12 7z" fill="#1f9d61"/><circle cx="17" cy="20" r="5" fill="#e4485c"/><circle cx="25" cy="19" r="4" fill="#ffc83d"/><path d="M5 24h38a19 14 0 0 1-38 0z" fill="#fff" stroke="currentColor" stroke-width="2.5"/><path d="M14 42h20" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span><span class="tt"><b>Food</b><span id="nF">Your meal plan</span></span></a><a href="#exercise" id="tEx" class="tile t-e"><span class="ti"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="15" width="7" height="18" rx="2" fill="#e4485c"/><rect x="36" y="15" width="7" height="18" rx="2" fill="#e4485c"/><rect x="11" y="19" width="5" height="10" rx="1.5" fill="currentColor"/><rect x="32" y="19" width="5" height="10" rx="1.5" fill="currentColor"/><rect x="16" y="22" width="16" height="4" rx="2" fill="currentColor"/></svg></span><span class="tt"><b>Exercise</b><span id="nE">Your workouts</span></span></a></nav>
+<nav class="tiles" aria-label="Sections"><a href="#weather" id="tToday" class="tile t-w"><span class="ti"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="18" cy="18" r="9" fill="url(#gSun)"/><g stroke="#ffc83d" stroke-width="3" stroke-linecap="round"><path d="M18 3v4M18 29v2M3 18h4M7.5 7.5l2.8 2.8M28.5 7.5l-2.8 2.8"/></g><path d="M14 40a8 8 0 0 1 1-16 11 11 0 0 1 21-2 9 9 0 0 1 3 18z" fill="url(#gCloud)" stroke="currentColor" stroke-width="2.5"/></svg></span><span class="tt"><b>Weather</b><span id="nW">--°, finding you</span></span></a><a href="#bmi" id="tBmi" class="tile t-b"><span class="ti"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 34a18 18 0 0 1 9-15.6" stroke="#3d8bd6" stroke-width="6" fill="none"/><path d="M15 18.4a18 18 0 0 1 18 0" stroke="#1f9d61" stroke-width="6" fill="none"/><path d="M33 18.4A18 18 0 0 1 42 34" stroke="#e08a00" stroke-width="6" fill="none"/><path d="M24 34l-6-12" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><circle cx="24" cy="34" r="4" fill="currentColor"/></svg></span><span class="tt"><b>BMI</b><span id="nB">--</span></span></a><a href="#food" id="tFood" class="tile t-f"><span class="ti"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M28 14c2-6 8-8 12-7-1 5-5 9-12 7z" fill="#1f9d61"/><circle cx="17" cy="20" r="5" fill="#e4485c"/><circle cx="25" cy="19" r="4" fill="#ffc83d"/><path d="M5 24h38a19 14 0 0 1-38 0z" fill="#fff" stroke="currentColor" stroke-width="2.5"/><path d="M14 42h20" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span><span class="tt"><b>Food</b><span id="nF">Your meal plan</span></span></a><a href="#exercise" id="tEx" class="tile t-e"><span class="ti"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="15" width="7" height="18" rx="2" fill="#e4485c"/><rect x="36" y="15" width="7" height="18" rx="2" fill="#e4485c"/><rect x="11" y="19" width="5" height="10" rx="1.5" fill="currentColor"/><rect x="32" y="19" width="5" height="10" rx="1.5" fill="currentColor"/><rect x="16" y="22" width="16" height="4" rx="2" fill="currentColor"/></svg></span><span class="tt"><b>Exercise</b><span id="nE">Your workouts</span></span></a></nav>
 <div class="view" id="vToday">
 
 <section class="top">
@@ -304,7 +319,7 @@ footer a{color:inherit}
   <ul style="margin:0;padding-left:18px"><li>Warm up for 5 minutes first, and stop if anything hurts.</li><li>Check with a doctor before starting if you have a heart, joint or blood pressure condition.</li><li>In the hot months, walk early in the morning, after sunset, or indoors in a mall or on a treadmill.</li><li>Each "Watch how" link opens a YouTube search for tutorials on that move, so you can pick a video you like.</li></ul>
 </section>
 </div>
-<nav class="dock" aria-label="Sections"><a href="#weather" class="t-w"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="18" cy="18" r="9" fill="#ffc83d"/><g stroke="#ffc83d" stroke-width="3" stroke-linecap="round"><path d="M18 3v4M18 29v2M3 18h4M7.5 7.5l2.8 2.8M28.5 7.5l-2.8 2.8"/></g><path d="M14 40a8 8 0 0 1 1-16 11 11 0 0 1 21-2 9 9 0 0 1 3 18z" fill="#fff" stroke="currentColor" stroke-width="2.5"/></svg><span>Weather</span></a><a href="#bmi" class="t-b"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 34a18 18 0 0 1 9-15.6" stroke="#3d8bd6" stroke-width="6" fill="none"/><path d="M15 18.4a18 18 0 0 1 18 0" stroke="#1f9d61" stroke-width="6" fill="none"/><path d="M33 18.4A18 18 0 0 1 42 34" stroke="#e08a00" stroke-width="6" fill="none"/><path d="M24 34l-6-12" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><circle cx="24" cy="34" r="4" fill="currentColor"/></svg><span>BMI</span></a><a href="#food" class="t-f"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M28 14c2-6 8-8 12-7-1 5-5 9-12 7z" fill="#1f9d61"/><circle cx="17" cy="20" r="5" fill="#e4485c"/><circle cx="25" cy="19" r="4" fill="#ffc83d"/><path d="M5 24h38a19 14 0 0 1-38 0z" fill="#fff" stroke="currentColor" stroke-width="2.5"/><path d="M14 42h20" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><span>Food</span></a><a href="#exercise" class="t-e"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="15" width="7" height="18" rx="2" fill="#e4485c"/><rect x="36" y="15" width="7" height="18" rx="2" fill="#e4485c"/><rect x="11" y="19" width="5" height="10" rx="1.5" fill="currentColor"/><rect x="32" y="19" width="5" height="10" rx="1.5" fill="currentColor"/><rect x="16" y="22" width="16" height="4" rx="2" fill="currentColor"/></svg><span>Exercise</span></a></nav>
+<nav class="dock" aria-label="Sections"><a href="#weather" class="t-w"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="18" cy="18" r="9" fill="url(#gSun)"/><g stroke="#ffc83d" stroke-width="3" stroke-linecap="round"><path d="M18 3v4M18 29v2M3 18h4M7.5 7.5l2.8 2.8M28.5 7.5l-2.8 2.8"/></g><path d="M14 40a8 8 0 0 1 1-16 11 11 0 0 1 21-2 9 9 0 0 1 3 18z" fill="url(#gCloud)" stroke="currentColor" stroke-width="2.5"/></svg><span>Weather</span></a><a href="#bmi" class="t-b"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 34a18 18 0 0 1 9-15.6" stroke="#3d8bd6" stroke-width="6" fill="none"/><path d="M15 18.4a18 18 0 0 1 18 0" stroke="#1f9d61" stroke-width="6" fill="none"/><path d="M33 18.4A18 18 0 0 1 42 34" stroke="#e08a00" stroke-width="6" fill="none"/><path d="M24 34l-6-12" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><circle cx="24" cy="34" r="4" fill="currentColor"/></svg><span>BMI</span></a><a href="#food" class="t-f"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M28 14c2-6 8-8 12-7-1 5-5 9-12 7z" fill="#1f9d61"/><circle cx="17" cy="20" r="5" fill="#e4485c"/><circle cx="25" cy="19" r="4" fill="#ffc83d"/><path d="M5 24h38a19 14 0 0 1-38 0z" fill="#fff" stroke="currentColor" stroke-width="2.5"/><path d="M14 42h20" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><span>Food</span></a><a href="#exercise" class="t-e"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="15" width="7" height="18" rx="2" fill="#e4485c"/><rect x="36" y="15" width="7" height="18" rx="2" fill="#e4485c"/><rect x="11" y="19" width="5" height="10" rx="1.5" fill="currentColor"/><rect x="32" y="19" width="5" height="10" rx="1.5" fill="currentColor"/><rect x="16" y="22" width="16" height="4" rx="2" fill="currentColor"/></svg><span>Exercise</span></a></nav>
 <footer>Weather and air quality from <a href="https://open-meteo.com">Open-Meteo</a>. Map and place names © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.</footer>
 </div>
 
@@ -316,16 +331,16 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 $('today').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
 
 /* ---------- weather icons ---------- */
-const sun=(x,y,r)=>`<g><g stroke="#ffc83d" stroke-width="5" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>{const c=Math.cos(a*Math.PI/180),s=Math.sin(a*Math.PI/180);return `<line x1="${x+c*(r+6)}" y1="${y+s*(r+6)}" x2="${x+c*(r+13)}" y2="${y+s*(r+13)}"/>`}).join('')}</g><circle cx="${x}" cy="${y}" r="${r}" fill="#ffc83d"/><circle cx="${x-r*.3}" cy="${y-r*.3}" r="${r*.45}" fill="#ffe18a"/></g>`;
-const moon=(x,y,r)=>`<path d="M${x+r*.4} ${y-r}a${r} ${r} 0 1 0 ${r*.6} ${r*1.55}a${r*.8} ${r*.8} 0 0 1 -${r*.6} -${r*1.55}z" fill="#f2e6b8"/>`;
-const cloud=(dy=0,f='#fff')=>`<g transform="translate(0 ${dy})"><ellipse cx="52" cy="72" rx="34" ry="7" fill="rgba(0,0,0,.12)"/><path d="M24 66a14 14 0 0 1 4-27 20 20 0 0 1 38-4 15 15 0 0 1 12 31z" fill="${f}"/><path d="M28 42a20 20 0 0 1 36-6" stroke="#fff" stroke-opacity=".7" stroke-width="3" fill="none"/></g>`;
-const drops=c=>`<g stroke="#bfe0ff" stroke-width="4" stroke-linecap="round">${[30,48,66].slice(0,c).map(x=>`<line x1="${x}" y1="76" x2="${x-4}" y2="88"/>`).join('')}</g>`;
-const flakes=`<g fill="#fff">${[30,50,70].map(x=>`<circle cx="${x}" cy="84" r="4"/>`).join('')}</g>`;
-const bolt=`<path d="M50 62l-10 18h9l-5 14 16-20h-9l6-12z" fill="#ffc83d"/>`;
-const fog=`<g stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85"><line x1="18" y1="78" x2="80" y2="78"/><line x1="26" y1="88" x2="72" y2="88"/></g>`;
+const sun=(x,y,r)=>`<g><circle cx="${x}" cy="${y}" r="${r*2.1}" fill="url(#gGlow)"/><g stroke="url(#gRay)" stroke-width="4.5" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>{const c=Math.cos(a*Math.PI/180),s=Math.sin(a*Math.PI/180);return `<line x1="${(x+c*(r+5)).toFixed(1)}" y1="${(y+s*(r+5)).toFixed(1)}" x2="${(x+c*(r+12)).toFixed(1)}" y2="${(y+s*(r+12)).toFixed(1)}"/>`}).join('')}</g><circle cx="${x}" cy="${y}" r="${r}" fill="url(#gSun)" filter="url(#fSoft)"/><ellipse cx="${x-r*.35}" cy="${y-r*.4}" rx="${r*.35}" ry="${r*.22}" fill="#fff" opacity=".55" transform="rotate(-30 ${x-r*.35} ${y-r*.4})"/></g>`;
+const moon=(x,y,r)=>`<g filter="url(#fSoft)"><path d="M${x+r*.4} ${y-r}a${r} ${r} 0 1 0 ${r*.6} ${r*1.55}a${r*.8} ${r*.8} 0 0 1 -${r*.6} -${r*1.55}z" fill="url(#gMoon)"/></g><circle cx="${x-r*.2}" cy="${y+r*.1}" r="${r*.12}" fill="#d9c27a" opacity=".6"/>`;
+const cloud=(dy=0,f='url(#gCloud)')=>`<g transform="translate(0 ${dy})"><ellipse cx="52" cy="73" rx="34" ry="6" fill="#0b2c5a" opacity=".16"/><g filter="url(#fSoft)"><path d="M24 66a14 14 0 0 1 4-27 20 20 0 0 1 38-4 15 15 0 0 1 12 31z" fill="${f}"/></g><path d="M29 41a19 19 0 0 1 34-6" stroke="#fff" stroke-opacity=".95" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M66 38a14 14 0 0 1 10 9" stroke="#fff" stroke-opacity=".7" stroke-width="2.5" stroke-linecap="round" fill="none"/></g>`;
+const drops=c=>`<g fill="url(#gDrop)">${[30,48,66].slice(0,c).map(x=>`<path d="M${x} 75q-5 9 0 13q5-4 0-13z" transform="rotate(15 ${x} 82)"/>`).join('')}</g>`;
+const flakes=`<g stroke="#fff" stroke-width="2" stroke-linecap="round">${[30,50,70].map(x=>`<g transform="translate(${x} 84)"><line x1="-5" y1="0" x2="5" y2="0"/><line x1="-2.5" y1="-4.3" x2="2.5" y2="4.3"/><line x1="-2.5" y1="4.3" x2="2.5" y2="-4.3"/></g>`).join('')}</g>`;
+const bolt=`<path d="M50 60l-11 19h9l-5 16 17-22h-9l7-13z" fill="url(#gBolt)" stroke="#e07a00" stroke-width="1" filter="url(#fSoft)"/>`;
+const fog=`<g stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".9"><line x1="18" y1="78" x2="80" y2="78"/><line x1="26" y1="88" x2="72" y2="88"/></g>`;
 const W={0:['Clear sky','sun'],1:['Mainly clear','sun'],2:['Partly cloudy','part'],3:['Overcast','cloud'],45:['Fog','fog'],48:['Freezing fog','fog'],51:['Light drizzle','drz'],53:['Drizzle','drz'],55:['Heavy drizzle','drz'],56:['Freezing drizzle','drz'],57:['Freezing drizzle','drz'],61:['Light rain','rain'],63:['Rain','rain'],65:['Heavy rain','rain'],66:['Freezing rain','rain'],67:['Freezing rain','rain'],71:['Light snow','snow'],73:['Snow','snow'],75:['Heavy snow','snow'],77:['Snow grains','snow'],80:['Light showers','show'],81:['Showers','show'],82:['Heavy showers','show'],85:['Snow showers','snow'],86:['Snow showers','snow'],95:['Thunderstorm','storm'],96:['Storm with hail','storm'],99:['Storm with hail','storm']};
 const icon=(code,day=1)=>{const k=(W[code]||['','cloud'])[1],orb=day?sun(36,34,15):moon(34,32,16);
- return {sun:day?sun(50,50,22):moon(48,48,24),part:orb+cloud(10),cloud:cloud(0,'#e9f1fb')+cloud(-14,'#fff'),fog:cloud(-12,'#e9f1fb')+fog,drz:cloud(-8)+drops(2),rain:cloud(-8,'#e1ebf7')+drops(3),show:orb+cloud(0)+drops(2),snow:cloud(-8)+flakes,storm:cloud(-12,'#d5e0ee')+bolt}[k]};
+ return {sun:day?sun(50,50,22):moon(48,48,24),part:orb+cloud(10),cloud:cloud(0,'url(#gCloudD)')+cloud(-14),fog:cloud(-12,'url(#gCloudD)')+fog,drz:cloud(-8)+drops(2),rain:cloud(-8,'url(#gCloudD)')+drops(3),show:orb+cloud(0)+drops(2),snow:cloud(-8)+flakes,storm:cloud(-12,'url(#gCloudD)')+bolt}[k]};
 
 /* ---------- state ---------- */
 let unit=store.get('unit','C'),loc=store.get('loc',null),wx=null,aq=null,cur=null,T=null;
@@ -444,7 +459,7 @@ function draw(){
  const bars=P.map((p,i)=>p>0?`<rect x="${x(i)-3}" y="${H-bot-(p/100)*(H-top-bot)*.5}" width="6" height="${(p/100)*(H-top-bot)*.5}" rx="2" fill="#bfe0ff" opacity=".55"/>`:'').join('');
  const step=Wd<520?6:3;
  const labels=T.map((v,i)=>i%step===0?`<text x="${x(i)}" y="${y(v)-8}" text-anchor="middle" font-weight="600">${Math.round(v)}°</text><text x="${x(i)}" y="${H-6}" text-anchor="middle" opacity=".85">${i?X[i].slice(11,13)+'h':'Now'}</text>`:'').join('');
- svg.innerHTML=`${bars}<path d="${line}L${x(n-1)} ${H-bot}L${x(0)} ${H-bot}Z" fill="#fff" opacity=".14"/><path d="${line}" stroke="#ffc83d" stroke-width="3" fill="none" stroke-linejoin="round"/><circle cx="${x(0)}" cy="${y(T[0])}" r="5" fill="#ffc83d"/>${labels}`;
+ svg.innerHTML=`${bars}<path d="${line}L${x(n-1)} ${H-bot}L${x(0)} ${H-bot}Z" fill="url(#gArea)"/><path d="${line}" stroke="#ffd447" stroke-width="3.5" fill="none" stroke-linejoin="round" stroke-linecap="round" filter="url(#fGlow)"/><circle cx="${x(0)}" cy="${y(T[0])}" r="5" fill="#ffc83d"/>${labels}`;
 }
 const ro=new ResizeObserver(draw);ro.observe(svg);
 
