@@ -80,6 +80,15 @@ input,select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid 
 .week div.c{background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
 .week div.t{outline:2px solid var(--sky)}
 @media(max-width:600px){.week{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.meals{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:10px}
+.meals div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.meals h3{margin:0 0 6px;font:800 17px Manrope,sans-serif;display:flex;justify-content:space-between;gap:8px}
+.meals h3 span{font:600 13px Inter,sans-serif;color:var(--sky);white-space:nowrap}
+.meals ul{margin:0;padding-left:18px;font-size:15px}
+.tot{display:flex;flex-wrap:wrap;gap:6px 20px;font-weight:700}
+.two2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.two2 ul{margin:4px 0 0;padding-left:18px}
+@media(max-width:600px){.two2{grid-template-columns:minmax(0,1fr)}}
 .streak{font-family:Manrope,sans-serif;font-weight:800;font-size:20px}
 .need{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .need div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
@@ -239,6 +248,16 @@ footer a{color:inherit}
   <div class="ex" id="exList"></div>
   <p style="margin:0" id="exStep"></p>
   <p class="mute" style="margin:0">Each "Watch how" link opens a YouTube search for tutorials on that move, so you can pick a video you like. Warm up for 5 minutes first. Stop if anything hurts, and check with a doctor before starting if you have a heart, joint or blood pressure condition. In the hot months, walk early in the morning, after sunset, or indoors in a mall or on a treadmill.</p>
+</section>
+<section class="card" style="margin-bottom:16px">
+  <h2 style="margin:0" id="fdTitle">Your food plan</h2>
+  <p style="margin:0" id="fdIntro"></p>
+  <div class="meals" id="meals"></div>
+  <div class="tot" id="fdTot"></div>
+  <div class="two2"><div class="card" style="padding:12px 14px"><b>Eat more of</b><ul id="fdMore"></ul></div><div class="card" style="padding:12px 14px"><b>Cut back on</b><ul id="fdLess"></ul></div></div>
+  <h3 style="margin:4px 0 0;font:800 18px Manrope,sans-serif">Easy protein foods</h3>
+  <div class="scroll"><table><thead><tr><th>Food and portion</th><th>Protein</th><th>Calories</th></tr></thead><tbody id="fdTbl"></tbody></table></div>
+  <p class="mute" style="margin:0">All of these are in any supermarket, such as Carrefour or Lulu. Numbers are typical values and vary by brand, so check the label. Swap foods freely: any food from the table can replace another with similar protein. If you are vegetarian, use lentils, chickpeas, eggs, laban, yoghurt and cottage cheese.</p>
 </section>
 <section class="card" style="margin-bottom:32px">
   <div style="display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:baseline"><h2 style="margin:0">Daily log</h2><span class="streak" id="streak"></span></div>
@@ -446,7 +465,7 @@ function needs(){
  $('prot').textContent=g+' g';$('protL').textContent=`Protein per day (${gpk} g per kg${b>=30?' of adjusted weight':''}), about ${r5(g/3)} g per meal`;
  $('goal').textContent=r5(goal).toLocaleString()+' kcal';$('goalL').textContent=gl;
  $('plan').textContent=plan;
- T={water:+L.toFixed(1),prot:g,goal:r5(goal)};if(typeof renderLog==='function'&&$('lrows')){try{renderLog();renderGoal();drawHist();renderPlan()}catch(e){}}
+ T={water:+L.toFixed(1),prot:g,goal:r5(goal)};if(typeof renderLog==='function'&&$('lrows')){try{renderLog();renderGoal();drawHist();renderPlan();renderFood()}catch(e){}}
  $('needNote').textContent=`Rough guides, not medical advice. Water is about 35 ml per kg${extra?`, plus ${extra} L because it's hot today`:''}. Calories use the Mifflin-St Jeor formula with your age, sex and activity. Check with a doctor before big diet changes, especially with kidney problems, diabetes or pregnancy.`;
 }
 /* ---------- progress ---------- */
@@ -542,10 +561,39 @@ function renderPlan(){
  $('exList').innerHTML=P.list.map(([id,dose])=>{const [n,tip,q]=EX[id];return `<div><b>${n}</b><span class="dose">${dose}</span><span class="mute">${tip}</span><a href="${yt(q)}" target="_blank" rel="noopener"><svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><rect width="22" height="16" rx="4" fill="#ff0000"/><path d="M9 4.5v7l6-3.5z" fill="#fff"/></svg>Watch how on YouTube</a></div>`}).join('');
  $('exStep').innerHTML='<b>How to progress:</b> '+esc(P.p);
 }
+/* food plan */
+const F={egg:['2 boiled eggs',12,140],bread:['1 small whole-wheat Arabic bread',5,160],salad:['Cucumber and tomato salad',1,30],chick:['Grilled chicken breast, 120 g',37,200],rice:['Brown rice, 1 cup cooked',5,215],rice2:['Brown rice, ½ cup cooked',3,110],
+ greek:['Plain Greek yoghurt, 170 g pot',17,100],dates:['3 dates',1,70],fish:['Grilled fish such as hammour, 150 g',32,165],hummus:['Hummus, 4 tbsp',5,100],fruit:['1 apple or banana',1,100],
+ almond:['Almonds, small handful (30 g)',6,175],oats:['Oats, 50 g dry',7,190],milk:['Milk, 1 glass (250 ml)',8,125],laban:['Laban, 1 bottle (250 ml)',8,110],lentil:['Lentil soup or dal, 1 cup',18,230],
+ pb:['Peanut butter, 2 tbsp',8,190],tuna:['Tuna in water, 1 can drained',30,130],cottage:['Cottage cheese, 100 g',11,100],chickpea:['Chickpeas, 1 cup cooked',14,270],oil:['Olive oil, 1 tbsp',0,120]};
+const FOOD={
+ lose:{i:'Fill half your plate with vegetables and a quarter with protein, and keep carbs small. Protein at every meal keeps you full on fewer calories.',
+  m:[['Breakfast',['egg','bread','salad']],['Lunch',['chick','rice2','salad']],['Snack',['greek','dates']],['Dinner',['fish','hummus','salad']],['Evening snack',['fruit','almond']]],
+  more:['Grilled chicken, fish and tuna','Eggs, Greek yoghurt and laban','Lentils and chickpeas','Vegetables and salad at lunch and dinner','Water, plus black tea or coffee without sugar'],
+  less:['Sugary drinks, juices and sweet karak','Fried food such as fries and samosas','White bread, white rice and pastries','Sweets, cakes and lots of dates','Large portions and late-night snacking']},
+ keep:{i:'Balanced meals: a palm of protein, a fist of carbs and plenty of vegetables at each meal.',
+  m:[['Breakfast',['oats','milk','fruit']],['Lunch',['chick','rice','salad']],['Snack',['laban','almond']],['Dinner',['lentil','bread','salad']]],
+  more:['A protein food at every meal','Whole grains such as oats, brown rice and whole-wheat bread','Fruit and vegetables, at least 5 portions a day','Nuts in small handfuls'],
+  less:['Sugary drinks and sweets','Fried and fast food','Processed meats such as sausages and salami']},
+ gain:{i:'Eat 5 to 6 times a day and add calorie-dense healthy foods. Don\'t fill up on salad or water just before meals.',
+  m:[['Breakfast',['oats','milk','fruit','pb']],['Snack',['greek','dates','almond']],['Lunch',['chick','rice','hummus','salad']],['Snack',['egg','bread']],['Dinner',['fish','rice','oil']],['Before bed',['milk']]],
+  more:['Oats with milk, peanut butter and banana','Rice, bread and potatoes with every main meal','Nuts, dates and peanut butter as snacks','Full-fat laban, yoghurt and milk','Olive oil drizzled on food'],
+  less:['Skipping meals','Diet or zero-calorie drinks in place of food','Lots of water or soup just before eating','Junk food used to gain weight; choose real food instead']}
+};
+function renderFood(){
+ const b=cur?.bmi,k=b==null?'keep':b<18.5?'gain':b<25?'keep':'lose',P=FOOD[k];
+ $('fdTitle').textContent='Your food plan: '+{lose:'eat less, keep protein high',keep:'balanced meals',gain:'eat more, build up'}[k];
+ $('fdIntro').textContent=P.i;
+ let tp=0,tk=0;
+ $('meals').innerHTML=P.m.map(([n,ids])=>{const p=ids.reduce((a,i)=>a+F[i][1],0),c=ids.reduce((a,i)=>a+F[i][2],0);tp+=p;tk+=c;return `<div><h3>${n}<span>${p} g · ${c} kcal</span></h3><ul>${ids.map(i=>`<li>${F[i][0]}</li>`).join('')}</ul></div>`}).join('');
+ $('fdTot').innerHTML=`<span>Sample day: about ${tp} g protein and ${tk.toLocaleString()} kcal</span>`+(T?`<span class="mute" style="font-weight:500">Your targets: ${T.prot} g protein, ${T.goal.toLocaleString()} kcal. ${tk<T.goal-150?(k==='lose'&&tk>=T.goal-300?'You can add a piece of fruit or a slice of bread, or keep it as it is to lose a bit faster.':'Add a snack or a bigger portion of rice or bread to make up the difference.'):tk>T.goal+150?(k==='gain'?'Going a little over is fine while you are gaining.':'Make the rice and bread portions smaller, or skip a snack, to fit your target.'):'This day is close to your target.'}</span>`:'');
+ $('fdMore').innerHTML=P.more.map(x=>`<li>${x}</li>`).join('');$('fdLess').innerHTML=P.less.map(x=>`<li>${x}</li>`).join('');
+ $('fdTbl').innerHTML=['chick','tuna','fish','lentil','greek','chickpea','egg','cottage','milk','laban','pb','almond','hummus','oats'].map(i=>`<tr><td>${F[i][0]}</td><td>${F[i][1]} g</td><td>${F[i][2]}</td></tr>`).join('');
+}
 /* tabs */
 function route(){const p=location.hash==='#progress';$('vToday').hidden=p;$('vProg').hidden=!p;$('tToday').toggleAttribute('aria-current',!p);$('tProg').toggleAttribute('aria-current',p);if(p){$('tToday').removeAttribute('aria-current');$('tProg').setAttribute('aria-current','page');drawHist()}else{$('tProg').removeAttribute('aria-current');$('tToday').setAttribute('aria-current','page');draw()}}
 window.addEventListener('hashchange',route);
-fillLog();renderHist();renderLog();renderPlan();route();
+fillLog();renderHist();renderLog();renderPlan();renderFood();route();
 setMode(mode);
 
 /* ---------- start ---------- */
