@@ -179,8 +179,9 @@ footer a{color:inherit}
 <section class="more">
   <div class="card">
     <h2 style="margin:0">Your daily targets</h2>
-    <div class="need"><div><b id="water">--</b><span class="mute">Water to drink today</span></div><div><b id="kcal">--</b><span class="mute">Calories to keep your weight</span></div></div>
-    <p class="mute" style="margin:0" id="needNote">Rough guides, not medical advice. Water is about 35 ml per kg, plus extra on hot days. Calories use the Mifflin-St Jeor formula with your age, sex and activity.</p>
+    <div class="need"><div><b id="water">--</b><span class="mute">Water to drink today</span></div><div><b id="prot">--</b><span class="mute" id="protL">Protein per day</span></div><div><b id="kcal">--</b><span class="mute">Calories to keep your weight</span></div><div><b id="goal">--</b><span class="mute" id="goalL">Calories for your goal</span></div></div>
+    <p style="margin:0" id="plan"></p>
+    <p class="mute" style="margin:0" id="needNote"></p>
   </div>
   <div class="card">
     <h2 style="margin:0">BMI history</h2>
@@ -362,13 +363,24 @@ const rows=on=>CATS.map(([n,a,b],i)=>`<tr class="${i===on?'on':''}"><td>${n}</td
 ['hcm','wkg','hft','hin','wlb','age','sex','act'].forEach(k=>$(k).addEventListener('input',calc));
 /* ---------- daily targets ---------- */
 function needs(){
- if(!cur){$('water').textContent='--';$('kcal').textContent='--';return}
+ if(!cur){['water','kcal','prot','goal'].forEach(k=>$(k).textContent='--');$('plan').textContent='';return}
  const age=+$('age').value||30,base=10*cur.kg+6.25*cur.cm-5*age+($('sex').value==='m'?5:-161),kcal=Math.round(base*(+$('act').value)/10)*10;
  let maxC=null;if(wx){const t=wx.daily.temperature_2m_max[0];maxC=unit==='F'?(t-32)*5/9:t}
  const extra=maxC==null?0:maxC>=40?1:maxC>=33?.5:0,L=cur.kg*.035+extra;
  $('water').textContent=unit==='F'?(L*33.814).toFixed(0)+' fl oz':L.toFixed(1)+' L';
  $('kcal').textContent=kcal.toLocaleString()+' kcal';
- $('needNote').textContent=`Rough guides, not medical advice. Water is about 35 ml per kg${extra?`, plus ${extra} L because it's hot today`:''}. Calories use the Mifflin-St Jeor formula with your age, sex and activity.`;
+ // protein and goal calories by BMI category
+ const m=cur.cm/100,b=cur.bmi,top=24.9*m*m,act=+$('act').value,r5=v=>Math.round(v/5)*5,male=$('sex').value==='m';
+ let gpk,ref=cur.kg,goal,gl,plan;
+ if(b<18.5){gpk=1.5;goal=kcal+400;gl='Calories to gain weight';plan=`You're underweight, so aim to gain slowly, about 0.25 to 0.5 kg a week. Eat about ${r5(goal).toLocaleString()} kcal a day and spread the protein over 3 to 4 meals and snacks, such as eggs, yoghurt, chicken, fish, lentils and nuts. Strength exercise helps the gain be muscle.`}
+ else if(b<25){gpk=act<1.3?0.8:act<1.5?1.0:act<1.7?1.2:1.5;goal=kcal;gl='Calories to stay healthy';plan='You are in the healthy range. Keep your calories about where they are, and protein at this level supports your activity.'}
+ else{gpk=b<30?1.2:1.2;if(b>=30)ref=top+0.4*(cur.kg-top);const floor=male?1500:1200;goal=Math.max(floor,kcal-500);gl='Calories to lose weight';
+  plan=`You're ${b<30?'overweight':'in the obesity range'}, so aim to lose about 0.5 kg a week by eating around ${r5(goal).toLocaleString()} kcal a day. Don't cut protein. Keeping it this high protects your muscle and keeps you fuller while you eat less.${b>=30?' The protein figure is based on an adjusted weight, because body fat needs less protein than muscle.':''} Cut back on sugar, fried food and large portions instead.`}
+ const g=r5(gpk*ref);
+ $('prot').textContent=g+' g';$('protL').textContent=`Protein per day (${gpk} g per kg${b>=30?' of adjusted weight':''}), about ${r5(g/3)} g per meal`;
+ $('goal').textContent=r5(goal).toLocaleString()+' kcal';$('goalL').textContent=gl;
+ $('plan').textContent=plan;
+ $('needNote').textContent=`Rough guides, not medical advice. Water is about 35 ml per kg${extra?`, plus ${extra} L because it's hot today`:''}. Calories use the Mifflin-St Jeor formula with your age, sex and activity. Check with a doctor before big diet changes, especially with kidney problems, diabetes or pregnancy.`;
 }
 /* ---------- BMI history ---------- */
 let hist=store.get('hist',[]);
