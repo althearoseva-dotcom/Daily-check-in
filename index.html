@@ -209,6 +209,7 @@ header img{animation:beat 2.4s ease-in-out infinite}
 .sug button{border:0;border-radius:0;text-align:left;background:transparent;display:grid;padding:8px 12px;min-height:44px;font-weight:600;line-height:1.3}
 .sug button:hover,.sug button:focus{background:var(--panel)}
 .sug small{color:var(--mute);font-weight:400}
+.sug{max-height:360px;overflow-y:auto!important}.sug button{grid-template-columns:28px minmax(0,1fr);align-items:center;gap:8px}.sug button i{font-style:normal;font-size:16px;width:28px;height:28px;display:grid;place-items:center;border-radius:8px;background:var(--panel)}.sug button span{display:grid}.sghd{padding:8px 12px 4px;font:800 11px Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 .dmode{width:100%;display:grid!important;grid-template-columns:repeat(4,1fr);gap:6px;border:0!important;overflow:visible!important}
 .dmode button{display:grid;justify-items:center;gap:4px;padding:8px 4px 7px;border:1px solid var(--line)!important;border-radius:12px!important;background:var(--panel)!important;color:var(--ink)!important;font:700 13px Manrope,sans-serif;transition:transform .15s,box-shadow .2s,background .2s}
 .dmode .mi{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--mc);background:color-mix(in srgb,var(--mc) 16%,transparent);transition:background .2s,color .2s}
@@ -217,6 +218,7 @@ header img{animation:beat 2.4s ease-in-out infinite}
 .dmode button[aria-pressed=true]{border-color:var(--mc)!important;box-shadow:0 0 0 1px var(--mc),0 8px 20px -10px var(--mc)}
 .dmode button[aria-pressed=true] .mi{color:#fff;background:linear-gradient(150deg,color-mix(in srgb,var(--mc) 70%,#fff),var(--mc));box-shadow:0 4px 12px -4px var(--mc),inset 0 1px 0 rgba(255,255,255,.35)}
 .swap{display:grid;place-items:center;width:38px;padding:0!important}
+.dtip{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;border-radius:12px;border:1px solid color-mix(in srgb,#f59e0b 55%,var(--line));background:color-mix(in srgb,#f59e0b 12%,var(--bg));font-size:14px}.dtip span{flex:1;min-width:12em}.dtip button{min-height:36px;padding:0 14px;border-radius:99px;font-weight:700}
 #dOut{padding:0 14px 14px;display:grid;gap:10px}
 #dOut:empty{display:none}
 .dsum{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;padding:12px 14px;border-radius:12px;background:linear-gradient(150deg,color-mix(in srgb,#d93a52 85%,#fff),#d93a52);color:#fff}
@@ -596,11 +598,33 @@ $('sform').onsubmit=async e=>{
 /* ---------- directions ---------- */
 let dMode='car',dFromP=null,dToP=null,rLayer=null;
 document.querySelectorAll('.dmode button').forEach(b=>b.onclick=()=>{dMode=b.dataset.m;document.querySelectorAll('.dmode button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(dToP)getRoute()});
-function suggest(inp,box,set){let t=null,seq=0;
- inp.addEventListener('input',()=>{set(null);clearTimeout(t);const q=inp.value.trim();if(q.length<3){box.innerHTML='';return}
+const POPULAR_DXB=[['The Dubai Mall','Downtown Dubai',25.1985,55.2796],['Burj Khalifa','Downtown Dubai',25.1972,55.2744],['Mall of the Emirates','Al Barsha',25.1181,55.2006],['Dubai Marina Mall','Dubai Marina',25.0763,55.1403],['Dubai Airport Terminal 3','Al Garhoud',25.2486,55.3646],['Gold Souk','Deira',25.2697,55.2966],['Dubai Frame','Zabeel Park',25.2355,55.3004],['JBR The Walk','Jumeirah Beach Residence',25.0780,55.1336],['Global Village','Dubailand',25.0697,55.3050],['Atlantis The Palm','Palm Jumeirah',25.1304,55.1171]];
+let recentDir=store.get('recentDir',[]);
+const addRecent=p=>{if(!p||p.mine)return;recentDir=[{name:p.name,sub:p.sub||'',lat:p.lat,lon:p.lon},...recentDir.filter(r=>Math.abs(r.lat-p.lat)+Math.abs(r.lon-p.lon)>1e-4)].slice(0,5);store.set('recentDir',recentDir)};
+const ICO={me:'📍',saved:'⭐',recent:'🕘',pop:'🔥',hit:'🔎'};
+function sugList(isFrom){const L=[];
+ if(isFrom&&loc)L.push({g:'',ic:ICO.me,p:{name:'My location',sub:(loc.name||'').split(',').slice(0,2).join(','),lat:loc.lat,lon:loc.lon,mine:1}});
+ places.forEach(p=>L.push({g:'Saved places',ic:ICO.saved,p:{name:p.name.split(',')[0],sub:p.name.split(',').slice(1).join(',').trim(),lat:p.lat,lon:p.lon}}));
+ recentDir.forEach(p=>L.push({g:'Recent',ic:ICO.recent,p}));
+ const ref=loc||{lat:25.2,lon:55.27};
+ if(hav(ref,{lat:25.2,lon:55.27})<60000)POPULAR_DXB.map(([n,s,lat,lon])=>({n,s,lat,lon,d:hav(ref,{lat,lon})})).sort((x,y)=>x.d-y.d).slice(0,6).forEach(x=>L.push({g:'Popular places',ic:ICO.pop,p:{name:x.n,sub:x.s+' · '+fmtD(x.d)+' away',lat:x.lat,lon:x.lon}}));
+ return L.slice(0,12)}
+function renderSug(box,items,inp,set){let g=null;
+ box.innerHTML=items.map((x,i)=>{const hd=x.g&&x.g!==g?`<div class="sghd">${esc(x.g)}</div>`:'';g=x.g;return hd+`<button type="button" data-i="${i}"><i>${x.ic}</i><span>${esc(x.p.name)}<small>${esc(x.p.sub||'')}</small></span></button>`}).join('');
+ box.querySelectorAll('button').forEach(b=>b.onmousedown=e=>e.preventDefault());
+ box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const p=items[+b.dataset.i].p;set(p);inp.value=p.mine?'My location':p.name+(p.sub&&!/ away$/.test(p.sub)?', '+p.sub.split(', ').slice(-2).join(', '):'');box.innerHTML='';
+  if(inp.id==='dTo'||dToP)getRoute();else $('dTo').focus()})}
+function suggest(inp,box,set){let t=null,seq=0;const isFrom=inp.id==='dFrom';
+ const quick=()=>{const q=inp.value.trim().toLowerCase();if(q.length>=3)return;const L=sugList(isFrom).filter(x=>!q||x.p.name.toLowerCase().includes(q));renderSug(box,L,inp,set)};
+ inp.addEventListener('focus',quick);
+ inp.addEventListener('input',()=>{set(null);clearTimeout(t);const q=inp.value.trim();if(q.length<3){quick();return}
+  box.innerHTML='<div class="sghd">Searching…</div>';
   t=setTimeout(async()=>{const n=++seq,r=await findPlaces(q,true);if(n!==seq)return;
-   box.innerHTML=r.slice(0,6).map((p,i)=>`<button type="button" data-i="${i}">${esc(p.name)}<small>${esc(p.sub)}</small></button>`).join('');
-   box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const p=r[+b.dataset.i];set(p);inp.value=p.name+(p.sub?', '+p.sub.split(', ').slice(-2).join(', '):'');box.innerHTML=''})},400)});
+   const ql=q.toLowerCase(),mine=sugList(isFrom).filter(x=>x.g&&x.p.name.toLowerCase().includes(ql)).slice(0,3);
+   const items=[...mine,...r.slice(0,6).map(p=>({g:'Places',ic:ICO.hit,p}))];
+   if(!items.length){box.innerHTML='<div class="sghd">No places found. Try adding the city.</div>';return}
+   renderSug(box,items,inp,set)},350)});
+ inp.addEventListener('keydown',e=>{if(e.key==='Escape')box.innerHTML=''});
  inp.addEventListener('blur',()=>setTimeout(()=>{box.innerHTML=''},200));}
 suggest($('dFrom'),$('sFrom'),p=>{dFromP=p});suggest($('dTo'),$('sTo'),p=>{dToP=p});
 $('dSwap').onclick=()=>{[$('dFrom').value,$('dTo').value]=[$('dTo').value,$('dFrom').value];[dFromP,dToP]=[dToP,dFromP]};
@@ -673,12 +697,19 @@ async function metroRoute(a,b){
  <p class="mute" style="margin:0;font-size:13px">Estimate: about 2 minutes per stop plus waiting. Lines and stations come from OpenStreetMap. Check live times in Google Maps or the RTA app.</p>`;
 }
 const gLink=(a,b,m)=>`<div class="dlinks"><a href="https://www.google.com/maps/dir/?api=1&origin=${a.lat},${a.lon}&destination=${b.lat},${b.lon}&travelmode=${m}" target="_blank" rel="noopener">Open in Google Maps (${m==='transit'?'public transport':m})</a></div>`;
+function tripTip(a,b,dist){let t='',m='';
+ const nearSt=p=>{let d=1e9;METRO_DUBAI.forEach(l=>l.st.forEach(([,lat,lon])=>{d=Math.min(d,hav(p,{lat,lon}))}));return d};
+ if(dMode==='car'&&dist<1500){t=`It's only ${fmtD(dist)} away. Walking takes about ${Math.max(1,Math.round(dist/80))} min.`;m='foot'}
+ else if(dMode==='foot'&&dist>3000){t=`That's a long walk in the heat. A car or the metro will be much quicker.`;m='car'}
+ if(dMode!=='metro'&&dist>4000&&inDubai(a)&&inDubai(b)&&nearSt(a)<1200&&nearSt(b)<1200){t=`Both places are close to a metro station. The metro skips the traffic.`;m='metro'}
+ return t?`<div class="dtip"><span>💡 <b>Suggestion:</b> ${t}</span><button type="button" data-sw="${m}">Try ${{foot:'Walk',car:'Car',metro:'Metro',bike:'Bike'}[m]}</button></div>`:''}
+function bindTip(){$('dOut').querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>document.querySelector(`.dmode button[data-m="${b.dataset.sw}"]`).click())}
 async function getRoute(){
  const out=$('dOut');out.innerHTML='<span class="mute">Finding the best route…</span>';
  const a=await pick($('dFrom'),dFromP),b=await pick($('dTo'),dToP);
  if(!a){out.innerHTML='<span class="mute">Choose a start, or allow your location.</span>';return}
  if(!b){out.innerHTML='<span class="mute">Couldn\'t find the destination. Try adding the city.</span>';return}
- dFromP=a;dToP=b;
+ dFromP=a;dToP=b;addRecent(b);addRecent(a);
  if(dMode==='metro'){await metroRoute(a,b);return}
  const co=`${a.lon},${a.lat};${b.lon},${b.lat}?overview=full&geometries=geojson&steps=true`;
  const urls={car:['https://routing.openstreetmap.de/routed-car/route/v1/driving/','https://router.project-osrm.org/route/v1/driving/'],foot:['https://routing.openstreetmap.de/routed-foot/route/v1/foot/'],bike:['https://routing.openstreetmap.de/routed-bike/route/v1/bike/']}[dMode];
@@ -691,10 +722,11 @@ async function getRoute(){
   $('map').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'})}
  const steps=rt.legs[0].steps.filter(st=>st.maneuver.type!=='depart'||true);
  const gm=`https://www.google.com/maps/dir/?api=1&origin=${a.lat},${a.lon}&destination=${b.lat},${b.lon}&travelmode=${{car:'driving',foot:'walking',bike:'bicycling'}[dMode]}`;
- out.innerHTML=`<div class="dsum"><b>${fmtT(rt.duration)}</b><span>${fmtD(rt.distance)} · ${{car:'by car',foot:'on foot',bike:'by bike'}[dMode]}</span><span style="flex-basis:100%;font-size:14px;opacity:.92">${esc(a.name)} → ${esc(b.name)}</span></div>
+ out.innerHTML=`<div class="dsum"><b>${fmtT(rt.duration)}</b><span>${fmtD(rt.distance)} · ${{car:'by car',foot:'on foot',bike:'by bike'}[dMode]}</span><span style="flex-basis:100%;font-size:14px;opacity:.92">${esc(a.name)} → ${esc(b.name)}</span></div>${tripTip(a,b,rt.distance)}
  <ol class="dsteps">${steps.map(st=>{const[i,t]=stepText(st);return `<li><i>${i}</i><span>${t}</span><span>${st.distance?fmtD(st.distance):''}</span></li>`}).join('')}</ol>
  <div class="dlinks"><a href="${gm}" target="_blank" rel="noopener">Open in Google Maps</a><a href="https://www.openstreetmap.org/directions?engine=fossgis_osrm_${dMode}&route=${a.lat},${a.lon};${b.lat},${b.lon}" target="_blank" rel="noopener">Open in OpenStreetMap</a></div>
  <p class="mute" style="margin:0;font-size:13px">Times don't include live traffic. Use Google Maps for traffic and public transport.</p>`;
+ bindTip();
 }
 $('dform').onsubmit=e=>{e.preventDefault();getRoute()};
 
