@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Althea's Daily Check</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f6fd1">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Daily Check">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -134,6 +142,9 @@ body{padding-bottom:76px}}
 .ideal ul{margin:0;padding-left:18px;font-size:14px}
 .notch{position:absolute;top:-3px;bottom:-3px;width:4px;margin-left:-2px;background:#fff;border-radius:2px;box-shadow:0 0 0 1.5px var(--ok)}
 .scale{overflow:visible}.scale span:first-child{border-radius:99px 0 0 99px}.scale span:last-of-type{border-radius:0 99px 99px 0}
+.ibox{position:fixed;left:16px;right:16px;bottom:90px;z-index:30;max-width:420px;margin:0 auto;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 16px 40px -10px rgba(10,30,70,.35)}
+.ibox p{margin:6px 0 10px}
+@media(display-mode:standalone){#install{display:none!important}}
 .streak{font-family:Manrope,sans-serif;font-weight:800;font-size:20px}
 .need{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .need div{background:var(--bg);box-shadow:0 1px 2px rgba(15,35,70,.05),0 4px 12px -6px rgba(15,35,70,.12);border:1px solid var(--line);border-radius:12px;padding:12px}
@@ -221,6 +232,7 @@ footer a{color:inherit}
   <div class="bar">
     <div class="seg" role="group" aria-label="Temperature units"><button id="uC" aria-pressed="true">°C</button><button id="uF" aria-pressed="false">°F</button></div>
     <button class="pri" id="locate">Use my location</button>
+    <button id="install" hidden>⤓ Install app</button>
   </div>
 </header>
 <nav class="tiles" aria-label="Sections"><a href="#weather" id="tToday" class="tile t-w"><span class="ti"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="18" cy="18" r="9" fill="url(#gSun)"/><g stroke="#ffc83d" stroke-width="3" stroke-linecap="round"><path d="M18 3v4M18 29v2M3 18h4M7.5 7.5l2.8 2.8M28.5 7.5l-2.8 2.8"/></g><path d="M14 40a8 8 0 0 1 1-16 11 11 0 0 1 21-2 9 9 0 0 1 3 18z" fill="url(#gCloud)" stroke="currentColor" stroke-width="2.5"/></svg></span><span class="tt"><b>Weather</b><span id="nW">--°, finding you</span></span></a><a href="#bmi" id="tBmi" class="tile t-b"><span class="ti"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 34a18 18 0 0 1 9-15.6" stroke="#3d8bd6" stroke-width="6" fill="none"/><path d="M15 18.4a18 18 0 0 1 18 0" stroke="#1f9d61" stroke-width="6" fill="none"/><path d="M33 18.4A18 18 0 0 1 42 34" stroke="#e08a00" stroke-width="6" fill="none"/><path d="M24 34l-6-12" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><circle cx="24" cy="34" r="4" fill="currentColor"/></svg></span><span class="tt"><b>BMI</b><span id="nB">--</span></span></a><a href="#food" id="tFood" class="tile t-f"><span class="ti"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M28 14c2-6 8-8 12-7-1 5-5 9-12 7z" fill="#1f9d61"/><circle cx="17" cy="20" r="5" fill="#e4485c"/><circle cx="25" cy="19" r="4" fill="#ffc83d"/><path d="M5 24h38a19 14 0 0 1-38 0z" fill="#fff" stroke="currentColor" stroke-width="2.5"/><path d="M14 42h20" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span><span class="tt"><b>Food</b><span id="nF">Your meal plan</span></span></a><a href="#exercise" id="tEx" class="tile t-e"><span class="ti"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="15" width="7" height="18" rx="2" fill="#e4485c"/><rect x="36" y="15" width="7" height="18" rx="2" fill="#e4485c"/><rect x="11" y="19" width="5" height="10" rx="1.5" fill="currentColor"/><rect x="32" y="19" width="5" height="10" rx="1.5" fill="currentColor"/><rect x="16" y="22" width="16" height="4" rx="2" fill="currentColor"/></svg></span><span class="tt"><b>Exercise</b><span id="nE">Your workouts</span></span></a></nav>
@@ -340,6 +352,7 @@ footer a{color:inherit}
 </section>
 </div>
 <nav class="dock" aria-label="Sections"><a href="#weather" class="t-w"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="18" cy="18" r="9" fill="url(#gSun)"/><g stroke="#ffc83d" stroke-width="3" stroke-linecap="round"><path d="M18 3v4M18 29v2M3 18h4M7.5 7.5l2.8 2.8M28.5 7.5l-2.8 2.8"/></g><path d="M14 40a8 8 0 0 1 1-16 11 11 0 0 1 21-2 9 9 0 0 1 3 18z" fill="url(#gCloud)" stroke="currentColor" stroke-width="2.5"/></svg><span>Weather</span></a><a href="#bmi" class="t-b"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 34a18 18 0 0 1 9-15.6" stroke="#3d8bd6" stroke-width="6" fill="none"/><path d="M15 18.4a18 18 0 0 1 18 0" stroke="#1f9d61" stroke-width="6" fill="none"/><path d="M33 18.4A18 18 0 0 1 42 34" stroke="#e08a00" stroke-width="6" fill="none"/><path d="M24 34l-6-12" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><circle cx="24" cy="34" r="4" fill="currentColor"/></svg><span>BMI</span></a><a href="#food" class="t-f"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M28 14c2-6 8-8 12-7-1 5-5 9-12 7z" fill="#1f9d61"/><circle cx="17" cy="20" r="5" fill="#e4485c"/><circle cx="25" cy="19" r="4" fill="#ffc83d"/><path d="M5 24h38a19 14 0 0 1-38 0z" fill="#fff" stroke="currentColor" stroke-width="2.5"/><path d="M14 42h20" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><span>Food</span></a><a href="#exercise" class="t-e"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="15" width="7" height="18" rx="2" fill="#e4485c"/><rect x="36" y="15" width="7" height="18" rx="2" fill="#e4485c"/><rect x="11" y="19" width="5" height="10" rx="1.5" fill="currentColor"/><rect x="32" y="19" width="5" height="10" rx="1.5" fill="currentColor"/><rect x="16" y="22" width="16" height="4" rx="2" fill="currentColor"/></svg><span>Exercise</span></a></nav>
+<div class="ibox" id="ibox" hidden role="dialog" aria-label="Install the app"><b>Add Daily Check to your home screen</b><p id="itext"></p><button class="pri" id="iclose">Got it</button></div>
 <footer>Weather and air quality from <a href="https://open-meteo.com">Open-Meteo</a>. Map and place names © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.</footer>
 </div>
 
@@ -675,6 +688,17 @@ function renderFood(){
  $('fdMore').innerHTML=P.more.map(x=>`<li>${x}</li>`).join('');$('fdLess').innerHTML=P.less.map(x=>`<li>${x}</li>`).join('');
  $('fdTbl').innerHTML=['chick','tuna','fish','lentil','greek','chickpea','egg','cottage','milk','laban','pb','almond','hummus','oats'].map(i=>`<tr><td>${F[i][0]}</td><td>${F[i][1]} g</td><td>${F[i][2]}</td></tr>`).join('');
 }
+/* install as app */
+let deferred=null;const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('install').hidden=false});
+window.addEventListener('appinstalled',()=>{$('install').hidden=true;deferred=null});
+if(isIOS&&!standalone&&location.protocol==='https:')$('install').hidden=false;
+$('install').onclick=async()=>{
+ if(deferred){deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$('install').hidden=true;return}
+ $('itext').textContent=isIOS?'In Safari, tap the Share button (the square with an arrow), then choose "Add to Home Screen".':'Open your browser menu (⋮) and choose "Install app" or "Add to Home screen".';
+ $('ibox').hidden=false};
+$('iclose').onclick=()=>{$('ibox').hidden=true};
 /* tabs */
 function route(){
  const V={weather:['vToday','tToday'],bmi:['vBmi','tBmi'],food:['vFood','tFood'],exercise:['vEx','tEx']},h=location.hash.slice(1),cur2=V[h]?h:'weather';
