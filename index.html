@@ -1037,7 +1037,7 @@ function holoSVG(r){const {bmi,male,col,cat}=r,s=bodyShape(bmi,male),si=bodyShap
   <rect x="${10+sc(15)-4}" y="58" width="${sc(18.5)-sc(15)}" height="7" rx="2" fill="#60a5fa"/><rect x="${10+sc(18.5)-4}" y="58" width="${sc(25)-sc(18.5)}" height="7" fill="#22c55e"/><rect x="${10+sc(25)-4}" y="58" width="${sc(30)-sc(25)}" height="7" fill="#f59e0b"/><rect x="${10+sc(30)-4}" y="58" width="${sc(40)-sc(30)}" height="7" rx="2" fill="#ef4444"/>
   <path class="hmark" style="transform:translateX(${(sc(bmi)-4).toFixed(1)}px)" d="M10 55l3-5h-6z M10 55v14" stroke="#fff" fill="#fff"/><text x="${10+sc(18.5)-8}" y="84" class="hs">18.5</text><text x="${10+sc(25)-6}" y="84" class="hs">25</text><text x="${10+sc(30)-6}" y="84" class="hs">30</text></g>`;
  const mol=(x,y,k)=>{const cs=['#3b82f6','#f97316','#e0f2fe','#60a5fa','#ef4444'],pts=[[0,0],[14,-8],[26,2],[12,12],[30,-14],[-10,10]].slice(0,4+k%3);return `<g class="hmol" style="animation-delay:${-k*1.3}s"><g transform="translate(${x} ${y}) rotate(${k*37})">${pts.slice(1).map((p,i)=>`<line x1="${pts[i%2?0:i][0]}" y1="${pts[i%2?0:i][1]}" x2="${p[0]}" y2="${p[1]}" stroke="#93c5fd" stroke-opacity=".55" stroke-width="1.2"/>`).join('')}${pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${i?3.2:4.5}" fill="${cs[(i+k)%cs.length]}"/>`).join('')}</g></g>`};
- return `<svg viewBox="0 0 360 440" role="img" aria-label="Hologram of your body at BMI ${bmi.toFixed(1)}"><defs>
+ return `<svg viewBox="40 0 280 440" role="img" aria-label="Hologram of your body at BMI ${bmi.toFixed(1)}"><defs>
  <filter id="hgl" x="-15%" y="-8%" width="130%" height="116%">
   <feFlood flood-color="#bfe4ff" flood-opacity=".16" result="c"/><feComposite in="c" in2="SourceAlpha" operator="in" result="fill"/>
   <feMorphology in="SourceAlpha" operator="erode" radius="1.3" result="er"/><feComposite in="SourceAlpha" in2="er" operator="out" result="rim"/>
@@ -1051,8 +1051,7 @@ function holoSVG(r){const {bmi,male,col,cat}=r,s=bodyShape(bmi,male),si=bodyShap
  <pattern id="hscan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1.2" fill="#dff1ff" fill-opacity=".22"/></pattern>
  <radialGradient id="hcore" cx="50%" cy="38%" r="55%"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".5" stop-color="#bfe4ff" stop-opacity=".12"/><stop offset="1" stop-color="#bfe4ff" stop-opacity="0"/></radialGradient>
  <clipPath id="hclip">${parts(s,'')}</clipPath></defs>
- <g class="hgrid" stroke="#7dd3fc" stroke-opacity=".07">${Array.from({length:12},(_,i)=>`<line x1="0" y1="${i*40}" x2="360" y2="${i*40}"/>`).join('')}${Array.from({length:10},(_,i)=>`<line x1="${i*40}" y1="0" x2="${i*40}" y2="440"/>`).join('')}</g>
- ${mol(120,70,1)}${mol(300,40,2)}${mol(110,250,3)}${mol(300,280,4)}${mol(30,395,5)}${mol(320,400,6)}${mol(60,135,7)}
+ <g class="hgrid" stroke="#7dd3fc" stroke-opacity=".05">${Array.from({length:12},(_,i)=>`<line x1="0" y1="${i*40}" x2="360" y2="${i*40}"/>`).join('')}${Array.from({length:10},(_,i)=>`<line x1="${i*40}" y1="0" x2="${i*40}" y2="440"/>`).join('')}</g>
  <ellipse cx="${100+X}" cy="${414+Y}" rx="60" ry="6" fill="none" stroke="#7dd3fc" stroke-opacity=".5"/><ellipse cx="${100+X}" cy="${414+Y}" rx="40" ry="3.5" fill="#7dd3fc" fill-opacity=".25"/>
  <g transform="translate(${X} ${Y})">
   <g opacity=".5" filter="url(#hbl)">${parts(s,'fill="#60b8ff"')}</g>
@@ -1061,15 +1060,13 @@ function holoSVG(r){const {bmi,male,col,cat}=r,s=bodyShape(bmi,male),si=bodyShap
   <g stroke="#e0f2fe" stroke-opacity=".28" fill="none" stroke-width="1">
    <path d="M${100-s.head.rx*.9} 80 Q100 ${88} ${100+s.head.rx*.9} 80"/><path d="M100 100 V${236}"/><path d="M${100-ch*.75} 122 Q${100-ch*.35} 134 100 126 Q${100+ch*.35} 134 ${100+ch*.75} 122"/>
    <path d="M${100-wa*.5} 176 H${100+wa*.5} M${100-wa*.5} 194 H${100+wa*.5}"/></g>
-  <g opacity=".75" filter="url(#hrim)">${parts(si,'fill="#fff"')}</g>
  </g>
- ${scale}${C.map(box).join('')}
- <g class="hleg"><line x1="120" y1="434" x2="134" y2="434" stroke="#34d399" stroke-width="2"/><text x="138" y="437" class="hs" style="fill:#a7f3d0">green outline = your ideal shape (BMI 22)</text></g></svg>`}
+ </svg>`}
 function drawBody(r){const el=$('bodyviz');if(!el)return;if(!r){el.innerHTML='';return}
  const html=holoSVG(r),old=el.querySelector('svg');
  if(old&&el.dataset.m===String(r.male)){const tmp=document.createElement('div');tmp.innerHTML=html;const nw=tmp.firstElementChild,oa=old.querySelectorAll('*'),na=nw.querySelectorAll('*');
   if(oa.length===na.length&&[...oa].every((o,i)=>o.tagName===na[i].tagName)){oa.forEach((o,i)=>{const n=na[i];for(const at of n.attributes)if(o.getAttribute(at.name)!==at.value)o.setAttribute(at.name,at.value);if(o.tagName==='text'&&o.textContent!==n.textContent)o.textContent=n.textContent});old.setAttribute('aria-label',nw.getAttribute('aria-label'));return}}
- el.dataset.m=String(r.male);el.innerHTML=html+`<p class="hnote">An illustration only. Body fat is estimated from BMI, age and sex (Deurenberg formula); BMI can't tell muscle from fat.</p>`}
+ el.dataset.m=String(r.male);el.innerHTML=html}
 function calc(){
  let m,kg;
  if(mode==='met'){m=(+$('hcm').value)/100;kg=+$('wkg').value}
