@@ -6,6 +6,7 @@
 <title>A's Daily Check</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1f6fd1">
+<script>try{const t=JSON.parse(localStorage.getItem('dc_theme')||'"auto"');if(t!=='auto')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=14">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=14">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -36,6 +37,17 @@ h2{font-size:22px;font-weight:800;margin-bottom:12px}
 header{padding:24px 0 16px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
 header p{margin:4px 0 0;color:var(--mute)}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.setdlg{border:1px solid var(--line);border-radius:20px;padding:0;width:min(520px,94vw);max-height:90vh;background:var(--bg);color:var(--ink);box-shadow:0 30px 80px -20px rgba(0,0,0,.5)}
+.setdlg::backdrop{background:rgba(10,12,20,.5);backdrop-filter:blur(3px)}
+.setdlg .sethd{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:1}
+.setdlg .sethd h2{margin:0;font:800 20px Manrope,sans-serif}.setdlg .sethd button{border-radius:50%;width:36px;height:36px;padding:0}
+.setdlg section{padding:14px 18px;border-bottom:1px solid var(--line)}.setdlg section:last-child{border:0}
+.setdlg h3{margin:0 0 8px;font:800 16px Manrope,sans-serif}
+.pfg{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}.pfg label{display:grid;gap:4px;font-size:13px;font-weight:600}
+.pfg input,.pfg select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.btnl{display:inline-flex;align-items:center;padding:8px 14px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-weight:600}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.danger{color:#d93a52;border-color:color-mix(in srgb,#d93a52 40%,var(--line))}
 button,input,select{font:inherit;font-size:16px}
 button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font-weight:600}
 button:hover{border-color:var(--sky2)}
@@ -569,6 +581,7 @@ footer a{color:inherit}
     <div class="seg" role="group" aria-label="Temperature units"><button id="uC" aria-pressed="true">°C</button><button id="uF" aria-pressed="false">°F</button></div>
     <button class="pri" id="locate">Use my location</button>
     <button id="install" hidden>⤓ Install app</button>
+    <button id="setBtn" aria-label="Settings and profile" title="Settings and profile"><span id="setWho">⚙️ Settings</span></button>
   </div>
 </header>
 <nav class="tiles" aria-label="Sections"><a href="#weather" id="tToday" class="tile t-w"><span class="ti"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="18" cy="18" r="9" fill="url(#gSun)"/><g stroke="#ffc83d" stroke-width="3" stroke-linecap="round"><path d="M18 3v4M18 29v2M3 18h4M7.5 7.5l2.8 2.8M28.5 7.5l-2.8 2.8"/></g><path d="M14 40a8 8 0 0 1 1-16 11 11 0 0 1 21-2 9 9 0 0 1 3 18z" fill="url(#gCloud)" stroke="currentColor" stroke-width="2.5"/></svg></span><span class="tt"><b>Weather</b><span id="nW">--°, finding you</span></span></a><a href="#bmi" id="tBmi" class="tile t-b"><span class="ti"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 34a18 18 0 0 1 9-15.6" stroke="#3d8bd6" stroke-width="6" fill="none"/><path d="M15 18.4a18 18 0 0 1 18 0" stroke="#1f9d61" stroke-width="6" fill="none"/><path d="M33 18.4A18 18 0 0 1 42 34" stroke="#e08a00" stroke-width="6" fill="none"/><path d="M24 34l-6-12" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><circle cx="24" cy="34" r="4" fill="currentColor"/></svg></span><span class="tt"><b>BMI</b><span id="nB">--</span></span></a><a href="#food" id="tFood" class="tile t-f"><span class="ti"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M28 14c2-6 8-8 12-7-1 5-5 9-12 7z" fill="#1f9d61"/><circle cx="17" cy="20" r="5" fill="#e4485c"/><circle cx="25" cy="19" r="4" fill="#ffc83d"/><path d="M5 24h38a19 14 0 0 1-38 0z" fill="#fff" stroke="currentColor" stroke-width="2.5"/><path d="M14 42h20" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span><span class="tt"><b>Food</b><span id="nF">Your meal plan</span></span></a><a href="#exercise" id="tEx" class="tile t-e"><span class="ti"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="15" width="7" height="18" rx="2" fill="#e4485c"/><rect x="36" y="15" width="7" height="18" rx="2" fill="#e4485c"/><rect x="11" y="19" width="5" height="10" rx="1.5" fill="currentColor"/><rect x="32" y="19" width="5" height="10" rx="1.5" fill="currentColor"/><rect x="16" y="22" width="16" height="4" rx="2" fill="currentColor"/></svg></span><span class="tt"><b>Exercise</b><span id="nE">Your workouts</span></span></a><a href="#fit" id="tFit" class="tile t-o"><span class="ti"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="gFit" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ef233c"/><stop offset="1" stop-color="#8b3cf6"/></linearGradient></defs><path d="M24 15a4 4 0 1 1 4-4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M24 15v3L6 30a3 3 0 0 0 1.7 5.5h32.6A3 3 0 0 0 42 30L24 18" fill="url(#gFit)" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 35.5h20" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7"/></svg></span><span class="tt"><b>Fit Check</b><span id="nO">Outfit for today</span></span></a></nav>
@@ -781,6 +794,27 @@ footer a{color:inherit}
   <div class="look" id="look"></div>
 </section>
 </div>
+<dialog id="setDlg" class="setdlg" aria-labelledby="setH">
+ <form method="dialog" class="sethd"><h2 id="setH">Settings</h2><button aria-label="Close">✕</button></form>
+ <section><h3>Theme</h3><div class="seg" role="group" aria-label="Theme" id="thSeg"><button type="button" data-th="auto">🌗 Auto</button><button type="button" data-th="light">☀️ Light</button><button type="button" data-th="dark">🌙 Dark</button></div>
+ <p class="mute" style="margin:6px 0 0;font-size:13px">Auto follows your phone or computer.</p></section>
+ <section id="acct"><h3>Account</h3>
+  <div id="acOff"><p class="mute" style="margin:0 0 8px;font-size:13px" id="acNote">Sign in to keep your profile, saved places and looks on every device.</p>
+   <div class="pfg"><label>Email<input id="acEmail" type="email" autocomplete="email" placeholder="you@example.com"></label><label>Password<input id="acPw" type="password" autocomplete="current-password" placeholder="6+ characters"></label></div>
+   <div class="bar" style="margin-top:10px"><button type="button" class="pri" id="acIn">Sign in</button><button type="button" id="acUp">Create account</button><button type="button" id="acForgot" class="mlink">Forgot password?</button></div></div>
+  <div id="acOn" hidden><p style="margin:0 0 8px">Signed in as <b id="acWho"></b></p><p class="mute" style="margin:0 0 8px;font-size:13px" id="acSync">Synced</p><button type="button" id="acOut">Sign out</button></div>
+  <p id="acMsg" class="mute" style="margin:8px 0 0;font-size:13px"></p></section>
+ <section><h3 id="pfH">Create your profile</h3><p class="mute" style="margin:0 0 8px;font-size:13px">Saved on this device only. It fills in your BMI and personalises the site.</p>
+  <div class="pfg"><label>Name<input id="pfName" autocomplete="given-name" placeholder="Your name"></label>
+  <label>Sex<select id="pfSex"><option value="f">Female</option><option value="m">Male</option></select></label>
+  <label>Age<input id="pfAge" type="number" min="10" max="110" inputmode="numeric"></label>
+  <label>Height (cm)<input id="pfH2" type="number" min="100" max="230" inputmode="decimal"></label>
+  <label>Weight (kg)<input id="pfW" type="number" min="25" max="300" inputmode="decimal"></label>
+  <label>Goal<select id="pfGoal"><option value="">Not set</option><option value="lose">Lose weight</option><option value="keep">Stay healthy</option><option value="gain">Build muscle</option></select></label></div>
+  <button type="button" class="pri" id="pfSave" style="margin-top:10px">Create profile</button> <span id="pfMsg" class="mute" style="font-size:13px"></span></section>
+ <section><h3>Backup</h3><p class="mute" style="margin:0 0 8px;font-size:13px">Move your profile, saved places and looks to another phone.</p>
+  <div class="bar"><button type="button" id="bkOut">⬇️ Download backup</button><label class="btnl">⬆️ Restore backup<input type="file" id="bkIn" accept="application/json,.json" hidden></label><button type="button" id="bkReset" class="danger">Reset everything</button></div></section>
+</dialog>
 <nav class="dock" aria-label="Sections"><a href="#weather" class="t-w"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="18" cy="18" r="9" fill="url(#gSun)"/><g stroke="#ffc83d" stroke-width="3" stroke-linecap="round"><path d="M18 3v4M18 29v2M3 18h4M7.5 7.5l2.8 2.8M28.5 7.5l-2.8 2.8"/></g><path d="M14 40a8 8 0 0 1 1-16 11 11 0 0 1 21-2 9 9 0 0 1 3 18z" fill="url(#gCloud)" stroke="currentColor" stroke-width="2.5"/></svg><span>Weather</span></a><a href="#bmi" class="t-b"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 34a18 18 0 0 1 9-15.6" stroke="#3d8bd6" stroke-width="6" fill="none"/><path d="M15 18.4a18 18 0 0 1 18 0" stroke="#1f9d61" stroke-width="6" fill="none"/><path d="M33 18.4A18 18 0 0 1 42 34" stroke="#e08a00" stroke-width="6" fill="none"/><path d="M24 34l-6-12" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><circle cx="24" cy="34" r="4" fill="currentColor"/></svg><span>BMI</span></a><a href="#food" class="t-f"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M28 14c2-6 8-8 12-7-1 5-5 9-12 7z" fill="#1f9d61"/><circle cx="17" cy="20" r="5" fill="#e4485c"/><circle cx="25" cy="19" r="4" fill="#ffc83d"/><path d="M5 24h38a19 14 0 0 1-38 0z" fill="#fff" stroke="currentColor" stroke-width="2.5"/><path d="M14 42h20" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><span>Food</span></a><a href="#exercise" class="t-e"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="15" width="7" height="18" rx="2" fill="#e4485c"/><rect x="36" y="15" width="7" height="18" rx="2" fill="#e4485c"/><rect x="11" y="19" width="5" height="10" rx="1.5" fill="currentColor"/><rect x="32" y="19" width="5" height="10" rx="1.5" fill="currentColor"/><rect x="16" y="22" width="16" height="4" rx="2" fill="currentColor"/></svg><span>Exercise</span></a><a href="#fit" class="t-o"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="gFit2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ef233c"/><stop offset="1" stop-color="#8b3cf6"/></linearGradient></defs><path d="M24 15a4 4 0 1 1 4-4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M24 15v3L6 30a3 3 0 0 0 1.7 5.5h32.6A3 3 0 0 0 42 30L24 18" fill="url(#gFit2)" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 35.5h20" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7"/></svg><span>Fit Check</span></a></nav>
 <div class="ibox" id="ibox" hidden role="dialog" aria-label="Install the app"><b>Add Daily Check to your home screen</b><p id="itext"></p><button class="pri" id="iclose">Got it</button></div>
 <footer>Weather and air quality from <a href="https://open-meteo.com">Open-Meteo</a>. Map and place names © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.</footer>
@@ -790,7 +824,7 @@ footer a{color:inherit}
 <script>
 {
 const $=id=>document.getElementById(id);
-const store={get(k,d){try{const v=localStorage.getItem('dc_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('dc_'+k,JSON.stringify(v))}catch(e){}}};
+const store={get(k,d){try{const v=localStorage.getItem('dc_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('dc_'+k,JSON.stringify(v));window.dcPush&&window.dcPush()}catch(e){}}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 $('today').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
 
@@ -2026,11 +2060,53 @@ $('look').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)re
 window.addEventListener('hashchange',()=>{if(location.hash!=='#fit')fitStop()});
 renderFit();
 
+
+/* ---------- settings: theme, profile, backup ---------- */
+function applyTheme(t){if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;
+ document.querySelectorAll('#thSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.th===t));
+ const dk=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.querySelector('meta[name=theme-color]').content=dk?'#0b1420':'#1f6fd1'}
+applyTheme(store.get('theme','auto'));
+$('thSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;store.set('theme',b.dataset.th);applyTheme(b.dataset.th)});
+function showWho(){const p=store.get('profile',null);$('setWho').textContent=p&&p.name?'👤 '+p.name:'⚙️ Settings';$('pfH').textContent=p?'Your profile':'Create your profile';$('pfSave').textContent=p?'Save changes':'Create profile'}
+$('setBtn').onclick=()=>{const p=store.get('profile',null)||{};$('pfName').value=p.name||'';$('pfSex').value=p.sex||$('sex').value;$('pfAge').value=p.age||$('age').value||'';$('pfH2').value=p.h||(+$('hcm').value||'');$('pfW').value=p.w||(+$('wkg').value||'');$('pfGoal').value=p.goal||'';$('pfMsg').textContent='';$('bkReset').textContent='Reset everything';showWho();$('setDlg').showModal()};
+$('pfSave').onclick=()=>{const p={name:$('pfName').value.trim().slice(0,40),sex:$('pfSex').value,age:+$('pfAge').value||null,h:+$('pfH2').value||null,w:+$('pfW').value||null,goal:$('pfGoal').value,created:(store.get('profile',null)||{}).created||Date.now()};
+ if(!p.name){$('pfMsg').textContent='Please type your name.';$('pfName').focus();return}
+ store.set('profile',p);$('sex').value=p.sex;if(p.age)$('age').value=p.age;if(p.h){$('hcm').value=p.h;if(typeof ftToCm==='function'){}}if(p.w)$('wkg').value=p.w;
+ ['sex','age','hcm','wkg'].forEach(k=>$(k).dispatchEvent(new Event('input',{bubbles:true})));showWho();$('pfMsg').textContent='✓ Saved. Hi '+p.name+'!'};
+$('bkOut').onclick=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('dc_'))o[k]=localStorage.getItem(k)}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'daily-check',v:1,at:new Date().toISOString(),data:o})],{type:'application/json'}));a.download='a-daily-check-backup.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+$('bkIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(j.app!=='daily-check'||!j.data)throw 0;Object.entries(j.data).forEach(([k,v])=>{if(k.startsWith('dc_'))localStorage.setItem(k,v)});location.reload()}catch(err){$('pfMsg').textContent='That file is not a Daily Check backup.'}};r.readAsText(f);e.target.value=''};
+$('bkReset').onclick=()=>{const b=$('bkReset');if(b.textContent!=='Tap again to erase'){b.textContent='Tap again to erase';return}Object.keys(localStorage).filter(k=>k.startsWith('dc_')).forEach(k=>localStorage.removeItem(k));location.reload()};
+showWho();
 $('exAny').onclick=()=>setExHome(false);$('exHome').onclick=()=>setExHome(true);setExHome(exHome);renderFood();route();
 setMode(mode);
 
 /* ---------- start ---------- */
 if(loc){useLoc(loc,loc.name);locate()}else locate();
+}
+</script>
+<script type="module">
+/* ---------- real sign-in (Firebase Auth + Firestore sync) ---------- */
+const FB_CONFIG=null; // paste Althea's Firebase web config here: {apiKey:'…',authDomain:'…',projectId:'…',appId:'…'}
+const $=id=>document.getElementById(id),msg=t=>{$('acMsg').textContent=t};
+if(!FB_CONFIG){$('acNote').textContent='Sign-in is almost ready: it switches on once the Firebase setup is added.';['acIn','acUp','acForgot'].forEach(i=>$(i).disabled=true)}
+else{
+ const V='10.12.2',[{initializeApp},A,F]=await Promise.all(['app','auth','firestore'].map(m=>import(`https://www.gstatic.com/firebasejs/${V}/firebase-${m}.js`)));
+ const app=initializeApp(FB_CONFIG),auth=A.getAuth(app),db=F.getFirestore(app);
+ const nice=e=>({'auth/invalid-credential':'Wrong email or password.','auth/invalid-email':'That email looks wrong.','auth/email-already-in-use':'That email already has an account. Try Sign in.','auth/weak-password':'Use at least 6 characters.','auth/missing-password':'Type your password.','auth/too-many-requests':'Too many tries. Wait a minute.','auth/network-request-failed':'No internet connection.'}[e.code]||'Something went wrong. Try again.');
+ const go=async(f)=>{msg('…');try{await f()}catch(e){msg(nice(e))}};
+ $('acIn').onclick=()=>go(async()=>{await A.signInWithEmailAndPassword(auth,$('acEmail').value.trim(),$('acPw').value);msg('')});
+ $('acUp').onclick=()=>go(async()=>{const c=await A.createUserWithEmailAndPassword(auth,$('acEmail').value.trim(),$('acPw').value);try{await A.sendEmailVerification(c.user)}catch(e){}msg('Account created. Check your email to verify it.')});
+ $('acForgot').onclick=()=>go(async()=>{const em=$('acEmail').value.trim();if(!em){msg('Type your email first.');return}await A.sendPasswordResetEmail(auth,em);msg('Password reset email sent.')});
+ $('acOut').onclick=()=>go(async()=>{await A.signOut(auth);msg('Signed out. Your data stays on this device.')});
+ const local=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);const v=localStorage.getItem(k);if(k.startsWith('dc_')&&!k.startsWith('dc_ovp_')&&v.length<150000)o[k]=v}return o};
+ let uid=null,tm=0,pulling=false;
+ window.dcPush=()=>{if(!uid||pulling)return;clearTimeout(tm);$('acSync').textContent='Saving…';tm=setTimeout(async()=>{try{const t=Date.now();await F.setDoc(F.doc(db,'users',uid),{data:local(),updated:t});localStorage.setItem('dc__synced',t);$('acSync').textContent='✓ Synced to your account'}catch(e){$('acSync').textContent='Not synced yet (offline?)'}},1500)};
+ A.onAuthStateChanged(auth,async u=>{uid=u?u.uid:null;$('acOff').hidden=!!u;$('acOn').hidden=!u;
+  const w=$('setWho');if(u){$('acWho').textContent=u.email;if(!/👤/.test(w.textContent))w.textContent='👤 '+u.email.split('@')[0]}
+  if(!u)return;try{pulling=true;const snap=await F.getDoc(F.doc(db,'users',uid)),last=+localStorage.getItem('dc__synced')||0;
+   if(snap.exists()&&snap.data().updated>last){Object.entries(snap.data().data||{}).forEach(([k,v])=>localStorage.setItem(k,v));localStorage.setItem('dc__synced',snap.data().updated);pulling=false;location.reload();return}
+   pulling=false;window.dcPush()}catch(e){pulling=false;$('acSync').textContent='Could not reach your account'}});
 }
 </script>
 </body>
