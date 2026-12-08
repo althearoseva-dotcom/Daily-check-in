@@ -904,10 +904,42 @@ const sKey=n=>(n||'').toLowerCase().replace(/\b(metro|station|mrt|lrt|stn)\b/g,'
 const METRO_DUBAI=[{"ref":"Red","name":"Red Line","col":"#d71920","st":[["Centrepoint",25.23034,55.39098],["Emirates",25.24107,55.36568],["Airport Terminal 3",25.24524,55.35915],["Airport Terminal 1",25.2485,55.35235],["Al Garhoud",25.24949,55.33997],["Deira City Centre",25.25468,55.33028],["Al Rigga",25.26336,55.32389],["Union",25.26615,55.31376],["BurJuman",25.25442,55.30406],["ADCB",25.24461,55.29823],["Max",25.23336,55.29204],["World Trade Centre",25.22487,55.28505],["Emirates Towers",25.21686,55.2796],["Financial Center",25.21092,55.27548],["Burj Khalifa / Dubai Mall",25.20144,55.26958],["Business Bay",25.19099,55.26009],["Garmin",25.15565,55.2285],["Equiti",25.12669,55.20792],["Mall of the Emirates",25.12123,55.20043],["InsuranceMarket",25.11479,55.19088],["Dubai Internet City",25.10221,55.17387],["Al Fardan Exchange",25.08896,55.15814],["Sobha Realty",25.07996,55.14759],["DMCC",25.07089,55.13869],["National Paints",25.05785,55.12742],["The Gardens",25.04349,55.13501],["Discovery Gardens",25.03524,55.1454],["Al Furjan",25.03046,55.15222],["Dubai Investment Park",25.00512,55.15559],["Expo City Dubai",24.96359,55.14595]]},{"ref":"Red","name":"Red Line (Route 2)","col":"#d71920","st":[["Life Pharmacy",24.97786,55.09119],["Danube",25.00129,55.09572],["Energy",25.02631,55.1013],["Ibn Battuta",25.04666,55.1175],["National Paints",25.05797,55.12723],["DMCC",25.07089,55.13869],["Sobha Realty",25.07996,55.14759],["Al Fardan Exchange",25.08896,55.15814],["Dubai Internet City",25.10221,55.17387],["InsuranceMarket",25.11479,55.19088],["Mall of the Emirates",25.12123,55.20043],["Equiti",25.12669,55.20792],["Garmin",25.15565,55.2285],["Business Bay",25.19099,55.26009],["Burj Khalifa / Dubai Mall",25.20144,55.26958],["Financial Center",25.21092,55.27548],["Emirates Towers",25.21686,55.2796],["World Trade Centre",25.22487,55.28505],["Max",25.23336,55.29204],["ADCB",25.24461,55.29823],["BurJuman",25.25442,55.30406],["Union",25.26615,55.31376],["Al Rigga",25.26336,55.32389],["Deira City Centre",25.25468,55.33028],["Al Garhoud",25.24949,55.33997],["Airport Terminal 1",25.2485,55.35235],["Airport Terminal 3",25.24524,55.35915],["Emirates",25.24107,55.36568],["Centrepoint",25.23034,55.39098]]},{"ref":"Green","name":"Green Line","col":"#00a651","st":[["e&",25.25477,55.40133],["Al Qusais",25.26276,55.38728],["Dubai Airport Free Zone",25.26984,55.37517],["Al Nahda",25.27322,55.36949],["Stadium",25.27794,55.36148],["Al Qiyadah",25.27759,55.3526],["Abu Hail",25.27543,55.34643],["Abu Baker Al Siddique",25.2709,55.33275],["Salah Al Din",25.27032,55.32083],["Union",25.26626,55.31373],["Baniyas Square",25.26918,55.30766],["Gold Souq",25.27618,55.30165],["Al Ras",25.26879,55.29361],["Al Ghubaiba",25.26504,55.28893],["Sharaf DG",25.25821,55.29748],["BurJuman",25.25498,55.30394],["Oud Metha",25.24393,55.31588],["Dubai Healthcare City",25.23094,55.32262],["Al Jadaf",25.22488,55.3337],["Creek",25.21884,55.33905]]},{"ref":"Monorail","name":"Palm Jumeirah Monorail","col":"#0f9bb5","st":[["Palm Gateway",25.10165,55.15446],["Al-Ittihad Park",25.10993,55.14428],["Palm Jumeirah Mall",25.11494,55.13764],["Atlantis Aquaventure",25.13305,55.11879]]}];
 const inDubai=p=>p.lat>24.85&&p.lat<25.40&&p.lon>54.95&&p.lon<55.65;
 const dubaiLines=()=>METRO_DUBAI.flatMap(l=>[l.st,l.st.slice().reverse()].map(s=>({ref:l.ref,name:l.name,col:l.col,to:s[s.length-1][0],st:s.map(([n,lat,lon])=>({key:sKey(n),name:n,lat,lon}))})));
+/* public transport anywhere it's covered: Transitous (free, real timetables, buses/trams/trains) */
+function decPoly(str,prec){let i=0,lat=0,lon=0,f=Math.pow(10,prec||6);const out=[];while(i<str.length){for(const k of [0,1]){let b,sh=0,r=0;do{b=str.charCodeAt(i++)-63;r|=(b&31)<<sh;sh+=5}while(b>=32);const d=r&1?~(r>>1):r>>1;if(k)lon+=d;else lat+=d}out.push([lat/f,lon/f])}return out}
+const TMODE={BUS:['🚌','#16a34a'],TRAM:['🚋','#ea580c'],SUBWAY:['🚇','#2563eb'],METRO:['🚇','#2563eb'],RAIL:['🚆','#7c3aed'],REGIONAL_RAIL:['🚆','#7c3aed'],SUBURBAN:['🚆','#0891b2'],HIGHSPEED_RAIL:['🚄','#dc2626'],LONG_DISTANCE:['🚆','#7c3aed'],FERRY:['⛴️','#0284c7'],COACH:['🚌','#15803d'],CABLE_CAR:['🚡','#9333ea'],FUNICULAR:['🚞','#9333ea']};
+async function transitousRoute(a,b){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),7000);
+ const r=await fetch(`https://api.transitous.org/api/v5/plan?fromPlace=${a.lat.toFixed(5)},${a.lon.toFixed(5)}&toPlace=${b.lat.toFixed(5)},${b.lon.toFixed(5)}&time=${new Date().toISOString()}`,{signal:c.signal});clearTimeout(t);
+ if(!r.ok)return false;const j=await r.json(),its=(j.itineraries||[]).filter(x=>x.legs.some(l=>l.mode!=='WALK')).slice(0,4);if(!its.length)return false;
+ tCtx={a,b,its,sel:0};renderTransit(true);return true}catch(e){return false}}
+let tCtx=null;
+function renderTransit(fit){const {a,b,its,sel}=tCtx,it=its[sel],out=$('dOut'),tz=wx&&wx.timezone;
+ const tf=s=>{const d=new Date(s);try{return d.toLocaleTimeString([],{timeZone:tz||undefined,hour:'numeric',minute:'2-digit'})}catch(e){return d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}};
+ const WALK='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="4" r="2"/><path d="M9 21l2.5-6.5 3 3V21"/><path d="M11.5 14.5l-1-5.5 4 1.5 2 3"/><path d="M10.5 9l-3 2.5-1 3"/></svg>';
+ const col=l=>l.routeColor?'#'+l.routeColor.replace('#',''):(TMODE[l.mode]||['','#2563eb'])[1];
+ const chips=x=>x.legs.filter(l=>l.mode!=='WALK'||l.duration>90).map(l=>l.mode==='WALK'?`<span class="jw">${WALK}<sub>${Math.round(l.duration/60)}</sub></span>`:`<span class="jt" style="background:${col(l)}">${(TMODE[l.mode]||['🚌'])[0]}</span><span class="mline" style="background:${col(l)}">${esc(l.routeShortName||l.mode)}</span>`).join('<i>›</i>');
+ const nm=s=>s==='START'?'your start':s==='END'?'your destination':s;
+ const steps=it.legs.map(l=>l.mode==='WALK'?['🚶',`Walk ${Math.max(1,Math.round(l.duration/60))} min to <b>${esc(nm(l.to.name))}</b>`,fmtD(l.distance||0)]:[(TMODE[l.mode]||['🚌'])[0],`Take <span class="mline" style="background:${col(l)}">${esc(l.routeShortName||l.mode)}</span>${l.headsign?` towards <b>${esc(l.headsign)}</b>`:''} at ${tf(l.startTime)} from <b>${esc(l.from.name)}</b>, get off at <b>${esc(l.to.name)}</b>${l.intermediateStops?` (${l.intermediateStops.length+1} stops)`:''}`,Math.round(l.duration/60)+' min']);
+ if(window.L&&lmap){rLayer&&rLayer.remove();const ls=[];
+  it.legs.forEach(l=>{const g=l.legGeometry?decPoly(l.legGeometry.points,l.legGeometry.precision):[[l.from.lat,l.from.lon],[l.to.lat,l.to.lon]];
+   if(l.mode==='WALK')ls.push(L.polyline(g,{color:'#555',weight:4,dashArray:'6 8'}));else ls.push(L.polyline(g,{color:'#fff',weight:10,opacity:.9}),L.polyline(g,{color:col(l),weight:6}))});
+  const mk=(p,c,t)=>L.circleMarker([p.lat,p.lon],{radius:10,color:'#fff',weight:3,fillColor:c,fillOpacity:1}).bindTooltip(t,{permanent:true,direction:'top',offset:[0,-8]});
+  ls.push(mk(a,'#1f9d61','A'),mk(b,'#d93a52','B'));rLayer=L.featureGroup(ls).addTo(lmap);
+  if(fit){const sh=$('sheet').offsetHeight||0;lmap.fitBounds(rLayer.getBounds(),{paddingTopLeft:[30,40],paddingBottomRight:[30,Math.min(sh+20,$('map').offsetHeight*.6)]})}}
+ out.innerHTML=`<p class="rfrom">From <b>${esc((a.name||'Start').split(',').slice(0,2).join(','))}</b> to <b>${esc((b.name||'Destination').split(',').slice(0,2).join(','))}</b></p>`+its.map((x,k)=>`<div class="rcard mcard${k===sel?' on':''}" data-i="${k}"><div><b>${fmtT(x.duration)}</b><span>Leave at ${tf(x.startTime)} · ${tf(x.endTime)} ETA${x.transfers?` · ${x.transfers} change${x.transfers>1?'s':''}`:''}</span><div class="jrow">${chips(x)}</div></div>${k===sel?'<button type="button" class="go" data-go aria-label="Start directions">GO</button>':''}</div>`).join('')
+ +`<details class="rsteps"><summary>Show ${steps.length} steps</summary><ol class="dsteps">${steps.map(([i,t,d])=>`<li><i>${i}</i><span>${t}</span><span>${d}</span></li>`).join('')}</ol></details>
+ <p class="mute" style="margin:0;font-size:13px">Buses, trams and trains with real timetables from Transitous. Delays may not show.</p>`;
+ $('dOpts').hidden=its.length<2;$('dOpts').textContent=its.length+' Options';
+ out.querySelectorAll('[data-go]').forEach(g=>g.onclick=e=>{e.stopPropagation();goMenu(g,a,b,'transit',()=>{
+  const S=[{ic:'🟢',html:'Start',lat:a.lat,lon:a.lon,dist:0}];it.legs.forEach((l,n)=>{const st=steps[n];S.push({ic:st[0],html:st[1],lat:l.to.lat,lon:l.to.lon,dist:l.distance||hav(l.from,l.to)})});
+  const line=it.legs.flatMap(l=>l.legGeometry?decPoly(l.legGeometry.points,l.legGeometry.precision):[[l.from.lat,l.from.lon],[l.to.lat,l.to.lon]]);
+  startNav({steps:S,line,dest:b,mode:'metro',total:S.reduce((t,x)=>t+x.dist,0),dur:it.duration,reroute:null})})});
+ out.querySelectorAll('.mcard').forEach(c=>c.onclick=e=>{if(e.target.closest('.go'))return;const i=+c.dataset.i;if(i!==tCtx.sel){tCtx.sel=i;renderTransit(false)}})}
+const accMin=d=>d<=1300?Math.ceil(d*1.3/80):Math.ceil(d*1.35/1000/40*60)+4,isTaxi=d=>d>1300,taxiFare=d=>Math.max(12,Math.round(5+2.2*d*1.35/1000));
 async function metroRoute(a,b){
  const out=$('dOut');out.innerHTML='<span class="mute">Looking up metro lines near both places…</span>';
  let lines;
  if(inDubai(a)&&inDubai(b))lines=dubaiLines();
+ else if(await transitousRoute(a,b))return;
  else{const rx='^(subway|light_rail|monorail)$',r6=v=>v.toFixed(2),q=`[out:json][timeout:25];(relation["route"~"${rx}"](around:2500,${r6(a.lat)},${r6(a.lon)});relation["route"~"${rx}"](around:2500,${r6(b.lat)},${r6(b.lon)}););out body;node(r);out body qt;`;
  const j=await overpass(q);
  if(!j){out.innerHTML='<span class="mute">The metro data service is busy. Try again in a minute, or use Google Maps below.</span>'+gLink(a,b,'transit');return}
@@ -916,11 +948,11 @@ async function metroRoute(a,b){
   const t=r.tags||{};return {ref:t.ref||t.name||'Metro',name:(t.name||t.ref||'Metro').split(':')[0],to:st.length?st[st.length-1].name:'',col:t.colour||'#d93a52',st}}).filter(l=>l.st.length>1)}
  if(!lines.length){out.innerHTML='<span class="mute">No metro lines found near these places.</span>'+gLink(a,b,'transit');return}
  const all={};lines.forEach(l=>l.st.forEach(s=>{all[s.key]=all[s.key]||s}));
- const near=p=>Object.values(all).map(s=>({s,d:hav(p,s)})).sort((x,y)=>x.d-y.d).slice(0,3).filter(x=>x.d<3000);
+ const near=p=>Object.values(all).map(s=>({s,d:hav(p,s)})).sort((x,y)=>x.d-y.d).slice(0,3).filter(x=>x.d<20000);
  const SA=near(a),SB=near(b);
- if(!SA.length||!SB.length){out.innerHTML=`<span class="mute">${!SA.length?'The start':'The destination'} is more than 3 km from a metro station.</span>`+gLink(a,b,'transit');return}
+ if(!SA.length||!SB.length){out.innerHTML=`<span class="mute">${!SA.length?'The start':'The destination'} is more than 20 km from a metro station. Try Ride or Car instead.</span>`+gLink(a,b,'transit');return}
  const idx=(l,k)=>l.st.findIndex(s=>s.key===k);const cands=[];
- const walkMin=d=>Math.ceil(d*1.3/80);
+ const walkMin=accMin;
  for(const x of SA)for(const y of SB){if(x.s.key===y.s.key)continue;
   for(const l of lines){const i=idx(l,x.s.key),k=idx(l,y.s.key);if(i>=0&&k>i){const c=walkMin(x.d)+walkMin(y.d)+4+(k-i)*2.2;cands.push({c,legs:[{l,i,k}],wa:x,wb:y})}}
   for(const l1 of lines){const i=idx(l1,x.s.key);if(i<0)continue;
@@ -931,13 +963,13 @@ async function metroRoute(a,b){
  if(!opts.length){out.innerHTML='<span class="mute">No metro connection found between the nearest stations.</span>'+gLink(a,b,'transit');return}
  mCtx={a,b,opts,sel:0};renderMetro(true)}
 let mCtx=null;
-function renderMetro(fit){const {a,b,opts,sel}=mCtx,best=opts[sel],out=$('dOut');const walkMin=d=>Math.ceil(d*1.3/80);
+function renderMetro(fit){const {a,b,opts,sel}=mCtx,best=opts[sel],out=$('dOut');const walkMin=accMin;
  const steps=[],seg=[];const wa=walkMin(best.wa.d),wb=walkMin(best.wb.d);
- steps.push(['🚶',`Walk ${wa} min to <b>${esc(best.wa.s.name)}</b> station`,fmtD(best.wa.d*1.3)]);
+ steps.push(isTaxi(best.wa.d)?['🚕',`Take a taxi to <b>${esc(best.wa.s.name)}</b> station, about ${wa} min (around AED ${taxiFare(best.wa.d)})`,fmtD(best.wa.d*1.35)]:['🚶',`Walk ${wa} min to <b>${esc(best.wa.s.name)}</b> station`,fmtD(best.wa.d*1.3)]);
  best.legs.forEach((g,n)=>{const st=g.l.st.slice(g.i,g.k+1),N=g.k-g.i;seg.push({col:g.l.col,pts:st.map(s=>[s.lat,s.lon])});
   steps.push(['🚇',`${n?'Change to':'Take'} <span class="mline" style="background:${esc(g.l.col)}">${esc(g.l.ref)}</span> towards <b>${esc(g.l.to)}</b>, ${N} stop${N>1?'s':''}`,Math.round(N*2.2)+' min']);
   steps.push(['⬇️',`Get off at <b>${esc(st[st.length-1].name)}</b>`,'']);});
- steps.push(['🏁',`Walk ${wb} min to your destination`,fmtD(best.wb.d*1.3)]);
+ steps.push(isTaxi(best.wb.d)?['🚕',`Take a taxi from the station to your destination, about ${wb} min (around AED ${taxiFare(best.wb.d)})`,fmtD(best.wb.d*1.35)]:['🏁',`Walk ${wb} min to your destination`,fmtD(best.wb.d*1.3)]);
  const dist=best.legs.reduce((t,g)=>{let d=0;for(let i=g.i;i<g.k;i++)d+=hav(g.l.st[i],g.l.st[i+1]);return t+d},0);
  if(window.L&&lmap){rLayer&&rLayer.remove();const ls=[];
   const wl=(p,q)=>L.polyline([[p.lat,p.lon],[q.lat,q.lon]],{color:'#555',weight:4,dashArray:'6 8'});
@@ -949,7 +981,7 @@ function renderMetro(fit){const {a,b,opts,sel}=mCtx,best=opts[sel],out=$('dOut')
  const tz=wx&&wx.timezone,tf=d=>{try{return d.toLocaleTimeString([],{timeZone:tz||undefined,hour:'numeric',minute:'2-digit'})}catch(e){return d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}};
  const WALK='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="4" r="2"/><path d="M9 21l2.5-6.5 3 3V21"/><path d="M11.5 14.5l-1-5.5 4 1.5 2 3"/><path d="M10.5 9l-3 2.5-1 3"/></svg>';
  const TRAIN='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="15" rx="3.5"/><path d="M5 10.5h14"/><path d="M8 21.5l2-4M16 21.5l-2-4"/></svg>';
- const chips=o=>`<span class="jw">${WALK}<sub>${walkMin(o.wa.d)}</sub></span>`+o.legs.map(g=>`<i>›</i><span class="jt">${TRAIN}</span><span class="mline" style="background:${esc(g.l.col)}">${esc(g.l.ref.replace(/ ?Line$/i,''))}</span>`).join('')+`<i>›</i><span class="jw">${WALK}<sub>${walkMin(o.wb.d)}</sub></span>`;
+ const chips=o=>`${isTaxi(o.wa.d)?`<span class="jw"><span class="jt" style="background:#eab308">🚕</span><sub>${walkMin(o.wa.d)}</sub></span>`:`<span class="jw">${WALK}<sub>${walkMin(o.wa.d)}</sub></span>`}`+o.legs.map(g=>`<i>›</i><span class="jt">${TRAIN}</span><span class="mline" style="background:${esc(g.l.col)}">${esc(g.l.ref.replace(/ ?Line$/i,''))}</span>`).join('')+`<i>›</i>${isTaxi(o.wb.d)?`<span class="jw"><span class="jt" style="background:#eab308">🚕</span><sub>${walkMin(o.wb.d)}</sub></span>`:`<span class="jw">${WALK}<sub>${walkMin(o.wb.d)}</sub></span>`}`;
  const gm=`${gmUrl(a,b,'transit')}`,wait=n=>Math.max(1,Math.round(n));
  out.innerHTML=`<p class="rfrom">From <b>${esc((a.name||'Start').split(',').slice(0,2).join(','))}</b> to <b>${esc((b.name||'Destination').split(',').slice(0,2).join(','))}</b></p>`+opts.map((o,k)=>{const eta=new Date(Date.now()+o.c*60000),lv=new Date(Date.now()+Math.max(0,walkMin(o.wa.d)-1)*60000);
   return `<div class="rcard mcard${k===sel?' on':''}" data-i="${k}"><div><b>${fmtT(o.c*60)}</b><span>${k?'Leave by '+tf(new Date(Date.now()+k*4*60000)):'Trains every 4–7 min'} · ${tf(new Date(eta.getTime()+(k?k*4*60000:0)))} ETA</span><div class="jrow">${chips(o)}</div></div>${k===sel?`<button type="button" class="go" data-go aria-label="Start directions">GO</button>`:''}</div>`}).join('')
@@ -958,9 +990,9 @@ function renderMetro(fit){const {a,b,opts,sel}=mCtx,best=opts[sel],out=$('dOut')
  <p class="mute" style="margin:0;font-size:13px">Metro times are estimates (about 2 min per stop plus waiting). Bus routes and live departures open in Google Maps.</p>`;
  $('dOpts').hidden=opts.length<2;$('dOpts').textContent=opts.length+' Options';
  out.querySelectorAll('[data-go]').forEach(g=>g.onclick=e=>{e.stopPropagation();goMenu(g,a,b,'transit',()=>{
-  const S=[{ic:'🟢',html:'Start',lat:a.lat,lon:a.lon}],o=best;S.push({ic:'🚶',html:`Walk to <b>${esc(o.wa.s.name)}</b> station`,lat:o.wa.s.lat,lon:o.wa.s.lon});
+  const S=[{ic:'🟢',html:'Start',lat:a.lat,lon:a.lon}],o=best;S.push({ic:isTaxi(o.wa.d)?'🚕':'🚶',html:`${isTaxi(o.wa.d)?'Taxi':'Walk'} to <b>${esc(o.wa.s.name)}</b> station`,lat:o.wa.s.lat,lon:o.wa.s.lon});
   o.legs.forEach((g,n)=>{const st=g.l.st,e2=st[g.k];S.push({ic:'🚇',html:`${n?'Change to':'Take'} <span class="mline" style="background:${esc(g.l.col)}">${esc(g.l.ref)}</span> towards <b>${esc(g.l.to)}</b> and get off at <b>${esc(e2.name)}</b>`,lat:e2.lat,lon:e2.lon})});
-  S.push({ic:'🏁',html:'Walk to your destination',lat:b.lat,lon:b.lon});for(let i=1;i<S.length;i++)S[i-1].dist=hav(S[i-1],S[i]);S[S.length-1].dist=0;
+  S.push({ic:'🏁',html:isTaxi(o.wb.d)?'Taxi to your destination':'Walk to your destination',lat:b.lat,lon:b.lon});for(let i=1;i<S.length;i++)S[i-1].dist=hav(S[i-1],S[i]);S[S.length-1].dist=0;
   const line=[[a.lat,a.lon],[o.wa.s.lat,o.wa.s.lon],...o.legs.flatMap(g=>g.l.st.slice(g.i,g.k+1).map(x=>[x.lat,x.lon])),[b.lat,b.lon]];
   startNav({steps:S,line,dest:b,mode:'metro',total:S.reduce((t,x)=>t+x.dist,0),dur:o.c*60,reroute:null})})});
  out.querySelectorAll('.mcard').forEach(c=>c.onclick=e=>{if(e.target.closest('.go'))return;const i=+c.dataset.i;if(i!==mCtx.sel){mCtx.sel=i;renderMetro(false)}});
