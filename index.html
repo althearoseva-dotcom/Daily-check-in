@@ -144,11 +144,10 @@ input,select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid 
 #mNext{border:1px solid var(--line);background:var(--panel);color:inherit;font:inherit;font-weight:700;border-radius:999px;padding:7px 12px;cursor:pointer}
 .fitl .cn{display:inline-flex;align-items:center;gap:4px;margin-top:4px;font-size:12px;color:var(--mute)}.fitl .cn i{width:11px;height:11px;border-radius:50%;font-size:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2);background:var(--x)}
 @media(max-width:600px){.fitwrap{grid-template-columns:minmax(0,1fr)}.model{max-width:240px;margin:0 auto}}
-.mstage{perspective:900px;background:radial-gradient(40% 2.2% at 50% 98%,rgba(0,0,0,.3),transparent 100%)}
-.mstage canvas{transform-origin:50% 60%;transition:transform .4s}
-.mstage.spin canvas{animation:mspin 6s ease-in-out infinite}
+.mdl3d{position:relative;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;background:radial-gradient(40% 2.2% at 50% 98%,rgba(0,0,0,.3),transparent 100%)}
+.mdl3d:active{cursor:grabbing}
+.mdl3d .hint{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);background:rgba(20,16,40,.62);color:#fff;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;pointer-events:none;transition:opacity .4s;white-space:nowrap}
 @keyframes mspin{0%,100%{transform:rotateY(-32deg)}50%{transform:rotateY(32deg)}}
-@media(prefers-reduced-motion:reduce){.mstage.spin canvas{animation-duration:14s}}
 .mbtns{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px 0 4px}
 .mbtns button{border:1px solid var(--line);background:var(--panel);color:inherit;font:inherit;font-weight:700;border-radius:999px;padding:7px 11px;cursor:pointer}
 .mbtns button[aria-pressed=true]{background:linear-gradient(135deg,#ef233c,#8b3cf6);color:#fff;border-color:transparent}
@@ -721,7 +720,7 @@ footer a{color:inherit}
   <h3 class="sub" style="margin-bottom:10px">What's the plan today?</h3>
   <div class="occ" id="occ" role="group" aria-label="Occasion"></div>
   <div class="occ" id="fitSty" role="group" aria-label="Style"></div>
-  <div class="fitwrap"><figure class="model" id="model"><div class="mstage"><canvas id="mCv" width="380" height="1200" aria-label="Model wearing the chosen colours"></canvas></div><figcaption><div class="mbtns"><button type="button" id="mNext">🎨 Other colours</button><button type="button" id="mTurn" aria-pressed="false">↻ Turn</button><button type="button" id="mSave">💾 Save look</button></div></figcaption></figure><div><div class="fitl" id="fitList"></div><div class="mchoose" id="mChoose"><h3 class="sub" style="font-size:16px">Choose your outfit colours</h3><div id="mSw"></div><button type="button" id="mReset" class="mlink" hidden>↺ Back to the suggestion</button></div></div></div>
+  <div class="fitwrap"><figure class="model" id="model"><div class="mdl3d" id="m3d"><span class="hint" id="mHint">↔ Drag to turn</span><canvas id="mCv" width="380" height="1200" aria-label="Model wearing the chosen colours"></canvas></div><figcaption><div class="mbtns"><button type="button" id="mNext">🎨 Other colours</button><button type="button" id="mTurn" aria-pressed="false">↻ Turn</button><button type="button" id="mSave">💾 Save look</button></div></figcaption></figure><div><div class="fitl" id="fitList"></div><div class="mchoose" id="mChoose"><h3 class="sub" style="font-size:16px">Choose your outfit colours</h3><div id="mSw"></div><button type="button" id="mReset" class="mlink" hidden>↺ Back to the suggestion</button></div></div></div>
   <ul class="ftips" id="fitTips"></ul>
 </section>
 <section class="card" style="margin-bottom:16px">
@@ -1800,13 +1799,40 @@ function drawModel(){const cols=fitColors(),names=['Layer','Top','Bottom','Shoes
   const T2=[0,T[1],T[2],T[3],T[4]];
   for(let i=0;i<d.length;i+=4){const r=Math.round(mk[i]/60);if(!r||r>4)continue;const c=T2[r],s=mk[i+1]/255,lum=(c[0]+c[1]+c[2])/765,lo=lum>.7?.74:lum>.4?.6:.5,f=lo+(1.1-lo)*s+(mk[i+2]-128)/255*(lum>.6?.35:.6);
    d[i]=Math.min(255,c[0]*f+(lum<.15?18*s:0));d[i+1]=Math.min(255,c[1]*f+(lum<.15?18*s:0));d[i+2]=Math.min(255,c[2]*f+(lum<.15?20*s:0))}
-  cv.width=M.w;cv.height=M.h;x.putImageData(o,0,0)}).catch(()=>{$('model').hidden=true})}
+  M.col=o;if(!M.geo)M.geo=geoOf(M);turnDraw()}).catch(()=>{$('model').hidden=true})}
 $('mNext').onclick=()=>{fitPi++;fitCus={};store.set('fitCus',fitCus);renderFit()};
 $('mSave').onclick=()=>{const cv=$('mCv'),t=document.createElement('canvas');t.width=240;t.height=320;const x=t.getContext('2d');x.fillStyle='#f1ecfa';x.fillRect(0,0,240,320);const h=316,w=h*cv.width/cv.height;x.drawImage(cv,(240-w)/2,2,w,h);
  const L=store.get('look',[]);L.unshift({img:t.toDataURL('image/jpeg',.8),d:Date.now(),o:fitOcc,s:0,sc:null,p:fitColors().map(c=>{const h=hexOf(c);return[1,3,5].map(k=>parseInt(h.slice(k,k+2),16)).join(',')})});while(L.length>12)L.pop();store.set('look',L);
  $('mSave').textContent='✓ Saved';setTimeout(()=>{$('mSave').textContent='💾 Save look'},1500);renderFit()};
 $('mReset').onclick=()=>{fitCus={};store.set('fitCus',fitCus);renderFit()};
-$('mTurn').onclick=()=>{const on=$('mTurn').getAttribute('aria-pressed')!=='true';$('mTurn').setAttribute('aria-pressed',on);$('mCv').parentNode.classList.toggle('spin',on)};
+/* drag-to-turn: each row is treated as a cylinder, so the body turns with true perspective and studio lighting */
+let mAng=0,mSpin=0,mRaf=0;
+function geoOf(M){const W=M.w,H=M.h,a=M.b.data,c=new Float32Array(H),r=new Float32Array(H);
+ for(let y=0;y<H;y++){let l=-1,rr=-1;for(let x=0;x<W;x++)if(a[(y*W+x)*4+3]>40){if(l<0)l=x;rr=x}c[y]=l<0?W/2:(l+rr)/2;r[y]=l<0?0:(rr-l)/2+2}
+ const sm=(A,k)=>{const o=new Float32Array(H);for(let y=0;y<H;y++){let s=0,n=0;for(let j=-k;j<=k;j++){const t=y+j;if(t>=0&&t<H&&A[t]>0){s+=A[t];n++}}o[y]=n?s/n:A[y]}return o};
+ return{c:sm(c,18),r:sm(r,18).map((v,i)=>r[i]>0?Math.max(v,r[i]):0)}}
+function turnDraw(){const M=MDL;if(!M||!M.col)return;const cv=$('mCv'),W=M.w,H=M.h;if(cv.width!==W){cv.width=W;cv.height=H}
+ const x=cv.getContext('2d');if(Math.abs(mAng)<.5){x.putImageData(M.col,0,0);return}
+ /* body cross-section = ellipse (depth 0.62 x width); build u_out -> u_src lookup for this angle */
+ const th=mAng*Math.PI/180,k=.62,ct=Math.cos(th),st2=Math.sin(th),ext=Math.sqrt(ct*ct+k*k*st2*st2),N=600,amax=Math.atan2(1,k*Math.abs(Math.tan(th))||1e-9),sg=th>0?1:-1;
+ const LU=new Float32Array(N+1),LS=new Float32Array(N+1),LL=new Float32Array(N+1);
+ for(let n=0;n<=N;n++){const a=sg>0?-Math.PI/2+(amax+Math.PI/2)*n/N:-amax+(Math.PI/2+amax)*n/N;LU[n]=Math.sin(a)*ct+k*Math.cos(a)*st2;LS[n]=Math.sin(a);LL[n]=Math.cos(a)*ct-Math.sin(a)*st2/k*k}
+ const T=512,TS=new Float32Array(T+1),TL=new Float32Array(T+1);let n=0;
+ for(let t=0;t<=T;t++){const u=-ext+2*ext*t/T;while(n<N&&LU[n+1]<u)n++;let v,l;if(u<=LU[0]){v=LS[0];l=.55}else if(u>=LU[N]){v=LS[N];l=.55}else{const f=(u-LU[n])/(LU[n+1]-LU[n]||1);v=LS[n]+(LS[n+1]-LS[n])*f;const nz=Math.sqrt(Math.max(0,1-(u/ext)*(u/ext)));l=.68+.32*Math.max(0,nz*.9+(u/ext)*-.3)}TS[t]=v;TL[t]=l}
+ const out=x.createImageData(W,H),d=out.data,s=M.col.data,{c,r}=M.geo;
+ for(let y=0;y<H;y++){const R=r[y];if(!R)continue;const C=c[y],row=y*W*4,x0=Math.max(0,Math.floor(C-R*ext)),x1=Math.min(W-2,Math.ceil(C+R*ext));
+  for(let X=x0;X<=x1;X++){const u=(X-C)/R;if(u<=-ext||u>=ext)continue;const tt=(u+ext)/(2*ext)*T,ti=tt|0,tf=tt-ti,us=TS[ti]+(TS[Math.min(T,ti+1)]-TS[ti])*tf,lit=TL[ti];
+   const sx=Math.max(0,Math.min(W-2,C+R*us)),ix=sx|0,f=sx-ix,i0=row+ix*4,i1=i0+4,A=s[i0+3]*(1-f)+s[i1+3]*f;if(A<2)continue;const o=row+X*4;
+   d[o]=(s[i0]*(1-f)+s[i1]*f)*lit;d[o+1]=(s[i0+1]*(1-f)+s[i1+1]*f)*lit;d[o+2]=(s[i0+2]*(1-f)+s[i1+2]*f)*lit;d[o+3]=A}}
+ x.putImageData(out,0,0)}
+function turnTo(a){mAng=Math.max(-40,Math.min(40,a));if(!mRaf)mRaf=requestAnimationFrame(()=>{mRaf=0;turnDraw()})}
+(()=>{const st=$('m3d');let sx=0,sa=0,dn=false,lastT=0;
+ st.addEventListener('pointerdown',e=>{dn=true;sx=e.clientX;sa=mAng;stopSpin();st.setPointerCapture(e.pointerId);$('mHint').style.opacity=0;const t=Date.now();if(t-lastT<300)springBack();lastT=t});
+ st.addEventListener('pointermove',e=>{if(!dn)return;turnTo(sa+(e.clientX-sx)/st.clientWidth*110)});
+ const up=()=>{dn=false};st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up)})();
+function springBack(){const a0=mAng,t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/450),e=1-Math.pow(1-k,3);turnTo(a0*(1-e));if(k<1)requestAnimationFrame(f)})(t0)}
+function stopSpin(){if(mSpin){cancelAnimationFrame(mSpin);mSpin=0}$('mTurn').setAttribute('aria-pressed','false')}
+$('mTurn').onclick=()=>{if(mSpin){stopSpin();springBack();return}$('mTurn').setAttribute('aria-pressed','true');$('mHint').style.opacity=0;const t0=performance.now(),a0=mAng;(function f(t){turnTo(a0*Math.cos((t-t0)/900)+36*Math.sin((t-t0)/1400));mSpin=requestAnimationFrame(f)})(t0)};
 const setCus=(i,c)=>{fitCus[i]=c;store.set('fitCus',fitCus);renderFit()};
 $('mSw').addEventListener('click',e=>{const b=e.target.closest('.dots button');if(b)setCus(+b.parentNode.dataset.i,b.dataset.c)});
 $('mSw').addEventListener('change',e=>{if(e.target.type==='color')setCus(+e.target.parentNode.dataset.i,e.target.value)});
