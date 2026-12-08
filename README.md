@@ -1,4 +1,4 @@
-# Althea's daily check
+# A's daily check
 
 BMI calculator, weather, air quality and location map in one page.
 
