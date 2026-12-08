@@ -715,7 +715,7 @@ function showMap(){
   const d=.012,bbox=[lon-d*1.6,lat-d,lon+d*1.6,lat+d].map(n=>n.toFixed(5)).join(',');
   $('map').innerHTML=`<iframe title="Map of your location" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat.toFixed(5)},${lon.toFixed(5)}"></iframe>`;
  }
- $('coords').innerHTML=`${lat.toFixed(4)}, ${lon.toFixed(4)}${loc.acc?` · within about ${Math.round(loc.acc)} m`:''} · <a href="https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=15/${lat}/${lon}" target="_blank" rel="noopener">open big map</a>`;
+ $('coords').innerHTML=`${lat.toFixed(4)}, ${lon.toFixed(4)}${loc.acc?` · within about ${Math.round(loc.acc)} m`:''}`;
 }
 renderStyles();
 $('mzIn').onclick=()=>lmap&&lmap.zoomIn();$('mzOut').onclick=()=>lmap&&lmap.zoomOut();
