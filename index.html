@@ -191,7 +191,7 @@ input,select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid 
 .look img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}
 .look figcaption{padding:6px 8px;font-size:12px;line-height:1.35}
 .look figcaption span{color:#f5b301}
-.look .del{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;cursor:pointer;font-size:16px}
+.look .del{position:absolute;top:6px;right:6px;width:30px;height:30px;min-width:0;min-height:0;padding:0;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;cursor:pointer;font-size:16px}
 .view{animation:rise .35s ease}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .dock{display:none}
@@ -714,14 +714,14 @@ footer a{color:inherit}
 </div>
 <div class="view" id="vFit" hidden>
 <section class="hero2 t-o" style="background:linear-gradient(150deg,#ef233c,#c81d4a 45%,#8b3cf6)">
-  <div><h2 style="margin:0">Fit Check</h2><p style="margin:6px 0 0" id="fitIntro">Outfit ideas for today's weather, a mirror check of your colours, and your saved looks.</p></div>
+  <div><h2 style="margin:0">Fit Check</h2><p style="margin:6px 0 0" id="fitIntro">Outfit ideas for today's weather, your own colour picks on the model, and your saved looks.</p></div>
   <div class="figs two" id="fitSum"></div>
 </section>
 <section class="card" style="margin-bottom:16px">
   <h3 class="sub" style="margin-bottom:10px">What's the plan today?</h3>
   <div class="occ" id="occ" role="group" aria-label="Occasion"></div>
   <div class="occ" id="fitSty" role="group" aria-label="Style"></div>
-  <div class="fitwrap"><figure class="model" id="model"><div class="mstage"><canvas id="mCv" width="380" height="1200" aria-label="Model wearing the chosen colours"></canvas></div><figcaption><div class="mbtns"><button type="button" id="mNext">🎨 Other colours</button><button type="button" id="mTurn" aria-pressed="false">↻ Turn</button></div></figcaption></figure><div><div class="fitl" id="fitList"></div><div class="mchoose" id="mChoose"><h3 class="sub" style="font-size:16px">Choose your outfit colours</h3><div id="mSw"></div><button type="button" id="mReset" class="mlink" hidden>↺ Back to the suggestion</button></div></div></div>
+  <div class="fitwrap"><figure class="model" id="model"><div class="mstage"><canvas id="mCv" width="380" height="1200" aria-label="Model wearing the chosen colours"></canvas></div><figcaption><div class="mbtns"><button type="button" id="mNext">🎨 Other colours</button><button type="button" id="mTurn" aria-pressed="false">↻ Turn</button><button type="button" id="mSave">💾 Save look</button></div></figcaption></figure><div><div class="fitl" id="fitList"></div><div class="mchoose" id="mChoose"><h3 class="sub" style="font-size:16px">Choose your outfit colours</h3><div id="mSw"></div><button type="button" id="mReset" class="mlink" hidden>↺ Back to the suggestion</button></div></div></div>
   <ul class="ftips" id="fitTips"></ul>
 </section>
 <section class="card" style="margin-bottom:16px">
@@ -730,7 +730,7 @@ footer a{color:inherit}
   <div class="shopl" id="shopLook"></div>
   <div class="brands" id="brands"></div>
 </section>
-<section class="card" style="margin-bottom:16px">
+<section class="card" style="margin-bottom:16px" hidden>
   <h3 class="sub">Mirror check</h3>
   <p class="mute" style="margin:4px 0 12px">Take a full-length photo or upload one. The site reads your outfit's colours and tells you how well they go together. Your photo never leaves this device.</p>
   <div class="mirror" id="mirror"><p>📸<br>Tap "Open camera" or "Upload photo"</p></div>
@@ -745,7 +745,7 @@ footer a{color:inherit}
 </section>
 <section class="card" style="margin-bottom:32px">
   <h3 class="sub">Your lookbook</h3>
-  <p class="mute" style="margin:4px 0 12px" id="lookNote">Saved looks stay on this device only (up to 12).</p>
+  <p class="mute" style="margin:4px 0 12px" id="lookNote">Tap "Save look" under the model to keep outfits you like. They stay on this device only (up to 12).</p>
   <div class="look" id="look"></div>
 </section>
 </div>
@@ -1802,6 +1802,9 @@ function drawModel(){const cols=fitColors(),names=['Layer','Top','Bottom','Shoes
    d[i]=Math.min(255,c[0]*f+(lum<.15?18*s:0));d[i+1]=Math.min(255,c[1]*f+(lum<.15?18*s:0));d[i+2]=Math.min(255,c[2]*f+(lum<.15?20*s:0))}
   cv.width=M.w;cv.height=M.h;x.putImageData(o,0,0)}).catch(()=>{$('model').hidden=true})}
 $('mNext').onclick=()=>{fitPi++;fitCus={};store.set('fitCus',fitCus);renderFit()};
+$('mSave').onclick=()=>{const cv=$('mCv'),t=document.createElement('canvas');t.width=240;t.height=320;const x=t.getContext('2d');x.fillStyle='#f1ecfa';x.fillRect(0,0,240,320);const h=316,w=h*cv.width/cv.height;x.drawImage(cv,(240-w)/2,2,w,h);
+ const L=store.get('look',[]);L.unshift({img:t.toDataURL('image/jpeg',.8),d:Date.now(),o:fitOcc,s:0,sc:null,p:fitColors().map(c=>{const h=hexOf(c);return[1,3,5].map(k=>parseInt(h.slice(k,k+2),16)).join(',')})});while(L.length>12)L.pop();store.set('look',L);
+ $('mSave').textContent='✓ Saved';setTimeout(()=>{$('mSave').textContent='💾 Save look'},1500);renderFit()};
 $('mReset').onclick=()=>{fitCus={};store.set('fitCus',fitCus);renderFit()};
 $('mTurn').onclick=()=>{const on=$('mTurn').getAttribute('aria-pressed')!=='true';$('mTurn').setAttribute('aria-pressed',on);$('mCv').parentNode.classList.toggle('spin',on)};
 const setCus=(i,c)=>{fitCus[i]=c;store.set('fitCus',fitCus);renderFit()};
@@ -1817,7 +1820,7 @@ function renderFit(){
  $('fitTips').innerHTML=tips.map(t=>`<li>${t}</li>`).join('');
  const L=store.get('look',[]),on=OCC.find(o=>o[0]===fitOcc);
  $('fitSum').innerHTML=w?`<div><span class="mute">Feels like</span><b>${w.deg}</b></div><div><span class="mute">UV</span><b>${Math.round(w.uv)}</b></div><div><span class="mute">Rain</span><b>${w.rain}%</b></div><div><span class="mute">Saved looks</span><b>${L.length}</b></div>`:`<div><span class="mute">Saved looks</span><b>${L.length}</b></div>`;
- $('fitIntro').textContent=w?`${on[2]} outfit for ${loc&&loc.name?loc.name.split(',')[0]:'today'}: ${P.top.toLowerCase()} with ${P.bottom.charAt(0).toLowerCase()+P.bottom.slice(1)}.`:'Outfit ideas for today\'s weather, a mirror check of your colours, and your saved looks.';
+ $('fitIntro').textContent=w?`${on[2]} outfit for ${loc&&loc.name?loc.name.split(',')[0]:'today'}: ${P.top.toLowerCase()} with ${P.bottom.charAt(0).toLowerCase()+P.bottom.slice(1)}.`:'Outfit ideas for today\'s weather, your own colour picks on the model, and your saved looks.';
  $('nO').textContent=w?on[2]+' · '+P.top.split(' or ')[0].toLowerCase():'Outfit for today';
  renderLook()}
 $('occ').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fitOcc=b.dataset.o;fitPi=0;fitCus={};store.set('fitCus',fitCus);store.set('fitOcc',fitOcc);renderFit()});
@@ -1879,7 +1882,7 @@ $('fSave').onclick=()=>{if(!fitShot)return;const L=store.get('look',[]);L.unshif
  store.set('look',L);if(store.get('look',[]).length!==L.length){while(L.length>1){L.pop();store.set('look',L);if(store.get('look',[]).length===L.length)break}}
  $('fSave').textContent='✓ Saved';setTimeout(()=>{$('fSave').textContent='💾 Save to lookbook'},1600);renderFit()};
 function renderLook(){const L=store.get('look',[]);
- $('look').innerHTML=L.length?L.map((x,i)=>{const o=OCC.find(q=>q[0]===x.o)||OCC[0];return`<figure><img src="${x.img}" alt="Saved look ${i+1}" loading="lazy"><button type="button" class="del" data-i="${i}" aria-label="Delete this look">✕</button><figcaption><b>${o[1]} ${o[2]}</b>${x.sc?' · '+x.sc.toFixed(1)+'/10':''}<br>${new Date(x.d).toLocaleDateString(undefined,{day:'numeric',month:'short'})}${x.s?' <span>'+'★'.repeat(x.s)+'</span>':''}<br>${(x.p||[]).map(c=>`<i style="display:inline-block;width:12px;height:12px;border-radius:50%;background:rgb(${c});margin-right:2px;vertical-align:middle"></i>`).join('')}</figcaption></figure>`}).join(''):'<p class="mute" style="margin:0">No looks saved yet. Take a mirror photo above and tap "Save to lookbook".</p>'}
+ $('look').innerHTML=L.length?L.map((x,i)=>{const o=OCC.find(q=>q[0]===x.o)||OCC[0];return`<figure><img src="${x.img}" alt="Saved look ${i+1}" loading="lazy"><button type="button" class="del" data-i="${i}" aria-label="Delete this look">✕</button><figcaption><b>${o[1]} ${o[2]}</b>${x.sc?' · '+x.sc.toFixed(1)+'/10':''}<br>${new Date(x.d).toLocaleDateString(undefined,{day:'numeric',month:'short'})}${x.s?' <span>'+'★'.repeat(x.s)+'</span>':''}<br>${(x.p||[]).map(c=>`<i style="display:inline-block;width:12px;height:12px;border-radius:50%;background:rgb(${c});margin-right:2px;vertical-align:middle"></i>`).join('')}</figcaption></figure>`}).join(''):'<p class="mute" style="margin:0">No looks saved yet. Choose colours on the model and tap "Save look".</p>'}
 $('look').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)return;const L=store.get('look',[]);L.splice(+b.dataset.i,1);store.set('look',L);renderFit()});
 window.addEventListener('hashchange',()=>{if(location.hash!=='#fit')fitStop()});
 renderFit();
