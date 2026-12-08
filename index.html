@@ -384,7 +384,7 @@ header img{animation:beat 2.4s ease-in-out infinite}
 @keyframes gomenu{from{transform:translateY(20px);opacity:0}}
 .gomenu>b{font-size:17px;text-align:center;margin-bottom:2px}
 .gomenu>a,.gomenu>button:not(.gox){display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:light-dark(#fff,rgba(255,255,255,.06));color:var(--ink);text-decoration:none;font-weight:700;font-size:16px;font-family:inherit;text-align:left;cursor:pointer}
-.gomenu .gi{flex:none;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.gomenu .gimg{background:#fff;overflow:hidden;padding:0}.gomenu .gimg img{width:100%;height:100%;object-fit:contain;display:block}.gomenu .gi{flex:none;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 .gomenu span:not(.gi){display:grid}.gomenu small{font-weight:500;font-size:13px;color:var(--gsub)}.gox{border-radius:12px;padding:10px;font-weight:700}
 .navbar{position:absolute;z-index:850;left:10px;right:10px;top:10px;padding:14px 16px;border-radius:20px;background:#0b6e4f;color:#fff;box-shadow:0 12px 30px -10px rgba(0,0,0,.6)}
 .nvtop{display:flex;align-items:center;gap:14px}.nvtop i{font-style:normal;font-size:34px;line-height:1}.nvtop b{display:block;font:800 28px -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif}.nvtop span{font-size:16px}
@@ -393,10 +393,10 @@ header img{animation:beat 2.4s ease-in-out infinite}
 .navfoot>div{flex:1;display:grid}.navfoot>div b{font-size:20px}.navfoot>div span{color:var(--gsub);font-size:14px}
 .navfoot button{width:46px;height:46px;border-radius:50%;padding:0;font-size:19px}.navfoot .nvend{width:auto;padding:0 20px;border-radius:99px;background:#ef233c;color:#fff;border-color:transparent;font-weight:800}
 .nvlist{flex-basis:100%;max-height:34vh;overflow:auto;margin:0}.nvlist li{cursor:pointer}.nvlist li.on{background:color-mix(in srgb,#0a84ff 14%,transparent);border-radius:10px}
-.wzmap{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:440;background:#e9e5dc}
+.wzmap{position:absolute;left:0;right:0;top:-26px;width:100%;height:calc(100% + 26px);border:0;z-index:0;background:#e9e5dc;pointer-events:none}.mstage.wzon{overflow:hidden}.mstage.wzon .leaflet-tile-pane{opacity:0}.mstage.wzon .map,.mstage.wzon .leaflet-container{background:transparent!important}
 .wztag{position:absolute;z-index:460;left:50%;transform:translateX(-50%);top:58px;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;border-radius:99px;background:rgba(17,17,20,.86);color:#fff;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .wztag button{width:28px;height:28px;min-height:0;padding:0;border-radius:50%;border:0;background:#ef233c;color:#fff;font-size:18px;line-height:1}
-#mTraffic[aria-pressed=true]{background:#ef233c;color:#fff}.mstage.wzon .mctl .mgrp+.mgrp,.mstage.wzon #mLayers,.mstage.wzon #mLoc,.mstage.wzon #wchip{display:none}.mstage.wzon .mgrp{border-radius:14px}
+#mTraffic[aria-pressed=true]{background:#ef233c;color:#fff}
 .mstage.navon .sheet,.mstage.navon .mctl,.mstage.navon #wchip{display:none}
 .rcard.on{border-color:#0a84ff}.jrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}.jrow i{font-style:normal;color:var(--gsub);font-weight:700}
 .jw{display:inline-flex;align-items:flex-end;color:var(--ink)}.jw sub{font-size:11px;font-weight:700;margin-left:-1px}.jt{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;background:#2563eb;color:#fff}
@@ -1180,8 +1180,8 @@ function goMenu(btn,a,b,tm,startHere){const old=$('goMenu');old&&old.remove();
  const m=document.createElement('div');m.id='goMenu';m.className='gomenu';m.setAttribute('role','menu');
  m.innerHTML=`<b>Start directions</b>
  <button type="button" data-g="site"><span class="gi" style="background:linear-gradient(140deg,#ef233c,#8b3cf6)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l7 19-7-4-7 4z" fill="#fff" stroke="none"/></svg></span><span>On this website<small>Turn-by-turn with your live location</small></span></button>
- <a href="${gmUrl(a,b,tm)}&dir_action=navigate" target="_blank" rel="noopener"><span class="gi" style="background:#fff"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z" fill="#ea4335"/><circle cx="12" cy="9" r="2.6" fill="#fff"/></svg></span><span>Google Maps<small>Opens the Google Maps app or site</small></span></a>
- <a href="${appleUrl(a,b,tm)}" target="_blank" rel="noopener"><span class="gi" style="background:linear-gradient(140deg,#34c759,#0a84ff)"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 3l8 18-8-5-8 5z" fill="#fff"/></svg></span><span>Apple Maps<small>Best on iPhone, iPad and Mac</small></span></a>
+ <a href="${gmUrl(a,b,tm)}&dir_action=navigate" target="_blank" rel="noopener"><span class="gi gimg"><img src="https://www.gstatic.com/images/branding/product/2x/maps_96dp.png" alt="" width="40" height="40" referrerpolicy="no-referrer"></span><span>Google Maps<small>Opens the Google Maps app or site</small></span></a>
+ <a href="${appleUrl(a,b,tm)}" target="_blank" rel="noopener"><span class="gi gimg"><img src="https://www.google.com/s2/favicons?domain=maps.apple.com&amp;sz=128" alt="" width="40" height="40" referrerpolicy="no-referrer"></span><span>Apple Maps<small>Best on iPhone, iPad and Mac</small></span></a>
  <button type="button" data-g="x" class="gox">Cancel</button>`;
  $('sheet').appendChild(m);
  m.querySelector('[data-g=site]').onclick=()=>{m.remove();startHere()};
@@ -1243,13 +1243,17 @@ function navFromRoute(){const {a,b,rs,sel,mode}=rCtx,r=rs[sel];
 
 /* live traffic and accident reports: official Waze live map embed */
 function setTraffic(on){const st=$('mstage');let f=$('wzMap');
- $('mTraffic').setAttribute('aria-pressed',on);
- st.classList.toggle('wzon',on);
- if(!on){f&&f.remove();$('wzTag')&&$('wzTag').remove();return}
- const c=NAV&&NAV.pos?NAV.pos:(lmap?{lat:lmap.getCenter().lat,lon:lmap.getCenter().lng}:(loc||{lat:25.2048,lon:55.2708})),z=Math.min(17,Math.max(10,lmap?Math.round(lmap.getZoom()):13));
- if(!f){f=document.createElement('iframe');f.id='wzMap';f.className='wzmap';f.title='Live traffic and accidents';f.loading='lazy';f.allow='geolocation';st.appendChild(f);
-  const t=document.createElement('div');t.id='wzTag';t.className='wztag';t.innerHTML='<span>🚦 Live traffic · 🚨 accidents and hazards</span><button type="button" aria-label="Close traffic">×</button>';st.appendChild(t);t.querySelector('button').onclick=()=>setTraffic(false)}
- f.src=`https://embed.waze.com/iframe?zoom=${z}&lat=${c.lat.toFixed(5)}&lon=${c.lon.toFixed(5)}&ct=livemap`}
+ $('mTraffic').setAttribute('aria-pressed',on);st.classList.toggle('wzon',on);
+ if(!on){f&&f.remove();$('wzTag')&&$('wzTag').remove();lmap&&lmap.off('moveend',wzSync);return}
+ if(!f){f=document.createElement('iframe');f.id='wzMap';f.className='wzmap';f.title='Live traffic and accidents';f.tabIndex=-1;st.insertBefore(f,$('map'));
+  const t=document.createElement('div');t.id='wzTag';t.className='wztag';t.innerHTML='<span>🚦 Live traffic · 🚨 accidents</span><button type="button" aria-label="Close traffic">×</button>';st.appendChild(t);t.querySelector('button').onclick=()=>setTraffic(false)}
+ if(lmap){lmap.off('moveend',wzSync);lmap.on('moveend',wzSync);if(lmap.getZoom()>17)lmap.setZoom(17)}
+ wzSync(true)}
+/* the traffic map sits under our map; our route and pins stay on top, and it follows when you move the map */
+let wzT=null;
+function wzSync(now){clearTimeout(wzT);wzT=setTimeout(()=>{const f=$('wzMap');if(!f)return;
+ const c=NAV&&NAV.pos&&!lmap?NAV.pos:(lmap?{lat:lmap.getCenter().lat,lon:lmap.getCenter().lng}:(loc||{lat:25.2048,lon:55.2708})),z=Math.min(17,Math.max(3,lmap?Math.round(lmap.getZoom()):13));
+ const u=`https://embed.waze.com/iframe?zoom=${z}&lat=${c.lat.toFixed(5)}&lon=${c.lon.toFixed(5)}&ct=livemap`;if(f.src!==u)f.src=u},now===true?0:450)}
 $('mTraffic').onclick=()=>setTraffic($('mTraffic').getAttribute('aria-pressed')!=='true');
 
 /* local time of the shown place */
