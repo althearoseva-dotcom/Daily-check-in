@@ -392,6 +392,9 @@ header img{animation:beat 2.4s ease-in-out infinite}
 .navfoot{position:absolute;z-index:850;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 14px;border-radius:20px;background:var(--panel);box-shadow:0 12px 30px -10px rgba(0,0,0,.6);border:1px solid var(--line)}
 .navfoot>div{flex:1;display:grid}.navfoot>div b{font-size:20px}.navfoot>div span{color:var(--gsub);font-size:14px}
 .navfoot button{width:46px;height:46px;border-radius:50%;padding:0;font-size:19px}.navfoot .nvend{width:auto;padding:0 20px;border-radius:99px;background:#ef233c;color:#fff;border-color:transparent;font-weight:800}
+.nvpick{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;padding-top:6px;border-top:1px solid var(--line)}.nvpick b{flex-basis:100%;font-size:14px}
+.nvpick button{width:auto!important;height:auto!important;border-radius:99px!important;padding:8px 12px!important;font-size:14px!important;font-weight:700;display:inline-flex;align-items:center;gap:7px}
+.nvpick i{width:16px;height:16px;border-radius:50%;border:1px solid rgba(0,0,0,.2)}.nvpick button[aria-pressed=true]{background:#0a84ff;color:#fff;border-color:transparent}
 .nvlist{flex-basis:100%;max-height:34vh;overflow:auto;margin:0}.nvlist li{cursor:pointer}.nvlist li.on{background:color-mix(in srgb,#0a84ff 14%,transparent);border-radius:10px}
 .wzmap{position:absolute;left:-100%;top:calc(-100% - 26px);width:300%;height:calc(300% + 26px);will-change:transform;transition:opacity .2s;border:0;z-index:0;background:#e9e5dc;pointer-events:none}.mstage.wzon{overflow:hidden}.mstage.wzon .leaflet-tile-pane{opacity:0}.mstage.wzon .map,.mstage.wzon .leaflet-container{background:transparent!important}
 .wztag{position:absolute;z-index:460;left:50%;transform:translateX(-50%);top:58px;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;border-radius:99px;background:rgba(17,17,20,.86);color:#fff;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.35)}
@@ -1197,17 +1200,23 @@ function startNav(o){/* o={steps,line:[[lat,lon]...],dest,mode,total,dur,reroute
  const bar=document.createElement('div');bar.id='navBar';bar.className='navbar';
  bar.innerHTML=`<div class="nvtop"><i id="nvIc">⬆️</i><div><b id="nvDist">Starting…</b><span id="nvTxt">Getting your location</span></div></div><div class="nvnext" id="nvNext"></div>`;
  const foot=document.createElement('div');foot.id='navFoot';foot.className='navfoot';
- foot.innerHTML=`<div><b id="nvEta">--</b><span id="nvLeft">--</span></div><button type="button" id="nvVoice" aria-pressed="${NAV.voice}" aria-label="Voice directions">${NAV.voice?'🔊':'🔇'}</button><button type="button" id="nvSteps" aria-label="Show steps">☰</button><button type="button" id="nvEnd" class="nvend">End</button>
+ foot.innerHTML=`<div><b id="nvEta">--</b><span id="nvLeft">--</span></div><button type="button" id="nvVoice" aria-pressed="${NAV.voice}" aria-label="Voice directions">${NAV.voice?'🔊':'🔇'}</button><button type="button" id="nvMap" aria-label="Choose map" aria-expanded="false">🗺️</button><button type="button" id="nvSteps" aria-label="Show steps">☰</button><button type="button" id="nvEnd" class="nvend">End</button>
  <ol class="dsteps nvlist" id="nvList" hidden>${o.steps.map((s,i)=>`<li data-i="${i}"><i>${s.ic}</i><span>${s.html}</span><span>${s.dist?fmtD(s.dist):''}</span></li>`).join('')}</ol>`;
  $('mstage').append(bar,foot);
  $('nvEnd').onclick=()=>stopNav();
  $('nvVoice').onclick=()=>{NAV.voice=!NAV.voice;store.set('navVoice',NAV.voice);$('nvVoice').textContent=NAV.voice?'🔊':'🔇';$('nvVoice').setAttribute('aria-pressed',NAV.voice);if(!NAV.voice)try{speechSynthesis.cancel()}catch(e){}};
  $('nvSteps').onclick=()=>{$('nvList').hidden=!$('nvList').hidden};
+ $('nvMap').onclick=()=>{let p=$('nvMapPick');if(p){p.remove();$('nvMap').setAttribute('aria-expanded','false');return}
+  p=document.createElement('div');p.id='nvMapPick';p.className='nvpick';$('nvMap').setAttribute('aria-expanded','true');
+  const tr=$('mTraffic').getAttribute('aria-pressed')==='true',opts=[['traffic','🚦 Live traffic','#ef233c'],...Object.entries(MS).map(([k,v])=>[k,(v.hd?'HD ':'')+v.n,v.c])];
+  p.innerHTML='<b>Map for directions</b>'+opts.map(([k,n,c])=>`<button type="button" data-k="${k}" aria-pressed="${k==='traffic'?tr:(!tr&&k===mstyle)}"><i style="background:${c}"></i>${esc(n)}</button>`).join('');
+  $('navFoot').appendChild(p);
+  p.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='traffic')setTraffic(true);else{setTraffic(false);mstyle=k;store.set('mstyle',k);renderStyles();setStyle()}store.set('navMap',k);p.remove();$('nvMap').setAttribute('aria-expanded','false')})};
  $('nvList').querySelectorAll('li').forEach(li=>li.onclick=()=>{NAV.idx=+li.dataset.i;NAV.last=-1;navShow(NAV.pos)});
  try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>{if(NAV)NAV.lock=l}).catch(()=>{})}catch(e){}
  $('mstage').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});
  navShow(null);
- NAV.trafWas=$('mTraffic').getAttribute('aria-pressed')==='true';setTraffic(true);
+ NAV.trafWas=$('mTraffic').getAttribute('aria-pressed')==='true';{const nm=store.get('navMap','traffic');if(nm==='traffic')setTraffic(true);else if(MS[nm]){setTraffic(false);mstyle=nm;renderStyles();setStyle()}}
  if(!navigator.geolocation){$('nvTxt').textContent='This browser can\'t share your location. Use the steps list.';return}
  NAV.watch=navigator.geolocation.watchPosition(p=>navUpdate({lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,hd:p.coords.heading}),
   e=>{$('nvTxt').textContent=e.code===1?'Allow location to follow along. You can still use the steps list.':'Looking for GPS signal…'},{enableHighAccuracy:true,maximumAge:2000,timeout:20000})}
