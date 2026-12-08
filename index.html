@@ -800,7 +800,7 @@ footer a{color:inherit}
  <p class="mute" style="margin:6px 0 0;font-size:13px">Auto follows your phone or computer.</p></section>
  <section id="acct"><h3>Account</h3>
   <div id="acOff"><p class="mute" style="margin:0 0 8px;font-size:13px" id="acNote">Sign in to keep your profile, saved places and looks on every device.</p>
-   <div class="pfg"><label>Email<input id="acEmail" type="email" autocomplete="email" placeholder="you@example.com"></label><label>Password<input id="acPw" type="password" autocomplete="current-password" placeholder="6+ characters"></label></div>
+   <div class="pfg"><label id="acNameL" hidden>Your name<input id="acName" autocomplete="name" placeholder="Your name"></label><label>Email<input id="acEmail" type="email" autocomplete="email" placeholder="you@example.com"></label><label>Password<input id="acPw" type="password" autocomplete="current-password" placeholder="6+ characters"></label></div>
    <div class="bar" style="margin-top:10px"><button type="button" class="pri" id="acIn">Sign in</button><button type="button" id="acUp">Create account</button><button type="button" id="acForgot" class="mlink">Forgot password?</button></div></div>
   <div id="acOn" hidden><p style="margin:0 0 8px">Signed in as <b id="acWho"></b></p><p class="mute" style="margin:0 0 8px;font-size:13px" id="acSync">Synced</p><button type="button" id="acOut">Sign out</button></div>
   <p id="acMsg" class="mute" style="margin:8px 0 0;font-size:13px"></p></section>
@@ -2089,7 +2089,28 @@ if(loc){useLoc(loc,loc.name);locate()}else locate();
 /* ---------- real sign-in (Firebase Auth + Firestore sync) ---------- */
 const FB_CONFIG=null; // paste Althea's Firebase web config here: {apiKey:'…',authDomain:'…',projectId:'…',appId:'…'}
 const $=id=>document.getElementById(id),msg=t=>{$('acMsg').textContent=t};
-if(!FB_CONFIG){$('acNote').textContent='Sign-in is almost ready: it switches on once the Firebase setup is added.';['acIn','acUp','acForgot'].forEach(i=>$(i).disabled=true)}
+if(!FB_CONFIG){
+ /* device account until Firebase is connected: password is hashed (PBKDF2) and kept on this device */
+ const G=k=>{try{return JSON.parse(localStorage.getItem('dc_'+k))}catch(e){return null}},S=(k,v)=>v==null?localStorage.removeItem('dc_'+k):localStorage.setItem('dc_'+k,JSON.stringify(v));
+ const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+ const hash=async(pw,salt)=>hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:150000,hash:'SHA-256'},await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']),256));
+ const ok=em=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em);let mode='in';
+ const ui=()=>{const a=G('acct'),on=a&&G('session')===a.email;$('acOff').hidden=on;$('acOn').hidden=!on;
+  $('acNote').textContent=a?'Sign in to your account on this device.':'Create your account. It is kept on this device; sign-in from other devices comes once cloud sync is connected.';
+  $('acNameL').hidden=!(mode==='up'||!a);$('acIn').textContent=a&&mode!=='up'?'Sign in':'Create account';$('acUp').hidden=true;$('acForgot').hidden=!a;
+  $('acPw').autocomplete=a&&mode!=='up'?'current-password':'new-password';
+  if(on){$('acWho').textContent=(a.name?a.name+' · ':'')+a.email;$('acSync').textContent='Saved on this device'}
+  const p=G('profile'),w=$('setWho');w.textContent=on?'👤 '+(a.name||(p&&p.name)||a.email.split('@')[0]):a?'👤 Sign in':'👤 Create account'};
+ $('acIn').onclick=async()=>{const em=$('acEmail').value.trim().toLowerCase(),pw=$('acPw').value,a=G('acct');
+  if(!ok(em)){msg('Please type a valid email.');return}if(pw.length<6){msg('Use at least 6 characters for the password.');return}
+  if(!a||mode==='up'){const nm=$('acName').value.trim().slice(0,40);if(!nm){msg('Please type your name.');$('acName').focus();return}
+   const salt=hex(crypto.getRandomValues(new Uint8Array(16)));S('acct',{email:em,name:nm,salt,hash:await hash(pw,salt),created:Date.now()});S('session',em);
+   const p=G('profile')||{};p.name=p.name||nm;S('profile',p);mode='in';$('acPw').value='';msg('✓ Account created. Welcome, '+nm+'!');ui();return}
+  if(em!==a.email||await hash(pw,a.salt)!==a.hash){msg('Wrong email or password.');return}S('session',em);$('acPw').value='';msg('✓ Signed in. Hi '+(a.name||'')+'!');ui()};
+ $('acOut').onclick=()=>{S('session',null);msg('Signed out.');ui()};
+ $('acForgot').onclick=()=>{const b=$('acForgot');if(b.textContent!=='Tap again to remove the account'){b.textContent='Tap again to remove the account';msg('This removes the account login from this device so you can create it again. Your saved data stays.');return}S('acct',null);S('session',null);b.textContent='Forgot password?';mode='up';msg('Account removed. Create it again below.');ui()};
+ ui();$('setBtn').addEventListener('click',()=>setTimeout(ui,0));
+}
 else{
  const V='10.12.2',[{initializeApp},A,F]=await Promise.all(['app','auth','firestore'].map(m=>import(`https://www.gstatic.com/firebasejs/${V}/firebase-${m}.js`)));
  const app=initializeApp(FB_CONFIG),auth=A.getAuth(app),db=F.getFirestore(app);
