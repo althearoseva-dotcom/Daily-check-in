@@ -393,6 +393,10 @@ header img{animation:beat 2.4s ease-in-out infinite}
 .navfoot>div{flex:1;display:grid}.navfoot>div b{font-size:20px}.navfoot>div span{color:var(--gsub);font-size:14px}
 .navfoot button{width:46px;height:46px;border-radius:50%;padding:0;font-size:19px}.navfoot .nvend{width:auto;padding:0 20px;border-radius:99px;background:#ef233c;color:#fff;border-color:transparent;font-weight:800}
 .nvlist{flex-basis:100%;max-height:34vh;overflow:auto;margin:0}.nvlist li{cursor:pointer}.nvlist li.on{background:color-mix(in srgb,#0a84ff 14%,transparent);border-radius:10px}
+.wzmap{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:440;background:#e9e5dc}
+.wztag{position:absolute;z-index:460;left:50%;transform:translateX(-50%);top:58px;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;border-radius:99px;background:rgba(17,17,20,.86);color:#fff;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.wztag button{width:28px;height:28px;min-height:0;padding:0;border-radius:50%;border:0;background:#ef233c;color:#fff;font-size:18px;line-height:1}
+#mTraffic[aria-pressed=true]{background:#ef233c;color:#fff}
 .mstage.navon .sheet,.mstage.navon .mctl,.mstage.navon #wchip{display:none}
 .rcard.on{border-color:#0a84ff}.jrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}.jrow i{font-style:normal;color:var(--gsub);font-weight:700}
 .jw{display:inline-flex;align-items:flex-end;color:var(--ink)}.jw sub{font-size:11px;font-weight:700;margin-left:-1px}.jt{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;background:#2563eb;color:#fff}
@@ -500,7 +504,7 @@ footer a{color:inherit}
       <div class="map" id="map"></div>
       <div class="wchip" id="wchip" hidden></div>
       <div class="mctl">
-        <div class="mgrp"><button type="button" id="mLayers" aria-label="Map styles" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></button><button type="button" id="mLoc" aria-label="Show my location"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L3 10.5l7.5 3 3 7.5z" fill="currentColor" stroke="none"/></svg></button></div>
+        <div class="mgrp"><button type="button" id="mLayers" aria-label="Map styles" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></button><button type="button" id="mTraffic" aria-label="Live traffic and accidents" aria-pressed="false" title="Live traffic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2.5" width="8" height="19" rx="3"/><circle cx="12" cy="7" r="1.6" fill="#ef4444" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="#f59e0b" stroke="none"/><circle cx="12" cy="17" r="1.6" fill="#22c55e" stroke="none"/></svg></button><button type="button" id="mLoc" aria-label="Show my location"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L3 10.5l7.5 3 3 7.5z" fill="currentColor" stroke="none"/></svg></button></div>
         <div class="mgrp"><button type="button" id="mzIn" aria-label="Zoom in"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="mzOut" aria-label="Zoom out"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button></div>
       </div>
       <div class="mpop" id="mpop" hidden><div class="mpoph"><b>Choose a map</b><button type="button" id="mpopx" aria-label="Close">×</button></div><div class="mstyles" id="mstyles" role="group" aria-label="Map style"></div></div>
@@ -1161,12 +1165,13 @@ function startNav(o){/* o={steps,line:[[lat,lon]...],dest,mode,total,dur,reroute
  const bar=document.createElement('div');bar.id='navBar';bar.className='navbar';
  bar.innerHTML=`<div class="nvtop"><i id="nvIc">⬆️</i><div><b id="nvDist">Starting…</b><span id="nvTxt">Getting your location</span></div></div><div class="nvnext" id="nvNext"></div>`;
  const foot=document.createElement('div');foot.id='navFoot';foot.className='navfoot';
- foot.innerHTML=`<div><b id="nvEta">--</b><span id="nvLeft">--</span></div><button type="button" id="nvVoice" aria-pressed="${NAV.voice}" aria-label="Voice directions">${NAV.voice?'🔊':'🔇'}</button><button type="button" id="nvSteps" aria-label="Show steps">☰</button><button type="button" id="nvEnd" class="nvend">End</button>
+ foot.innerHTML=`<div><b id="nvEta">--</b><span id="nvLeft">--</span></div><button type="button" id="nvVoice" aria-pressed="${NAV.voice}" aria-label="Voice directions">${NAV.voice?'🔊':'🔇'}</button><button type="button" id="nvSteps" aria-label="Show steps">☰</button><button type="button" id="nvTraffic" aria-label="Live traffic">🚦</button><button type="button" id="nvEnd" class="nvend">End</button>
  <ol class="dsteps nvlist" id="nvList" hidden>${o.steps.map((s,i)=>`<li data-i="${i}"><i>${s.ic}</i><span>${s.html}</span><span>${s.dist?fmtD(s.dist):''}</span></li>`).join('')}</ol>`;
  $('mstage').append(bar,foot);
  $('nvEnd').onclick=()=>stopNav();
  $('nvVoice').onclick=()=>{NAV.voice=!NAV.voice;store.set('navVoice',NAV.voice);$('nvVoice').textContent=NAV.voice?'🔊':'🔇';$('nvVoice').setAttribute('aria-pressed',NAV.voice);if(!NAV.voice)try{speechSynthesis.cancel()}catch(e){}};
  $('nvSteps').onclick=()=>{$('nvList').hidden=!$('nvList').hidden};
+ $('nvTraffic').onclick=()=>setTraffic($('mTraffic').getAttribute('aria-pressed')!=='true');
  $('nvList').querySelectorAll('li').forEach(li=>li.onclick=()=>{NAV.idx=+li.dataset.i;NAV.last=-1;navShow(NAV.pos)});
  try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>{if(NAV)NAV.lock=l}).catch(()=>{})}catch(e){}
  $('mstage').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});
@@ -1203,6 +1208,16 @@ function stopNav(quiet){if(!NAV)return;try{NAV.watch!=null&&navigator.geolocatio
 function navFromRoute(){const {a,b,rs,sel,mode}=rCtx,r=rs[sel];
  startNav({steps:navStepsFromRoute(r),line:r.geometry.coordinates.map(c=>[c[1],c[0]]),dest:b,mode,total:r.distance,dur:r.duration,
   reroute:async p=>{dFromP={name:'My location',lat:p.lat,lon:p.lon,mine:1};const keep=NAV;await getRoute(true);if(rCtx&&keep){const r2=rCtx.rs[rCtx.sel];keep.steps=navStepsFromRoute(r2);keep.line=r2.geometry.coordinates.map(c=>[c[1],c[0]]);keep.total=r2.distance;keep.dur=r2.duration;keep.idx=0;keep.last=-1;$('nvList').innerHTML=keep.steps.map((s,i)=>`<li data-i="${i}"><i>${s.ic}</i><span>${s.html}</span><span>${s.dist?fmtD(s.dist):''}</span></li>`).join('');navShow(keep.pos)}}})}
+
+/* live traffic and accident reports: official Waze live map embed */
+function setTraffic(on){const st=$('mstage');let f=$('wzMap');
+ $('mTraffic').setAttribute('aria-pressed',on);
+ if(!on){f&&f.remove();$('wzTag')&&$('wzTag').remove();return}
+ const c=NAV&&NAV.pos?NAV.pos:(lmap?{lat:lmap.getCenter().lat,lon:lmap.getCenter().lng}:(loc||{lat:25.2048,lon:55.2708})),z=Math.min(17,Math.max(10,lmap?Math.round(lmap.getZoom()):13));
+ if(!f){f=document.createElement('iframe');f.id='wzMap';f.className='wzmap';f.title='Live traffic and accidents';f.loading='lazy';f.allow='geolocation';st.appendChild(f);
+  const t=document.createElement('div');t.id='wzTag';t.className='wztag';t.innerHTML='<span>🚦 Live traffic · 🚨 accidents and hazards</span><button type="button" aria-label="Close traffic">×</button>';st.appendChild(t);t.querySelector('button').onclick=()=>setTraffic(false)}
+ f.src=`https://embed.waze.com/iframe?zoom=${z}&lat=${c.lat.toFixed(5)}&lon=${c.lon.toFixed(5)}&ct=livemap`}
+$('mTraffic').onclick=()=>setTraffic($('mTraffic').getAttribute('aria-pressed')!=='true');
 
 /* local time of the shown place */
 let clockT=null;
