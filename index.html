@@ -380,6 +380,20 @@ header img{animation:beat 2.4s ease-in-out infinite}
 .mstage:has(.rcard) #dGo{display:none}
 .sheet #dOut{padding:10px 0 0}
 .rcard{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12px;padding:14px 14px 14px 16px;border-radius:18px;background:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.08));border:2px solid transparent;cursor:pointer}
+.gomenu{position:absolute;left:10px;right:10px;bottom:10px;z-index:900;display:grid;gap:8px;padding:14px;border-radius:22px;background:var(--panel);box-shadow:0 18px 50px -12px rgba(0,0,0,.6);border:1px solid var(--line);animation:gomenu .22s ease-out}
+@keyframes gomenu{from{transform:translateY(20px);opacity:0}}
+.gomenu>b{font-size:17px;text-align:center;margin-bottom:2px}
+.gomenu>a,.gomenu>button:not(.gox){display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:light-dark(#fff,rgba(255,255,255,.06));color:var(--ink);text-decoration:none;font-weight:700;font-size:16px;font-family:inherit;text-align:left;cursor:pointer}
+.gomenu .gi{flex:none;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.gomenu span:not(.gi){display:grid}.gomenu small{font-weight:500;font-size:13px;color:var(--gsub)}.gox{border-radius:12px;padding:10px;font-weight:700}
+.navbar{position:absolute;z-index:850;left:10px;right:10px;top:10px;padding:14px 16px;border-radius:20px;background:#0b6e4f;color:#fff;box-shadow:0 12px 30px -10px rgba(0,0,0,.6)}
+.nvtop{display:flex;align-items:center;gap:14px}.nvtop i{font-style:normal;font-size:34px;line-height:1}.nvtop b{display:block;font:800 28px -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif}.nvtop span{font-size:16px}
+.navbar .mline{color:#fff}.nvnext{margin-top:8px;font-size:14px;opacity:.85}.nvnext:empty{display:none}
+.navfoot{position:absolute;z-index:850;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 14px;border-radius:20px;background:var(--panel);box-shadow:0 12px 30px -10px rgba(0,0,0,.6);border:1px solid var(--line)}
+.navfoot>div{flex:1;display:grid}.navfoot>div b{font-size:20px}.navfoot>div span{color:var(--gsub);font-size:14px}
+.navfoot button{width:46px;height:46px;border-radius:50%;padding:0;font-size:19px}.navfoot .nvend{width:auto;padding:0 20px;border-radius:99px;background:#ef233c;color:#fff;border-color:transparent;font-weight:800}
+.nvlist{flex-basis:100%;max-height:34vh;overflow:auto;margin:0}.nvlist li{cursor:pointer}.nvlist li.on{background:color-mix(in srgb,#0a84ff 14%,transparent);border-radius:10px}
+.mstage.navon .sheet,.mstage.navon .mctl,.mstage.navon #wchip{display:none}
 .rcard.on{border-color:#0a84ff}.jrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}.jrow i{font-style:normal;color:var(--gsub);font-weight:700}
 .jw{display:inline-flex;align-items:flex-end;color:var(--ink)}.jw sub{font-size:11px;font-weight:700;margin-left:-1px}.jt{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;background:#2563eb;color:#fff}
 .jrow .mline{font:800 15px -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;padding:3px 9px;border-radius:5px;color:#fff}
@@ -388,7 +402,7 @@ header img{animation:beat 2.4s ease-in-out infinite}
 .rcard b{display:block;font:700 22px -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif}
 .rcard span,.rcard small{display:block;color:var(--gsub);font-size:15px}
 .rcard small{font-size:14px}
-.go{display:grid;place-items:center;width:78px;height:78px;border-radius:16px;background:linear-gradient(180deg,#3ddc6b,#28c050);color:#fff;font:700 26px -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;text-decoration:none;box-shadow:0 8px 18px -8px #28c050}
+.go{border:0;cursor:pointer;display:grid;place-items:center;width:78px;height:78px;border-radius:16px;background:linear-gradient(180deg,#3ddc6b,#28c050);color:#fff;font:700 26px -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;text-decoration:none;box-shadow:0 8px 18px -8px #28c050}
 .rsteps{border-radius:16px;background:light-dark(rgba(255,255,255,.6),rgba(255,255,255,.06));padding:4px 10px}
 .rsteps summary{cursor:pointer;padding:10px 4px;font-weight:600;color:#0a84ff;list-style:none}
 .rsteps summary::-webkit-details-marker{display:none}.rsteps summary::after{content:none!important}.rsteps[open] summary{color:var(--gsub)}
@@ -934,11 +948,17 @@ function renderMetro(fit){const {a,b,opts,sel}=mCtx,best=opts[sel],out=$('dOut')
  const chips=o=>`<span class="jw">${WALK}<sub>${walkMin(o.wa.d)}</sub></span>`+o.legs.map(g=>`<i>›</i><span class="jt">${TRAIN}</span><span class="mline" style="background:${esc(g.l.col)}">${esc(g.l.ref.replace(/ ?Line$/i,''))}</span>`).join('')+`<i>›</i><span class="jw">${WALK}<sub>${walkMin(o.wb.d)}</sub></span>`;
  const gm=`${gmUrl(a,b,'transit')}`,wait=n=>Math.max(1,Math.round(n));
  out.innerHTML=`<p class="rfrom">From <b>${esc((a.name||'Start').split(',').slice(0,2).join(','))}</b> to <b>${esc((b.name||'Destination').split(',').slice(0,2).join(','))}</b></p>`+opts.map((o,k)=>{const eta=new Date(Date.now()+o.c*60000),lv=new Date(Date.now()+Math.max(0,walkMin(o.wa.d)-1)*60000);
-  return `<div class="rcard mcard${k===sel?' on':''}" data-i="${k}"><div><b>${fmtT(o.c*60)}</b><span>${k?'Leave by '+tf(new Date(Date.now()+k*4*60000)):'Trains every 4–7 min'} · ${tf(new Date(eta.getTime()+(k?k*4*60000:0)))} ETA</span><div class="jrow">${chips(o)}</div></div>${k===sel?`<a class="go" href="${gm}&dir_action=navigate" target="_blank" rel="noopener" aria-label="Start transit navigation in Google Maps">GO</a>`:''}</div>`}).join('')
+  return `<div class="rcard mcard${k===sel?' on':''}" data-i="${k}"><div><b>${fmtT(o.c*60)}</b><span>${k?'Leave by '+tf(new Date(Date.now()+k*4*60000)):'Trains every 4–7 min'} · ${tf(new Date(eta.getTime()+(k?k*4*60000:0)))} ETA</span><div class="jrow">${chips(o)}</div></div>${k===sel?`<button type="button" class="go" data-go aria-label="Start directions">GO</button>`:''}</div>`}).join('')
  +`<details class="rsteps"><summary>Show ${steps.length} steps</summary><ol class="dsteps">${steps.map(([i,t,d])=>`<li><i>${i}</i><span>${t}</span><span>${d}</span></li>`).join('')}</ol></details>
  <div class="dlinks"><a href="${gm}" target="_blank" rel="noopener">Buses and live times in Google Maps</a></div>
  <p class="mute" style="margin:0;font-size:13px">Metro times are estimates (about 2 min per stop plus waiting). Bus routes and live departures open in Google Maps.</p>`;
  $('dOpts').hidden=opts.length<2;$('dOpts').textContent=opts.length+' Options';
+ out.querySelectorAll('[data-go]').forEach(g=>g.onclick=e=>{e.stopPropagation();goMenu(g,a,b,'transit',()=>{
+  const S=[{ic:'🟢',html:'Start',lat:a.lat,lon:a.lon}],o=best;S.push({ic:'🚶',html:`Walk to <b>${esc(o.wa.s.name)}</b> station`,lat:o.wa.s.lat,lon:o.wa.s.lon});
+  o.legs.forEach((g,n)=>{const st=g.l.st,e2=st[g.k];S.push({ic:'🚇',html:`${n?'Change to':'Take'} <span class="mline" style="background:${esc(g.l.col)}">${esc(g.l.ref)}</span> towards <b>${esc(g.l.to)}</b> and get off at <b>${esc(e2.name)}</b>`,lat:e2.lat,lon:e2.lon})});
+  S.push({ic:'🏁',html:'Walk to your destination',lat:b.lat,lon:b.lon});for(let i=1;i<S.length;i++)S[i-1].dist=hav(S[i-1],S[i]);S[S.length-1].dist=0;
+  const line=[[a.lat,a.lon],[o.wa.s.lat,o.wa.s.lon],...o.legs.flatMap(g=>g.l.st.slice(g.i,g.k+1).map(x=>[x.lat,x.lon])),[b.lat,b.lon]];
+  startNav({steps:S,line,dest:b,mode:'metro',total:S.reduce((t,x)=>t+x.dist,0),dur:o.c*60,reroute:null})})});
  out.querySelectorAll('.mcard').forEach(c=>c.onclick=e=>{if(e.target.closest('.go'))return;const i=+c.dataset.i;if(i!==mCtx.sel){mCtx.sel=i;renderMetro(false)}});
 }
 const gLink=(a,b,m)=>`<div class="dlinks"><a href="https://www.google.com/maps/dir/?api=1&origin=${a.lat},${a.lon}&destination=${b.lat},${b.lon}&travelmode=${m}" target="_blank" rel="noopener">Open in Google Maps (${m==='transit'?'public transport':m})</a></div>`;
@@ -950,7 +970,7 @@ function tripTip(a,b,dist){let t='',m='';
  else if(dMode!=='metro'&&dist>4000&&inDubai(a)&&inDubai(b)&&nearSt(a)<1200&&nearSt(b)<1200){t=`Both places are close to a metro station. The metro skips the traffic.`;m='metro'}
  return t?`<div class="dtip"><span>💡 <b>Suggestion:</b> ${t}</span><button type="button" data-sw="${m}">Try ${{foot:'Walk',car:'Car',metro:'Metro',bike:'Bike',fly:'Fly'}[m]}</button></div>`:''}
 function bindTip(){$('dOut').querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>document.querySelector(`.dmode button[data-m="${b.dataset.sw}"]`).click())}
-async function getRoute(){
+async function getRoute(silent){
  const out=$('dOut');out.innerHTML='<span class="mute">Finding the best route…</span>';
  const apPick=(inp,cur)=>{if(cur||dMode!=='fly')return null;const t=inp.value.trim(),m=apMatch(t.split(',')[0])[0];return m&&(m.c===t.toUpperCase()||nrm(m.city).startsWith(nrm(t.split(',')[0])))?{name:apLabel(m),lat:m.lat,lon:m.lon}:null};
  const a=apPick($('dFrom'),dFromP)||await pick($('dFrom'),dFromP),b=apPick($('dTo'),dToP)||await pick($('dTo'),dToP);
@@ -972,8 +992,8 @@ async function getRoute(){
   ext.forEach(r=>{if(r&&r.duration<f.duration*1.45&&r.distance<f.distance*1.5&&!rs0.some(q=>Math.abs(q.distance-r.distance)<q.distance*.04))rs0.push(r)})}
  const rs=rs0.length?rs0.slice(0,3):null;
  if(!rs){out.innerHTML='<span class="mute">No route found between these places for this travel mode.</span>'+(hav(a,b)>150000?'<div class="dtip"><span>✈️ <b>Suggestion:</b> these places are far apart. You can fly instead.</span><button type="button" data-sw="fly">Try Fly</button></div>':'');bindTip();$('dOpts').hidden=true;return}
- rCtx={a,b,rs,sel:0,mode:dMode};drawRoutes(true);renderRoutes();
- $('mstage').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});
+ rCtx={a,b,rs,sel:0,mode:dMode};drawRoutes(!silent);renderRoutes();
+ if(!silent)$('mstage').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});
 }
 let rCtx=null;
 const gmUrl=(a,b,m)=>`https://www.google.com/maps/dir/?api=1&origin=${a.lat},${a.lon}&destination=${b.lat},${b.lon}&travelmode=${m}`;
@@ -1004,14 +1024,15 @@ function renderRoutes(){if(rCtx.mode==='ride')return renderRide();const {a,b,rs,
  $('dOpts').hidden=rs.length<2;$('dOpts').textContent=rs.length+' Options';
  const tz=wx&&wx.timezone,eta=s=>{const d=new Date(Date.now()+s*1000);try{return d.toLocaleTimeString([],{timeZone:tz||undefined,hour:'numeric',minute:'2-digit'})}catch(e){return d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}};
  const r=rs[sel],steps=r.legs.flatMap((l,k)=>l.steps.filter(s=>!(k<r.legs.length-1&&s.maneuver.type==='arrive')&&!(k>0&&s.maneuver.type==='depart')));
- out.innerHTML=`<p class="rfrom">From <b>${esc((a.name||'Start').split(',').slice(0,2).join(','))}</b> to <b>${esc((b.name||'Destination').split(',').slice(0,2).join(','))}</b>${b.sub&&!/ away$/.test(b.sub)?` <span>(${esc(b.sub.split(', ').slice(-2).join(', '))})</span>`:''}</p>`+rs.map((x,i)=>`<div class="rcard${i===sel?' on':''}" data-i="${i}"><div><b>${fmtT(x.duration)}</b><span>${eta(x.duration)} ETA · ${fmtD(x.distance)}</span><small>${rLabel(rs,i)}</small></div>${i===sel?`<a class="go" href="${gm}&dir_action=navigate" target="_blank" rel="noopener" aria-label="Start navigation in Google Maps">GO</a>`:''}</div>`).join('')
+ out.innerHTML=`<p class="rfrom">From <b>${esc((a.name||'Start').split(',').slice(0,2).join(','))}</b> to <b>${esc((b.name||'Destination').split(',').slice(0,2).join(','))}</b>${b.sub&&!/ away$/.test(b.sub)?` <span>(${esc(b.sub.split(', ').slice(-2).join(', '))})</span>`:''}</p>`+rs.map((x,i)=>`<div class="rcard${i===sel?' on':''}" data-i="${i}"><div><b>${fmtT(x.duration)}</b><span>${eta(x.duration)} ETA · ${fmtD(x.distance)}</span><small>${rLabel(rs,i)}</small></div>${i===sel?`<button type="button" class="go" data-go aria-label="Start directions">GO</button>`:''}</div>`).join('')
  +tripTip(a,b,r.distance)
  +`<details class="rsteps"><summary>Show ${steps.length} steps</summary><ol class="dsteps">${steps.map(st=>{const[i,t]=stepText(st);return `<li><i>${i}</i><span>${t}</span><span>${st.distance?fmtD(st.distance):''}</span></li>`}).join('')}</ol></details>
  <div class="dlinks"><a href="${gm}" target="_blank" rel="noopener">Open in Google Maps</a><a href="https://www.openstreetmap.org/directions?engine=fossgis_osrm_${mode}&route=${a.lat},${a.lon};${b.lat},${b.lon}" target="_blank" rel="noopener">Open in OpenStreetMap</a></div>
  <p class="mute" style="margin:0;font-size:13px">Times don't include live traffic. GO opens turn-by-turn navigation in Google Maps.</p>`;
+ out.querySelectorAll('[data-go]').forEach(g=>g.onclick=e=>{e.stopPropagation();goMenu(g,a,b,tm,navFromRoute)});
  out.querySelectorAll('.rcard').forEach(c=>c.onclick=e=>{if(e.target.closest('.go'))return;const i=+c.dataset.i;if(i!==rCtx.sel){rCtx.sel=i;drawRoutes();renderRoutes()}});
  bindTip()}
-$('dClose').onclick=()=>{$('dirBox').open=false;fLayer&&fLayer.remove();fLayer=null;rLayer&&rLayer.remove();rLayer=null;rCtx=null;$('dOut').innerHTML='';$('dOpts').hidden=true};
+$('dClose').onclick=()=>{stopNav(true);$('dirBox').open=false;fLayer&&fLayer.remove();fLayer=null;rLayer&&rLayer.remove();rLayer=null;rCtx=null;$('dOut').innerHTML='';$('dOpts').hidden=true};
 $('dShare').onclick=async()=>{const a=dFromP,b=dToP;if(!b){$('dTo').focus();return}const url=gmUrl(a||loc,b,{car:'driving',foot:'walking',bike:'bicycling',metro:'transit',fly:'driving',ride:'driving'}[dMode]);
  try{if(navigator.share){await navigator.share({title:'Directions to '+(b.name||'destination'),url});return}await navigator.clipboard.writeText(url);$('dShare').title='Link copied'}catch(e){}};
 $('dform').onsubmit=e=>{e.preventDefault();getRoute()};
@@ -1116,6 +1137,72 @@ $('fDep').onchange=()=>{if($('fRet').value&&$('fRet').value<$('fDep').value)$('f
 $('fform').onsubmit=e=>{e.preventDefault();findFlights()};
 $('mFly').onclick=()=>openFly();
 $('fClose').onclick=()=>{$('flyBox').open=false;fLayer&&fLayer.remove();fLayer=null;$('fOut').innerHTML=''};
+
+/* ---------- GO menu + navigation on this site ---------- */
+const appleUrl=(a,b,m)=>`https://maps.apple.com/?saddr=${a.lat},${a.lon}&daddr=${b.lat},${b.lon}&dirflg=${{transit:'r',walking:'w',bicycling:'w'}[m]||'d'}`;
+function goMenu(btn,a,b,tm,startHere){const old=$('goMenu');old&&old.remove();
+ const m=document.createElement('div');m.id='goMenu';m.className='gomenu';m.setAttribute('role','menu');
+ m.innerHTML=`<b>Start directions</b>
+ <button type="button" data-g="site"><span class="gi" style="background:linear-gradient(140deg,#ef233c,#8b3cf6)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l7 19-7-4-7 4z" fill="#fff" stroke="none"/></svg></span><span>On this website<small>Turn-by-turn with your live location</small></span></button>
+ <a href="${gmUrl(a,b,tm)}&dir_action=navigate" target="_blank" rel="noopener"><span class="gi" style="background:#fff"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z" fill="#ea4335"/><circle cx="12" cy="9" r="2.6" fill="#fff"/></svg></span><span>Google Maps<small>Opens the Google Maps app or site</small></span></a>
+ <a href="${appleUrl(a,b,tm)}" target="_blank" rel="noopener"><span class="gi" style="background:linear-gradient(140deg,#34c759,#0a84ff)"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 3l8 18-8-5-8 5z" fill="#fff"/></svg></span><span>Apple Maps<small>Best on iPhone, iPad and Mac</small></span></a>
+ <button type="button" data-g="x" class="gox">Cancel</button>`;
+ $('sheet').appendChild(m);
+ m.querySelector('[data-g=site]').onclick=()=>{m.remove();startHere()};
+ m.querySelector('[data-g=x]').onclick=()=>m.remove();
+ m.querySelectorAll('a').forEach(x=>x.addEventListener('click',()=>setTimeout(()=>m.remove(),300)));
+ setTimeout(()=>document.addEventListener('pointerdown',function f(e){if(!m.contains(e.target)&&e.target!==btn){m.remove();document.removeEventListener('pointerdown',f)}}),0)}
+let NAV=null;
+const ARW2={left:'⬅️','sharp left':'↩️','slight left':'↖️',right:'➡️','sharp right':'↪️','slight right':'↗️',straight:'⬆️',uturn:'🔄'};
+function navStepsFromRoute(r){return r.legs.flatMap((l,k)=>l.steps.filter(s=>!(k<r.legs.length-1&&s.maneuver.type==='arrive')&&!(k>0&&s.maneuver.type==='depart'))).map(st=>{const[i,t]=stepText(st);return{ic:i,html:t,lat:st.maneuver.location[1],lon:st.maneuver.location[0],dist:st.distance||0,dur:st.duration||0}})}
+function startNav(o){/* o={steps,line:[[lat,lon]...],dest,mode,total,dur,reroute} */
+ stopNav(true);NAV={...o,idx:0,voice:store.get('navVoice',true),last:-1,lastRe:0,watch:null,lock:null,me:null};
+ $('dirBox').open=false;$('mstage').classList.add('navon');
+ const bar=document.createElement('div');bar.id='navBar';bar.className='navbar';
+ bar.innerHTML=`<div class="nvtop"><i id="nvIc">⬆️</i><div><b id="nvDist">Starting…</b><span id="nvTxt">Getting your location</span></div></div><div class="nvnext" id="nvNext"></div>`;
+ const foot=document.createElement('div');foot.id='navFoot';foot.className='navfoot';
+ foot.innerHTML=`<div><b id="nvEta">--</b><span id="nvLeft">--</span></div><button type="button" id="nvVoice" aria-pressed="${NAV.voice}" aria-label="Voice directions">${NAV.voice?'🔊':'🔇'}</button><button type="button" id="nvSteps" aria-label="Show steps">☰</button><button type="button" id="nvEnd" class="nvend">End</button>
+ <ol class="dsteps nvlist" id="nvList" hidden>${o.steps.map((s,i)=>`<li data-i="${i}"><i>${s.ic}</i><span>${s.html}</span><span>${s.dist?fmtD(s.dist):''}</span></li>`).join('')}</ol>`;
+ $('mstage').append(bar,foot);
+ $('nvEnd').onclick=()=>stopNav();
+ $('nvVoice').onclick=()=>{NAV.voice=!NAV.voice;store.set('navVoice',NAV.voice);$('nvVoice').textContent=NAV.voice?'🔊':'🔇';$('nvVoice').setAttribute('aria-pressed',NAV.voice);if(!NAV.voice)try{speechSynthesis.cancel()}catch(e){}};
+ $('nvSteps').onclick=()=>{$('nvList').hidden=!$('nvList').hidden};
+ $('nvList').querySelectorAll('li').forEach(li=>li.onclick=()=>{NAV.idx=+li.dataset.i;NAV.last=-1;navShow(NAV.pos)});
+ try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>{if(NAV)NAV.lock=l}).catch(()=>{})}catch(e){}
+ $('mstage').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});
+ navShow(null);
+ if(!navigator.geolocation){$('nvTxt').textContent='This browser can\'t share your location. Use the steps list.';return}
+ NAV.watch=navigator.geolocation.watchPosition(p=>navUpdate({lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,hd:p.coords.heading}),
+  e=>{$('nvTxt').textContent=e.code===1?'Allow location to follow along. You can still use the steps list.':'Looking for GPS signal…'},{enableHighAccuracy:true,maximumAge:2000,timeout:20000})}
+const segDist=(p,a,b)=>{const k=Math.cos(p.lat*Math.PI/180),ax=(a[1]-p.lon)*k,ay=a[0]-p.lat,bx=(b[1]-p.lon)*k,by=b[0]-p.lat,dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/l)):0;return Math.hypot(ax+t*dx,ay+t*dy)*111320};
+function navUpdate(p){if(!NAV)return;NAV.pos=p;
+ if(window.L&&lmap){const ll=[p.lat,p.lon];if(!NAV.me)NAV.me=L.marker(ll,{zIndexOffset:2000,icon:L.divIcon({className:'',html:'<div class="upin"><i></i><b></b></div>',iconSize:[22,22],iconAnchor:[11,11]})}).addTo(lmap);else NAV.me.setLatLng(ll);
+  lmap.setView(ll,Math.max(lmap.getZoom(),NAV.mode==='car'||NAV.mode==='ride'?16:17),{animate:!RM})}
+ const S=NAV.steps;
+ /* move on when you reach the next turn */
+ while(NAV.idx<S.length-1&&hav(p,S[NAV.idx+1])<(NAV.mode==='car'?35:20))NAV.idx++;
+ if(NAV.idx<S.length-1){let best=NAV.idx,bd=1e9;for(let i=NAV.idx;i<Math.min(S.length,NAV.idx+4);i++){const d=hav(p,S[i]);if(d<bd){bd=d;best=i}}if(best>NAV.idx&&bd<60)NAV.idx=best}
+ /* off the route: find a new one */
+ if(NAV.line&&NAV.line.length>1&&NAV.reroute&&Date.now()-NAV.lastRe>30000&&(p.acc||50)<60){let md=1e9;for(let i=0;i<NAV.line.length-1;i++){md=Math.min(md,segDist(p,NAV.line[i],NAV.line[i+1]));if(md<40)break}
+  if(md>90){NAV.lastRe=Date.now();$('nvTxt').textContent='Off route. Finding a new route…';navSay('Rerouting');NAV.reroute(p);return}}
+ if(hav(p,NAV.dest)<30){navShow(p,true);return}
+ navShow(p)}
+function navShow(p,arrived){if(!NAV)return;const S=NAV.steps,i=Math.min(NAV.idx+1,S.length-1),s=S[i];
+ if(arrived){$('nvIc').textContent='🏁';$('nvDist').textContent='You have arrived';$('nvTxt').textContent=(NAV.dest.name||'').split(',')[0];if(NAV.last!==-9){NAV.last=-9;navSay('You have arrived')}$('nvNext').innerHTML='';return}
+ const d=p?hav(p,s):S[NAV.idx].dist;
+ $('nvIc').textContent=s.ic;$('nvDist').textContent=p?fmtD(d):'Start';$('nvTxt').innerHTML=s.html;
+ const n2=S[i+1];$('nvNext').innerHTML=n2?`Then ${n2.ic} <span>${n2.html.replace(/<[^>]+>/g,'')}</span>`:'';
+ let left=(p?d:0)+S.slice(i).reduce((t,x)=>t+x.dist,0);if(!p)left=NAV.total;const frac=NAV.total?left/NAV.total:1,sec=NAV.dur*frac;
+ const tz=wx&&wx.timezone;let et;try{et=new Date(Date.now()+sec*1000).toLocaleTimeString([],{timeZone:tz||undefined,hour:'numeric',minute:'2-digit'})}catch(e){et=new Date(Date.now()+sec*1000).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
+ $('nvEta').textContent=et+' arrival';$('nvLeft').textContent=fmtT(sec)+' · '+fmtD(left);
+ document.querySelectorAll('#nvList li').forEach(li=>li.classList.toggle('on',+li.dataset.i===i));
+ if(NAV.last!==i){NAV.last=i;navSay((p?'In '+fmtD(d).replace(' m',' meters').replace(' km',' kilometers')+', ':'')+s.html.replace(/<[^>]+>/g,''))}}
+function navSay(t){if(!NAV||!NAV.voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=1;speechSynthesis.speak(u)}catch(e){}}
+function stopNav(quiet){if(!NAV)return;try{NAV.watch!=null&&navigator.geolocation.clearWatch(NAV.watch)}catch(e){}try{NAV.lock&&NAV.lock.release()}catch(e){}try{speechSynthesis.cancel()}catch(e){}
+ NAV.me&&NAV.me.remove();NAV=null;['navBar','navFoot'].forEach(id=>{const x=$(id);x&&x.remove()});$('mstage').classList.remove('navon');if(!quiet){$('dirBox').open=true;if(rCtx)drawRoutes(true)}}
+function navFromRoute(){const {a,b,rs,sel,mode}=rCtx,r=rs[sel];
+ startNav({steps:navStepsFromRoute(r),line:r.geometry.coordinates.map(c=>[c[1],c[0]]),dest:b,mode,total:r.distance,dur:r.duration,
+  reroute:async p=>{dFromP={name:'My location',lat:p.lat,lon:p.lon,mine:1};const keep=NAV;await getRoute(true);if(rCtx&&keep){const r2=rCtx.rs[rCtx.sel];keep.steps=navStepsFromRoute(r2);keep.line=r2.geometry.coordinates.map(c=>[c[1],c[0]]);keep.total=r2.distance;keep.dur=r2.duration;keep.idx=0;keep.last=-1;$('nvList').innerHTML=keep.steps.map((s,i)=>`<li data-i="${i}"><i>${s.ic}</i><span>${s.html}</span><span>${s.dist?fmtD(s.dist):''}</span></li>`).join('');navShow(keep.pos)}}})}
 
 /* local time of the shown place */
 let clockT=null;
