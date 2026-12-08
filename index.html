@@ -393,7 +393,7 @@ header img{animation:beat 2.4s ease-in-out infinite}
 .navfoot>div{flex:1;display:grid}.navfoot>div b{font-size:20px}.navfoot>div span{color:var(--gsub);font-size:14px}
 .navfoot button{width:46px;height:46px;border-radius:50%;padding:0;font-size:19px}.navfoot .nvend{width:auto;padding:0 20px;border-radius:99px;background:#ef233c;color:#fff;border-color:transparent;font-weight:800}
 .nvlist{flex-basis:100%;max-height:34vh;overflow:auto;margin:0}.nvlist li{cursor:pointer}.nvlist li.on{background:color-mix(in srgb,#0a84ff 14%,transparent);border-radius:10px}
-.wzmap{position:absolute;left:0;right:0;top:-26px;width:100%;height:calc(100% + 26px);border:0;z-index:0;background:#e9e5dc;pointer-events:none}.mstage.wzon{overflow:hidden}.mstage.wzon .leaflet-tile-pane{opacity:0}.mstage.wzon .map,.mstage.wzon .leaflet-container{background:transparent!important}
+.wzmap{position:absolute;left:-100%;top:calc(-100% - 26px);width:300%;height:calc(300% + 26px);will-change:transform;transition:opacity .2s;border:0;z-index:0;background:#e9e5dc;pointer-events:none}.mstage.wzon{overflow:hidden}.mstage.wzon .leaflet-tile-pane{opacity:0}.mstage.wzon .map,.mstage.wzon .leaflet-container{background:transparent!important}
 .wztag{position:absolute;z-index:460;left:50%;transform:translateX(-50%);top:58px;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;border-radius:99px;background:rgba(17,17,20,.86);color:#fff;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .wztag button{width:28px;height:28px;min-height:0;padding:0;border-radius:50%;border:0;background:#ef233c;color:#fff;font-size:18px;line-height:1}
 #mTraffic[aria-pressed=true]{background:#ef233c;color:#fff}
@@ -1197,17 +1197,17 @@ function startNav(o){/* o={steps,line:[[lat,lon]...],dest,mode,total,dur,reroute
  const bar=document.createElement('div');bar.id='navBar';bar.className='navbar';
  bar.innerHTML=`<div class="nvtop"><i id="nvIc">⬆️</i><div><b id="nvDist">Starting…</b><span id="nvTxt">Getting your location</span></div></div><div class="nvnext" id="nvNext"></div>`;
  const foot=document.createElement('div');foot.id='navFoot';foot.className='navfoot';
- foot.innerHTML=`<div><b id="nvEta">--</b><span id="nvLeft">--</span></div><button type="button" id="nvVoice" aria-pressed="${NAV.voice}" aria-label="Voice directions">${NAV.voice?'🔊':'🔇'}</button><button type="button" id="nvSteps" aria-label="Show steps">☰</button><button type="button" id="nvTraffic" aria-label="Live traffic">🚦</button><button type="button" id="nvEnd" class="nvend">End</button>
+ foot.innerHTML=`<div><b id="nvEta">--</b><span id="nvLeft">--</span></div><button type="button" id="nvVoice" aria-pressed="${NAV.voice}" aria-label="Voice directions">${NAV.voice?'🔊':'🔇'}</button><button type="button" id="nvSteps" aria-label="Show steps">☰</button><button type="button" id="nvEnd" class="nvend">End</button>
  <ol class="dsteps nvlist" id="nvList" hidden>${o.steps.map((s,i)=>`<li data-i="${i}"><i>${s.ic}</i><span>${s.html}</span><span>${s.dist?fmtD(s.dist):''}</span></li>`).join('')}</ol>`;
  $('mstage').append(bar,foot);
  $('nvEnd').onclick=()=>stopNav();
  $('nvVoice').onclick=()=>{NAV.voice=!NAV.voice;store.set('navVoice',NAV.voice);$('nvVoice').textContent=NAV.voice?'🔊':'🔇';$('nvVoice').setAttribute('aria-pressed',NAV.voice);if(!NAV.voice)try{speechSynthesis.cancel()}catch(e){}};
  $('nvSteps').onclick=()=>{$('nvList').hidden=!$('nvList').hidden};
- $('nvTraffic').onclick=()=>setTraffic($('mTraffic').getAttribute('aria-pressed')!=='true');
  $('nvList').querySelectorAll('li').forEach(li=>li.onclick=()=>{NAV.idx=+li.dataset.i;NAV.last=-1;navShow(NAV.pos)});
  try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>{if(NAV)NAV.lock=l}).catch(()=>{})}catch(e){}
  $('mstage').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});
  navShow(null);
+ NAV.trafWas=$('mTraffic').getAttribute('aria-pressed')==='true';setTraffic(true);
  if(!navigator.geolocation){$('nvTxt').textContent='This browser can\'t share your location. Use the steps list.';return}
  NAV.watch=navigator.geolocation.watchPosition(p=>navUpdate({lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,hd:p.coords.heading}),
   e=>{$('nvTxt').textContent=e.code===1?'Allow location to follow along. You can still use the steps list.':'Looking for GPS signal…'},{enableHighAccuracy:true,maximumAge:2000,timeout:20000})}
@@ -1236,7 +1236,7 @@ function navShow(p,arrived){if(!NAV)return;const S=NAV.steps,i=Math.min(NAV.idx+
  if(NAV.last!==i){NAV.last=i;navSay((p?'In '+fmtD(d).replace(' m',' meters').replace(' km',' kilometers')+', ':'')+s.html.replace(/<[^>]+>/g,''))}}
 function navSay(t){if(!NAV||!NAV.voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=1;speechSynthesis.speak(u)}catch(e){}}
 function stopNav(quiet){if(!NAV)return;try{NAV.watch!=null&&navigator.geolocation.clearWatch(NAV.watch)}catch(e){}try{NAV.lock&&NAV.lock.release()}catch(e){}try{speechSynthesis.cancel()}catch(e){}
- NAV.me&&NAV.me.remove();NAV=null;['navBar','navFoot'].forEach(id=>{const x=$(id);x&&x.remove()});$('mstage').classList.remove('navon');if(!quiet){$('dirBox').open=true;if(rCtx)drawRoutes(true)}}
+ NAV.me&&NAV.me.remove();const tw=NAV.trafWas;NAV=null;if(!tw)setTraffic(false);['navBar','navFoot'].forEach(id=>{const x=$(id);x&&x.remove()});$('mstage').classList.remove('navon');if(!quiet){$('dirBox').open=true;if(rCtx)drawRoutes(true)}}
 function navFromRoute(){const {a,b,rs,sel,mode}=rCtx,r=rs[sel];
  startNav({steps:navStepsFromRoute(r),line:r.geometry.coordinates.map(c=>[c[1],c[0]]),dest:b,mode,total:r.distance,dur:r.duration,
   reroute:async p=>{dFromP={name:'My location',lat:p.lat,lon:p.lon,mine:1};const keep=NAV;await getRoute(true);if(rCtx&&keep){const r2=rCtx.rs[rCtx.sel];keep.steps=navStepsFromRoute(r2);keep.line=r2.geometry.coordinates.map(c=>[c[1],c[0]]);keep.total=r2.distance;keep.dur=r2.duration;keep.idx=0;keep.last=-1;$('nvList').innerHTML=keep.steps.map((s,i)=>`<li data-i="${i}"><i>${s.ic}</i><span>${s.html}</span><span>${s.dist?fmtD(s.dist):''}</span></li>`).join('');navShow(keep.pos)}}})}
@@ -1244,16 +1244,19 @@ function navFromRoute(){const {a,b,rs,sel,mode}=rCtx,r=rs[sel];
 /* live traffic and accident reports: official Waze live map embed */
 function setTraffic(on){const st=$('mstage');let f=$('wzMap');
  $('mTraffic').setAttribute('aria-pressed',on);st.classList.toggle('wzon',on);
- if(!on){f&&f.remove();$('wzTag')&&$('wzTag').remove();lmap&&lmap.off('moveend',wzSync);return}
+ if(!on){f&&f.remove();$('wzTag')&&$('wzTag').remove();lmap&&(lmap.off('moveend',wzSync),lmap.off('move',wzMove));return}
  if(!f){f=document.createElement('iframe');f.id='wzMap';f.className='wzmap';f.title='Live traffic and accidents';f.tabIndex=-1;st.insertBefore(f,$('map'));
   const t=document.createElement('div');t.id='wzTag';t.className='wztag';t.innerHTML='<span>🚦 Live traffic · 🚨 accidents</span><button type="button" aria-label="Close traffic">×</button>';st.appendChild(t);t.querySelector('button').onclick=()=>setTraffic(false)}
- if(lmap){lmap.off('moveend',wzSync);lmap.on('moveend',wzSync);if(lmap.getZoom()>17)lmap.setZoom(17)}
+ wzC=null;if(lmap){lmap.off('moveend',wzSync);lmap.off('move',wzMove);lmap.on('moveend',wzSync);lmap.on('move',wzMove);if(lmap.getZoom()>17)lmap.setZoom(17)}
  wzSync(true)}
-/* the traffic map sits under our map; our route and pins stay on top, and it follows when you move the map */
-let wzT=null;
+/* the traffic map sits under our map (3x bigger, so small moves just slide it); our route and pins stay on top */
+let wzT=null,wzC=null,wzZ=null;
+function wzMove(){const f=$('wzMap');if(!f||!lmap||!wzC)return;if(Math.round(lmap.getZoom())!==wzZ){f.style.opacity='0';return}
+ const p=lmap.latLngToContainerPoint(wzC),c=lmap.getSize();f.style.transform=`translate(${p.x-c.x/2}px,${p.y-c.y/2}px)`}
 function wzSync(now){clearTimeout(wzT);wzT=setTimeout(()=>{const f=$('wzMap');if(!f)return;
- const c=NAV&&NAV.pos&&!lmap?NAV.pos:(lmap?{lat:lmap.getCenter().lat,lon:lmap.getCenter().lng}:(loc||{lat:25.2048,lon:55.2708})),z=Math.min(17,Math.max(3,lmap?Math.round(lmap.getZoom()):13));
- const u=`https://embed.waze.com/iframe?zoom=${z}&lat=${c.lat.toFixed(5)}&lon=${c.lon.toFixed(5)}&ct=livemap`;if(f.src!==u)f.src=u},now===true?0:450)}
+ if(lmap&&wzC&&Math.round(lmap.getZoom())===wzZ){const p=lmap.latLngToContainerPoint(wzC),c=lmap.getSize();if(Math.abs(p.x-c.x/2)<c.x*.9&&Math.abs(p.y-c.y/2)<c.y*.9){wzMove();return}}
+ const cc=lmap?lmap.getCenter():null,c=cc?{lat:cc.lat,lon:cc.lng}:(loc||{lat:25.2048,lon:55.2708}),z=Math.min(17,Math.max(3,lmap?Math.round(lmap.getZoom()):13));
+ wzC=cc;wzZ=z;f.style.transform='';f.style.opacity='1';f.src=`https://embed.waze.com/iframe?zoom=${z}&lat=${c.lat.toFixed(5)}&lon=${c.lon.toFixed(5)}&ct=livemap`},now===true?0:350)}
 $('mTraffic').onclick=()=>setTraffic($('mTraffic').getAttribute('aria-pressed')!=='true');
 
 /* local time of the shown place */
