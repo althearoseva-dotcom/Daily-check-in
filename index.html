@@ -762,13 +762,13 @@ footer a{color:inherit}
   <div class="fitwrap"><figure class="model" id="model"><div class="mdl3d" id="m3d"><div id="mFlat" class="mflat"></div><span class="hint" id="mHint" hidden>↔ Drag to turn</span><canvas hidden id="mCv" width="380" height="1200" aria-label="Model wearing the chosen colours"></canvas></div><figcaption><div class="mbtns"><button type="button" id="mNext">🎨 Other colours</button><button type="button" id="mTurn" aria-pressed="false" hidden>↻ Turn</button><button type="button" id="mSave">💾 Save look</button></div></figcaption></figure><div><div class="fitl" id="fitList"></div><div class="mchoose" id="mChoose"><h3 class="sub" style="font-size:16px">Choose your outfit</h3><div id="mSty"></div><div id="mSw"></div><button type="button" id="mReset" class="mlink" hidden>↺ Back to the suggestion</button></div></div></div>
   <ul class="ftips" id="fitTips"></ul>
 </section>
-<section class="card" style="margin-bottom:16px">
+<section class="card" style="margin-bottom:16px" hidden>
   <h3 class="sub">Browse looks</h3>
   <p class="mute" style="margin:4px 0 10px">Ready-made outfits. Tap one to try it, then change any colour or save it.</p>
   <div class="occ" id="lkF" role="group" aria-label="Filter looks"></div>
   <div class="lkg" id="lkG"></div>
 </section>
-<section class="card" style="margin-bottom:16px">
+<section class="card" style="margin-bottom:16px" hidden>
   <h3 class="sub">Try on real clothes</h3>
   <p class="mute" style="margin:4px 0 10px">Pieces from H&amp;M UAE. Tap "Wear it" to add it to your outfit, right here. Prices as listed on 8 Dec 2026 and may change.</p>
   <div class="occ" id="ctF" role="group" aria-label="Clothes type"></div>
@@ -1995,7 +1995,7 @@ function renderFit(){
  $('fitSty').innerHTML=`<button type="button" id="fMod" aria-pressed="${fitMod}">🧕 Modest cover</button><span class="mute" style="align-self:center;font-size:13px">Style for ${fem?'women':'men'} (change Sex in BMI)</span>`;
  const {P,tips}=fitPlan(w,fitOcc,fem,fitMod),R=[['👕','Top',P.top,1],['👖','Bottom',P.bottom,2],['🧥','Layer',P.layer,0],['👟','Shoes',P.shoes,3],['👜','Extras',P.extra,-1]];
  $('fitList').innerHTML=R.map(([i,b,v,k])=>`<div><i>${i}</i><p style="margin:0"><b>${b}</b><span>${v}</span>${k>=0&&fem?`<span class="cn" data-k="${k}"></span>`:''}</p></div>`).join('');
- $('model').hidden=!fem;$('mChoose').hidden=!fem;$('lkG').closest('section').hidden=!fem;$('fitList').closest('.fitwrap').style.gridTemplateColumns=fem?'':'minmax(0,1fr)';fitSty={...sugStyle(P),...(fitCus.L?{L:fitCus.L}:{}),...(fitCus.B?{B:fitCus.B}:{})};$('mSty').innerHTML=`<div class="msty"><b>Layer</b>${STY_L.map(([k,n])=>`<button type="button" data-sl="${k}" aria-pressed="${fitSty.L===k&&!/dress|gown/.test(fitSty.B)}">${n}</button>`).join('')}</div><div class="msty"><b>Bottom</b>${STY_B.map(([k,n])=>`<button type="button" data-sb="${k}" aria-pressed="${fitSty.B===k}">${n}</button>`).join('')}</div>`;if(fem)drawModel();renderCat();$('ctG').closest('section').hidden=!fem;renderShop(fitColors(),P,fem);
+ $('model').hidden=!fem;$('mChoose').hidden=!fem;$('lkG').closest('section').hidden=true;$('fitList').closest('.fitwrap').style.gridTemplateColumns=fem?'':'minmax(0,1fr)';fitSty={...sugStyle(P),...(fitCus.L?{L:fitCus.L}:{}),...(fitCus.B?{B:fitCus.B}:{})};$('mSty').innerHTML=`<div class="msty"><b>Layer</b>${STY_L.map(([k,n])=>`<button type="button" data-sl="${k}" aria-pressed="${fitSty.L===k&&!/dress|gown/.test(fitSty.B)}">${n}</button>`).join('')}</div><div class="msty"><b>Bottom</b>${STY_B.map(([k,n])=>`<button type="button" data-sb="${k}" aria-pressed="${fitSty.B===k}">${n}</button>`).join('')}</div>`;if(fem)drawModel();renderCat();$('ctG').closest('section').hidden=true;renderShop(fitColors(),P,fem);
  $('fitTips').innerHTML=tips.map(t=>`<li>${t}</li>`).join('');
  const L=store.get('look',[]),on=OCC.find(o=>o[0]===fitOcc);
  $('fitSum').innerHTML=w?`<div><span class="mute">Feels like</span><b>${w.deg}</b></div><div><span class="mute">UV</span><b>${Math.round(w.uv)}</b></div><div><span class="mute">Rain</span><b>${w.rain}%</b></div><div><span class="mute">Saved looks</span><b>${L.length}</b></div>`:`<div><span class="mute">Saved looks</span><b>${L.length}</b></div>`;
