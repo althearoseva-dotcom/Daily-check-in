@@ -393,6 +393,11 @@ header img{animation:beat 2.4s ease-in-out infinite}
 .hits .pc{grid-row:span 2;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
 .hits button small{color:var(--gsub);font-weight:400;font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.mstage:has(.hits:not(:empty)) .mdir{display:none}
 .hits button em{font-style:normal;font-weight:400;font-size:13px;color:var(--gsub);text-transform:capitalize}
+.mstage.mfull{position:fixed!important;inset:0;z-index:2000;border-radius:0!important;min-height:0!important;height:100vh;height:100dvh;margin:0}
+.mstage.mfull .map{height:100%!important}
+.mstage.mfull .mctl{top:max(12px,env(safe-area-inset-top))}
+body.mfullon{overflow:hidden}body.mfullon .dock{display:none}
+#mFull[aria-pressed=true] .fo{display:none}#mFull[aria-pressed=true] .fc{display:inline!important}
 .mctl{position:absolute;z-index:500;top:12px;right:12px;display:grid;gap:10px}
 .mgrp{display:grid;border-radius:12px;overflow:hidden}
 .mgrp button{width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:0;background:transparent;color:var(--blue);display:grid;place-items:center}
@@ -609,6 +614,7 @@ footer a{color:inherit}
       <div class="mctl">
         <div class="mgrp"><button type="button" id="mLayers" aria-label="Map styles" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></button><button type="button" id="mTraffic" aria-label="Live traffic and accidents" aria-pressed="false" title="Live traffic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2.5" width="8" height="19" rx="3"/><circle cx="12" cy="7" r="1.6" fill="#ef4444" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="#f59e0b" stroke="none"/><circle cx="12" cy="17" r="1.6" fill="#22c55e" stroke="none"/></svg></button><button type="button" id="mLoc" aria-label="Show my location"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L3 10.5l7.5 3 3 7.5z" fill="currentColor" stroke="none"/></svg></button></div>
         <div class="mgrp"><button type="button" id="mzIn" aria-label="Zoom in"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="mzOut" aria-label="Zoom out"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button></div>
+        <div class="mgrp"><button type="button" id="mFull" aria-label="Full screen map" aria-pressed="false" title="Full screen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="fo" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fc" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" style="display:none"/></svg></button></div>
       </div>
       <div class="mpop" id="mpop" hidden><div class="mpoph"><b>Choose a map</b><button type="button" id="mpopx" aria-label="Close">×</button></div><div class="mstyles" id="mstyles" role="group" aria-label="Map style"></div></div>
       <div class="sheet" id="sheet">
@@ -2078,6 +2084,14 @@ $('bkOut').onclick=()=>{const o={};for(let i=0;i<localStorage.length;i++){const 
 $('bkIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(j.app!=='daily-check'||!j.data)throw 0;Object.entries(j.data).forEach(([k,v])=>{if(k.startsWith('dc_'))localStorage.setItem(k,v)});location.reload()}catch(err){$('pfMsg').textContent='That file is not a Daily Check backup.'}};r.readAsText(f);e.target.value=''};
 $('bkReset').onclick=()=>{const b=$('bkReset');if(b.textContent!=='Tap again to erase'){b.textContent='Tap again to erase';return}Object.keys(localStorage).filter(k=>k.startsWith('dc_')).forEach(k=>localStorage.removeItem(k));location.reload()};
 showWho();
+
+/* full-screen map */
+function setFull(on){const st=$('mstage');st.classList.toggle('mfull',on);document.body.classList.toggle('mfullon',on);$('mFull').setAttribute('aria-pressed',on);$('mFull').setAttribute('aria-label',on?'Exit full screen':'Full screen map');
+ try{if(on&&st.requestFullscreen&&!document.fullscreenElement)st.requestFullscreen().catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}
+ setTimeout(()=>{try{lmap&&lmap.invalidateSize()}catch(e){}},250)}
+$('mFull').onclick=()=>setFull(!$('mstage').classList.contains('mfull'));
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&$('mstage').classList.contains('mfull'))setFull(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('mstage').classList.contains('mfull')&&!document.fullscreenElement)setFull(false)});
 $('exAny').onclick=()=>setExHome(false);$('exHome').onclick=()=>setExHome(true);setExHome(exHome);renderFood();route();
 setMode(mode);
 
