@@ -356,7 +356,7 @@ header img{animation:beat 2.4s ease-in-out infinite}
 .mute{color:var(--mute);font-size:14px}
 .bodyviz{flex:1;display:grid;align-content:center;gap:6px;margin-top:6px;padding:10px 6px 8px;border-radius:16px;border:1px solid rgba(125,211,252,.25);background:radial-gradient(45% 40% at 50% 45%,rgba(56,140,255,.22),transparent 70%),radial-gradient(80% 60% at 50% 110%,rgba(30,90,200,.25),transparent 70%),#03070f;min-height:380px;color:#e0f2fe;box-shadow:inset 0 0 40px rgba(56,140,255,.12)}
 .bodyviz:empty{display:none}
-.bvbox{position:relative}.bvbox canvas{position:absolute;left:0;top:1.739%;width:100%;height:94.609%;filter:drop-shadow(0 0 10px var(--bodyc,#7dd3fc)) drop-shadow(0 0 2px rgba(255,255,255,.35));transition:filter .6s;pointer-events:none}
+.bvbox{position:relative}.bvbox canvas{position:absolute;left:0;top:1.739%;width:100%;height:94.609%;pointer-events:none}
 .bvbox .bring{transform-box:fill-box;transform-origin:center;animation:bring 3s ease-in-out infinite}@keyframes bring{50%{transform:scale(1.06);stroke-opacity:.9}}
 @media (prefers-reduced-motion:reduce){.bvbox .bring{animation:none}}
 .bodyviz svg{width:100%;height:auto;display:block;overflow:visible;font-family:Inter,system-ui,sans-serif}
@@ -1639,7 +1639,7 @@ const BODY_DISP='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAwwAAARACAIAAADMI
 const BODY_COL=b=>b<18.5?[56,189,248]:b<25?[52,211,153]:b<30?[251,191,36]:[244,80,80];
 const tintM=c=>{const a=.78,k=1.55,[r,g,b]=c.map(v=>v/255),row=(v,i)=>[.3,.59,.11].map((w,j)=>(a*v*k*w+(j===i?1-a:0)).toFixed(3)).join(' ')+' 0 0';return [row(r,0),row(g,1),row(b,2),'0 0 0 1 0'].join(' ')};
 const BW={};function bwLoad(key,src,w,h){if(BW[key])return BW[key];return BW[key]=new Promise(ok=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,0,0,w,h);ok(x.getImageData(0,0,w,h).data)};im.onerror=()=>ok(null);im.src=src})}
-const BALP=new Uint8ClampedArray(256).map((_,i)=>255*Math.pow(i/255,.75)),BLUT=new Float32Array(1025).map((_,i)=>Math.min(255,255*1.06*Math.pow(i/1024,1.05)));
+const BALP=new Uint8ClampedArray(256).map((_,i)=>i<70?0:Math.min(255,(i-70)*255/150)),BLUT=new Float32Array(1025).map((_,i)=>Math.min(255,255*1.06*Math.pow(i/1024,1.05)));
 function bwDraw(cv,S,M,scale,col,st){/* smooth per-pixel warp (bilinear) + hologram tint, replaces the blocky SVG displacement filter */
  const W=780/st|0,H=1088/st|0;if(cv.width!==W){cv.width=W;cv.height=H}const ctx=cv.getContext('2d'),img=ctx.createImageData(W,H),D=img.data;
  const A=.78,K=1.55,cr=col[0]/255*A*K,cg=col[1]/255*A*K,cb=col[2]/255*A*K,B=1-A,f=scale/255,h=scale/2;
