@@ -398,7 +398,7 @@ header img{animation:beat 2.4s ease-in-out infinite}
 .mstage.mfull .mctl{top:max(12px,env(safe-area-inset-top))}
 body.mfullon{overflow:hidden}body.mfullon .dock{display:none}
 #mFull[aria-pressed=true] .fo{display:none}#mFull[aria-pressed=true] .fc{display:inline!important}
-#mNeedle{transform-origin:12px 12px;transition:transform .1s}#mComp.off{opacity:.55}
+#mNeedle{transform-origin:12px 12px;transition:transform .1s}#mComp.off{opacity:.55}#map.rotating,#map.rotating *{cursor:grabbing!important}
 .mctl{position:absolute;z-index:500;top:12px;right:12px;display:grid;gap:10px}
 .mgrp{display:grid;border-radius:12px;overflow:hidden}
 .mgrp button{width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:0;background:transparent;color:var(--blue);display:grid;place-items:center}
@@ -616,7 +616,7 @@ footer a{color:inherit}
         <div class="mgrp"><button type="button" id="mLayers" aria-label="Map styles" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></button><button type="button" id="mTraffic" aria-label="Live traffic and accidents" aria-pressed="false" title="Live traffic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2.5" width="8" height="19" rx="3"/><circle cx="12" cy="7" r="1.6" fill="#ef4444" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="#f59e0b" stroke="none"/><circle cx="12" cy="17" r="1.6" fill="#22c55e" stroke="none"/></svg></button><button type="button" id="mLoc" aria-label="Show my location"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L3 10.5l7.5 3 3 7.5z" fill="currentColor" stroke="none"/></svg></button></div>
         <div class="mgrp"><button type="button" id="mzIn" aria-label="Zoom in"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="mzOut" aria-label="Zoom out"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button></div>
         <div class="mgrp"><button type="button" id="mFull" aria-label="Full screen map" aria-pressed="false" title="Full screen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="fo" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fc" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" style="display:none"/></svg></button></div>
-        <div class="mgrp" id="mCompG"><button type="button" id="mRotL" aria-label="Rotate map left" title="Rotate left"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/></svg></button><button type="button" id="mComp" aria-label="Point map north" title="Tap to point north"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g id="mNeedle"><path d="M12 3l3.5 9h-7z" fill="#ff3b30"/><path d="M12 21l-3.5-9h7z" fill="currentColor" opacity=".55"/></g></svg></button><button type="button" id="mRotR" aria-label="Rotate map right" title="Rotate right"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M20 4v4h-4"/></svg></button></div>
+        <div class="mgrp" id="mCompG"><button type="button" id="mRotL" aria-label="Rotate map left" title="Rotate left"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/></svg></button><button type="button" id="mComp" aria-label="Point map north" title="Tap to point north. To rotate: right-click drag or Ctrl + drag (two fingers on phone)"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g id="mNeedle"><path d="M12 3l3.5 9h-7z" fill="#ff3b30"/><path d="M12 21l-3.5-9h7z" fill="currentColor" opacity=".55"/></g></svg></button><button type="button" id="mRotR" aria-label="Rotate map right" title="Rotate right"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M20 4v4h-4"/></svg></button></div>
       </div>
       <div class="mpop" id="mpop" hidden><div class="mpoph"><b>Choose a map</b><button type="button" id="mpopx" aria-label="Close">×</button></div><div class="mstyles" id="mstyles" role="group" aria-label="Map style"></div></div>
       <div class="sheet" id="sheet">
@@ -2097,11 +2097,22 @@ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('mstage').classList.contains('mfull')&&!document.fullscreenElement)setFull(false)});
 
 /* map rotation (two-finger twist on phones, Shift+drag on computers) */
+function dragRot(){/* Google Maps style: right-click drag or Ctrl+drag rotates on a computer */
+ const c=lmap.getContainer(),wz=()=>$('mstage').classList.contains('wzon');let rd=null,eat=0;
+ const want=e=>e.pointerType==='mouse'&&!wz()&&(e.button===2||(e.button===0&&e.ctrlKey));
+ c.addEventListener('pointerdown',e=>{if(!want(e))return;e.preventDefault();e.stopPropagation();const r=c.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;rd={cx,cy,a:Math.atan2(e.clientY-cy,e.clientX-cx),x:e.clientX,b:lmap.getBearing(),m:0,far:Math.hypot(e.clientX-cx,e.clientY-cy)>60};try{c.setPointerCapture(e.pointerId)}catch(_){}c.classList.add('rotating')},true);
+ c.addEventListener('mousedown',e=>{if(rd)e.stopPropagation()},true);
+ c.addEventListener('pointermove',e=>{if(!rd)return;e.preventDefault();e.stopPropagation();const a=Math.atan2(e.clientY-rd.cy,e.clientX-rd.cx);
+  let d=rd.far?(a-rd.a)*180/Math.PI:(e.clientX-rd.x)*.4;if(d>180)d-=360;if(d<-180)d+=360;if(Math.abs(d)>2)rd.m=1;lmap.setBearing(rd.b+d)},true);
+ const end=e=>{if(!rd)return;if(rd.m)eat=Date.now();rd=null;c.classList.remove('rotating')};
+ c.addEventListener('pointerup',end,true);c.addEventListener('pointercancel',end,true);
+ c.addEventListener('click',e=>{if(Date.now()-eat<400){e.stopPropagation();e.preventDefault()}},true);
+ c.addEventListener('contextmenu',e=>e.preventDefault())}
 function rotHook(){if(!lmap||lmap._rotHook||!lmap.setBearing)return;lmap._rotHook=1;
  const upd=()=>{const b=lmap.getBearing?lmap.getBearing():0,n=((b%360)+360)%360,north=Math.abs(n)<1||Math.abs(n-360)<1;$('mComp').classList.toggle('off',north);$('mComp').title=north?'Map points north':'Tap to point north';$('mNeedle').style.transform=`rotate(${-b}deg)`};
  lmap.on('rotate',upd);upd();$('mComp').onclick=()=>{lmap.setBearing(0);upd()};
  const turn=d=>{if($('mstage').classList.contains('wzon'))return;lmap.setBearing(lmap.getBearing()+d);upd()};$('mRotL').onclick=()=>turn(-15);$('mRotR').onclick=()=>turn(15);
- lmap.getContainer().addEventListener('wheel',e=>{if(e.shiftKey&&!e.deltaY&&e.deltaX&&!$('mstage').classList.contains('wzon')){e.preventDefault();lmap.setBearing(lmap.getBearing()+Math.sign(e.deltaX)*5)}},{passive:false})}
+ dragRot();lmap.getContainer().addEventListener('wheel',e=>{if(e.shiftKey&&!e.deltaY&&e.deltaX&&!$('mstage').classList.contains('wzon')){e.preventDefault();lmap.setBearing(lmap.getBearing()+Math.sign(e.deltaX)*5)}},{passive:false})}
 $('exAny').onclick=()=>setExHome(false);$('exHome').onclick=()=>setExHome(true);setExHome(exHome);renderFood();route();
 setMode(mode);
 
